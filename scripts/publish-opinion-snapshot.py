@@ -115,6 +115,7 @@ def publish():
             live=SLOT.search(html.unescape(FRAME.search(doc)[1]))[1]
             actual=json.dumps(json.loads(live),ensure_ascii=False,separators=(',',':')).encode()
             require(hashlib.sha256(actual).hexdigest()==result['digest'],'Production page differs from cloud receipt')
+            (TMP/'kol-live-receipt.json').write_text(json.dumps({'date':result['date'],'digest':result['digest']}))
             print('Production verified:',result['date'],'PR',result['pr'],result['published'])
             return
         except Exception:
