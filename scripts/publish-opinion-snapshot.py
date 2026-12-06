@@ -81,7 +81,7 @@ def prepare():
     sha = cmd('git','log','-1','--first-parent','--format=%H','--',str(FILE))
     prs = json.loads(cmd('gh','api',f'repos/{REPO}/commits/{sha}/pulls'))
     pr = next((p for p in prs if p['merge_commit_sha']==sha and p['merged_at'] and
-               p['base']['repo']['full_name']==REPO and p['base']['ref'] in ('test','main')),None)
+               p['base']['repo']['full_name'].casefold()==REPO.casefold() and p['base']['ref'] in ('test','main')),None)
     require(pr,'Data must come from a merged official PR')
     raw = cmd('git','show',f'{sha}:{FILE}')
     require(raw==FILE.read_text().strip(), 'Checkout differs from merged snapshot')
