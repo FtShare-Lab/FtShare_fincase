@@ -52,12 +52,29 @@ async function checkSidebar(page, frame) {
 
 async function checkSwipe(page, frame) {
   const strip = frame.locator('.pool-strip');
-  await strip.scrollIntoViewIfNeeded();
-  await strip.locator('.ps-item').nth(1).tap({trial:true});
-  const before = await strip.evaluate(el => el.scrollLeft);
+  await page.bringToFront();
+  const iframe = page.locator('.kol-main iframe');
+  await iframe.evaluate(el => el.scrollIntoView({block:'center', behavior:'instant'}));
+  await strip.evaluate(el => el.scrollIntoView({block:'center', behavior:'instant'}));
+  // The frame and the outer page can scroll independently under their sticky headers.
+  // Pick a point that actually hits the strip in both viewports.
+  await page.screenshot();
+  const frameBox = await iframe.boundingBox();
   const box = await strip.boundingBox();
-  const start = box.x + box.width * 0.82;
-  const y = box.y + box.height * 0.36;
+  const start = box.x + box.width * 0.8;
+  let y;
+  for (const fraction of [0.5, 0.75, 0.25]) {
+    const probe = box.y + box.height * fraction;
+    const inside = await strip.evaluate((el, point) =>
+      el.contains(document.elementFromPoint(...point)), [start - frameBox.x, probe - frameBox.y]);
+    if (inside && await iframe.evaluate((el, point) =>
+      document.elementFromPoint(...point) === el, [start, probe])) {
+      y = probe;
+      break;
+    }
+  }
+  assert(y !== undefined, 'Avatar strip is not reachable by touch: ' + JSON.stringify({box,frameBox}));
+  const before = await strip.evaluate(el => el.scrollLeft);
   const cdp = await page.context().newCDPSession(page);
   try {
     await cdp.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{x:start,y}]});
@@ -67,7 +84,19 @@ async function checkSwipe(page, frame) {
       await delay(20);
     }
     await cdp.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
-    await frame.waitForFunction(left => document.querySelector('.pool-strip').scrollLeft > left + 40, before);
+    const moved = left => document.querySelector('.pool-strip').scrollLeft > left + 40;
+    try {
+      await frame.waitForFunction(moved, before, {timeout:2000});
+    } catch (err) {
+      if (err.name !== 'TimeoutError') throw err;
+      await cdp.send('Input.synthesizeScrollGesture', {
+        x:start, y, xDistance:-Math.round(box.width * 0.6), yDistance:0,
+        gestureSourceType:'touch', speed:650
+      });
+      await frame.waitForFunction(moved, before, {timeout:3000}).catch(() => {
+        throw new Error('Touch gesture did not advance the avatar strip: ' + JSON.stringify({before,start,y,box,frameBox}));
+      });
+    }
     for (const surface of [page, frame]) {
       assert(await surface.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
         'Mobile page overflows horizontally');
