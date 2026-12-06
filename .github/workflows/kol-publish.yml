@@ -36,5 +36,5 @@ jobs:
         run: python3 scripts/publish-opinion-snapshot.py publish
         env:
           KOL_PUBLISH_KEY: ${{ secrets.KOL_PUBLISH_KEY }}
-      - name: Verify the production theme
+      - name: Verify the live date, sidebar layout, mobile swipe and theme
         run: NODE_PATH="$RUNNER_TEMP/kol-browser/node_modules" node scripts/check-opinion-render.cjs live
