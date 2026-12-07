@@ -762,11 +762,17 @@ const TOPICS = DATA.topics, HEAT = DATA.heat, TREND = DATA.trend, HOURLY = DATA.
   set('m-update', (D.meta && D.meta.updated_at) || '—');
   var dateSel = document.getElementById('m-date-select');
   if (dateSel) {
-    var ds = (D.meta && D.meta.dates) || [D.meta.date];
+    var ds = window.OPINION_DATES || D.meta.dates || [D.meta.date];
     dateSel.innerHTML = ds.map(function(x){ return '<option value="'+x+'">'+x+'</option>'; }).join('');
     dateSel.value = D.meta.date;
     dateSel.addEventListener('change', function(){
-      var u = new URL(location.href); u.searchParams.set('date', dateSel.value); location.href = u.toString();
+      if (window.parent !== window) {
+        window.parent.postMessage({type:'ftshare:opinion-date', date:dateSel.value}, '*');
+      } else {
+        var url = new URL(location.href);
+        url.searchParams.set('date', dateSel.value);
+        location.assign(url);
+      }
     });
   }
 
