@@ -22,7 +22,15 @@ export async function renderOpinionMap(cases, board) {
  const frame = document.querySelector('.kol-main iframe');
  function sync() { frame.contentWindow.postMessage({type:'ftshare:theme',mode:document.documentElement.dataset.theme}, '*'); }
  frame.addEventListener('load', sync);
- window.addEventListener('message', e => { if (e.source === frame.contentWindow && e.data?.type === 'ftshare:theme-ready') sync(); });
+ window.addEventListener('message', e => {
+   if (e.source !== frame.contentWindow) return;
+   if (e.data?.type === 'ftshare:theme-ready') sync();
+   if (e.data?.type === 'ftshare:opinion-date' && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(e.data.date)) {
+     const url = new URL(location.href);
+     url.searchParams.set('date', e.data.date);
+     location.assign(url);
+   }
+ });
  new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
  sync();
 })();

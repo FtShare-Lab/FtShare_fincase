@@ -55,6 +55,7 @@ async function checkSwipe(page, frame) {
   await page.bringToFront();
   const iframe = page.locator('.kol-main iframe');
   await iframe.evaluate(el => el.scrollIntoView({block:'center', behavior:'instant'}));
+  await strip.waitFor({state:'visible'});
   await strip.evaluate(el => el.scrollIntoView({block:'center', behavior:'instant'}));
   // The frame and the outer page can scroll independently under their sticky headers.
   // Pick a point that actually hits the strip in both viewports.
@@ -139,6 +140,29 @@ async function checkSwipe(page, frame) {
       for (const [mode,bg] of [['dark','rgb(9, 23, 31)'],['light','rgb(245, 246, 248)']]) {
         await frame.waitForFunction(([m,c])=>document.documentElement.dataset.theme===m && getComputedStyle(document.body).backgroundColor===c,[mode,bg]);
         if (mode==='dark') await page.locator('[data-ft-theme-toggle]')[mobile?'tap':'click']();
+      }
+      if (!candidate) {
+        const previous = expected.previous;
+        const target = new URL(url);
+        target.searchParams.set('date', previous.date);
+        const [historical] = await Promise.all([
+          page.waitForResponse(r => r.url() === target.href && r.request().isNavigationRequest()),
+          datePicker.selectOption(previous.date)
+        ]);
+        await page.waitForURL(target.href, { waitUntil: 'load' });
+        assert.equal(historical.status(), 200);
+        assert.equal(historical.headers()['x-ftshare-snapshot'], previous.digest);
+        const archive = page.frameLocator('.kol-main iframe');
+        await archive.locator('#vsList article.vs').first().waitFor();
+        assert.equal(await archive.locator('#m-date-select').inputValue(), previous.date);
+        const details = await archive.locator('#m-update').evaluate(el => ({
+          date: window.BOARD.meta.date, update: el.textContent,
+          expectedUpdate: window.BOARD.meta.updated_at, topics: window.BOARD.topics.length
+        }));
+        assert.equal(details.date, previous.date);
+        assert.equal(details.update, details.expectedUpdate);
+        assert.equal(await archive.locator('#vsList article.vs').count(), details.topics);
+        console.log('Historical date switch verified:', previous.date);
       }
       assert.deepEqual(errors,[]);
       await page.close();
