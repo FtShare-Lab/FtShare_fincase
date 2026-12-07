@@ -1,11 +1,19 @@
 // Use the same receipt and chunk tables as the existing opinion snapshot publisher.
-const latest = 'SELECT * FROM kol_snapshot ORDER BY date DESC, updated DESC, merged DESC, pr DESC LIMIT 1';
+const order = ' ORDER BY date DESC, updated DESC, merged DESC, pr DESC LIMIT 1';
+const latest = 'SELECT * FROM kol_snapshot' + order;
+const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 const limit = 16 * 1024 * 1024;
 const reply = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 
 export async function opinionPublication(request, env) {
   const db = env.CASE_PUBLICATIONS;
-  if (request.method === 'GET') return db ? reply(await db.prepare(latest).first()) : reply(null, 503);
+  if (request.method === 'GET') {
+    if (!db) return reply(null, 503);
+    const before = new URL(request.url).searchParams.get('before');
+    if (before === null) return reply(await db.prepare(latest).first());
+    if (!isoDate.test(before)) return reply(null, 400);
+    return reply(await db.prepare('SELECT * FROM kol_snapshot WHERE date < ?' + order).bind(before).first());
+  }
   if (request.method !== 'POST') return reply(null, 405);
   if (!env.KOL_PUBLISH_KEY || request.headers.get('authorization') !== 'Bearer ' + env.KOL_PUBLISH_KEY) return reply(null, 403);
   if (!db) return reply(null, 503);
@@ -48,13 +56,24 @@ export async function opinionPublication(request, env) {
 
 export async function opinionPage(request, env) {
   if (!['GET', 'HEAD'].includes(request.method)) return reply(null, 405);
-  if (!env.CASE_PUBLICATIONS) return env.ASSETS.fetch(request);
-  const shell = await env.ASSETS.fetch(new Request(request.url));
+  const url = new URL(request.url);
+  const date = url.searchParams.get('date');
+  if (date !== null && !isoDate.test(date)) return reply({ error: '日期格式无效' }, 400);
+  const db = env.CASE_PUBLICATIONS;
+  if (!db) return date === null ? env.ASSETS.fetch(request) : reply({ error: '历史数据暂不可用' }, 503);
+  url.search = '';
+  const shell = await env.ASSETS.fetch(new Request(url));
   if (!shell.ok) return shell;
-  const { results } = await env.CASE_PUBLICATIONS.prepare(
-    'SELECT p.body,s.digest FROM (' + latest + ') s JOIN kol_part p ON p.sha=s.sha ORDER BY p.part'
-  ).all();
-  if (!results.length) return request.method === 'HEAD' ? new Response(null, shell) : shell;
+  const selected = date === null ? latest : 'SELECT * FROM kol_snapshot WHERE date = ?' + order;
+  const parts = db.prepare('SELECT p.body,s.digest FROM (' + selected + ') s JOIN kol_part p ON p.sha=s.sha ORDER BY p.part');
+  const [catalog, { results }] = await db.batch([
+    db.prepare('SELECT DISTINCT date FROM kol_snapshot ORDER BY date DESC'),
+    date === null ? parts : parts.bind(date)
+  ]);
+  if (!results.length) {
+    if (date !== null) return reply({ error: '该日期暂无已发布的数据' }, 404);
+    return request.method === 'HEAD' ? new Response(null, shell) : shell;
+  }
   const headers = new Headers(shell.headers);
   for (const name of ['etag', 'content-length', 'last-modified', 'content-encoding']) headers.delete(name);
   headers.set('cache-control', 'no-store');
@@ -68,5 +87,8 @@ export async function opinionPage(request, env) {
   const end = page.indexOf(';&lt;/script&gt;', start);
   if (start < 0 || end < 0) throw new Error('Missing opinion snapshot slot');
   const escape = { '&': '&amp;', '"': '&quot;', "'": '&#39;', '<': '\\u003c', '>': '\\u003e' };
-  return new Response(page.slice(0, start + marker.length) + json.replace(/[&"'<>]/g, c => escape[c]) + page.slice(end), { headers });
+  const dates = catalog.results.map(row => row.date);
+  if (!dates.every(value => isoDate.test(value))) throw new Error('Invalid opinion archive date');
+  const archive = '&lt;script&gt;window.OPINION_DATES=' + JSON.stringify(dates).replaceAll('"', '&quot;') + ';&lt;/script&gt;';
+  return new Response(page.slice(0, start) + archive + marker + json.replace(/[&"'<>]/g, c => escape[c]) + page.slice(end), { headers });
 }

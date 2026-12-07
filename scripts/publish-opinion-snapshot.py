@@ -98,6 +98,14 @@ def prepare():
     print('Validated PR',pr['number'],board['meta']['date'],len(board['topics']),'topics')
 
 
+def verify_page(url, receipt):
+    doc = fetch(url).decode()
+    live = json.loads(SLOT.search(html.unescape(FRAME.search(doc)[1]))[1])
+    actual = json.dumps(live, ensure_ascii=False, separators=(',', ':')).encode()
+    require(live['meta']['date'] == receipt['date'], 'Production page returned the wrong data date')
+    require(hashlib.sha256(actual).hexdigest() == receipt['digest'], 'Production page differs from cloud receipt')
+
+
 def publish():
     body=(TMP/'kol-board.json').read_bytes()
     meta=json.loads((TMP/'kol-meta.json').read_text())
@@ -111,11 +119,15 @@ def publish():
                     (date,meta['x-snapshot-updated'],meta['x-merged-at'],int(meta['x-pr'])), 'Production version regressed')
             if result['sha']==meta['x-merge-sha']:
                 require(result['digest']==digest,'Incorrect stored digest')
-            doc=fetch(PAGE).decode()
-            live=SLOT.search(html.unescape(FRAME.search(doc)[1]))[1]
-            actual=json.dumps(json.loads(live),ensure_ascii=False,separators=(',',':')).encode()
-            require(hashlib.sha256(actual).hexdigest()==result['digest'],'Production page differs from cloud receipt')
-            (TMP/'kol-live-receipt.json').write_text(json.dumps({'date':result['date'],'digest':result['digest']}))
+            verify_page(PAGE, result)
+            previous = json.loads(fetch(API + '?before=' + result['date']))
+            require(previous and previous['date'] < result['date'], 'Previous published data day is missing')
+            verify_page(PAGE + '?date=' + previous['date'], previous)
+            (TMP/'kol-live-receipt.json').write_text(json.dumps({
+                'date': result['date'], 'digest': result['digest'],
+                'previous': {'date': previous['date'], 'digest': previous['digest']}
+            }))
+            print('Previous data day verified:', previous['date'])
             print('Production verified:',result['date'],'PR',result['pr'],result['published'])
             return
         except Exception:
