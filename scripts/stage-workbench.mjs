@@ -68,10 +68,18 @@ export async function stageWorkbench(directory, vix, cases, { divergence = null,
           let workbench;
           export default {
             async fetch(request, env, context) {
-              const path = new URL(request.url).pathname;
+              const url = new URL(request.url);
+              const path = url.pathname;
               if (path === '/api/community/kol-publication') return opinionPublication(request, env);
               if (path === '/cases/kol-opinion-map/') return opinionPage(request, env);
-              if (retiredPages.has(path)) return Response.redirect(new URL('/contribute/', request.url), 302);
+              if (retiredPages.has(path)) {
+                const target = new URL('/contribute/', url);
+                for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
+                  const value = url.searchParams.get(key);
+                  if (value) target.searchParams.set(key, value);
+                }
+                return Response.redirect(target, 302);
+              }
               if (path.startsWith('/api/berkshire-13f/')) return berkshireDisplay(request, env);
               if (path.startsWith('/cases/berkshire-13f/')) {
                 const asset = path.slice('/cases/berkshire-13f/'.length);

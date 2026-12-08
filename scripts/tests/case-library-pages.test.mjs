@@ -48,12 +48,30 @@ test('live Pages redirects the former authoring pages and still serves the Agent
       const response = await worker.fetch(new Request(origin + path + '?view=previous'));
       assert.equal(response.status, 302);
       assert.equal(response.headers.get('location'), origin + '/contribute/');
+      const query = 'utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem';
+      const tagged = await worker.fetch(new Request(origin + path + '?view=previous&' + query));
+      assert.equal(tagged.headers.get('location'), origin + '/contribute/?' + query);
     }
   }
   await assert.rejects(readFile(join(directory, 'drafts.js')), { code: 'ENOENT' });
   const api = await worker.fetch(new Request(origin + '/api/catalog'));
   assert.equal(api.status, 200);
   assert.ok((await api.json()).datasets.some(dataset => dataset.id === 'etf'));
+});
+
+test('case referral links carry each attribution parameter exactly once', () => {
+  const target = new URL('https://ftai.chat/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem');
+  checkReferral(target.href, 'test');
+  for (const key of target.searchParams.keys()) {
+    const broken = new URL(target);
+    broken.searchParams.delete(key);
+    assert.throws(() => checkReferral(broken.href, 'test'), { message: new RegExp(key) });
+    broken.searchParams.set(key, 'wrong');
+    assert.throws(() => checkReferral(broken.href, 'test'), { message: new RegExp(key) });
+    broken.searchParams.set(key, target.searchParams.get(key));
+    broken.searchParams.append(key, target.searchParams.get(key));
+    assert.throws(() => checkReferral(broken.href, 'test'), { message: new RegExp(key) });
+  }
 });
 
 test('the case registry rejects duplicate entries, legacy aliases, and reserved routes', async () => {
@@ -120,6 +138,8 @@ test('the official Pages package keeps case pages, the library catalog and the w
   }
   const home = await read('index.html');
   assert.match(home, /<h1>ETF 资金观测台/);
+  assert.match(home, /data-attribution-product="a-share-etf-board"/);
+  assert.equal(home.split('src="/assets/attribution.js"').length - 1, 1);
   assert.ok(home.indexOf('id="radar"') >= 0 && home.indexOf('id="radar"') < home.indexOf('id="part1"'));
   assert.equal(home.replace(/<script>if \(new URLSearchParams[\s\S]+?<\/script>\n/, ''), await read('etf/index.html'));
   const community = await read('cases/etf-example/index.html');

@@ -89,7 +89,10 @@ export async function stageCaseLibraryPages(vixDirectory, {
     const divergenceOutput = join(directory, 'cases/etf-divergence');
     await mkdir(divergenceOutput, { recursive: true });
     const localDemo = etf.mode === 'demo';
-    const etfHtml = await readFile(join(directory, 'index.html'), 'utf8');
+    let etfHtml = await readFile(join(directory, 'index.html'), 'utf8');
+    if (analytics && !etfHtml.includes('src="/assets/attribution.js"')) {
+      etfHtml = etfHtml.replace('</head>', '<script type="module" src="/assets/attribution.js"></script></head>');
+    }
     const cases = await buildCaseLibrary(directory, { communityDirectory, divergence, basis, registry, localDemo });
     const etfPage = addSiteNavigation(etfHtml, 'etf', cases, 'etf-flow');
     const entryScript = localDemo ? await readFile(join(root, 'site/entry.js'), 'utf8') : null;

@@ -10,8 +10,11 @@ export function checkReferral(target, location) {
   }
   const caseOrProduct = ['ftai.chat', 'etf.jtxaionline.com'].includes(url.hostname);
   if (!caseOrProduct && !productRepository) return;
-  const sources = url.searchParams.getAll('utm_source');
-  if (sources.length !== 1 || sources[0] !== 'ftshare_fincase') {
-    throw new Error('Missing or conflicting FtShare referral in ' + location + ': ' + url.pathname);
+  const expected = { utm_source: 'ftshare_fincase', utm_medium: 'referral', utm_campaign: 'ftshare-ecosystem' };
+  for (const [key, value] of Object.entries(expected)) {
+    const values = url.searchParams.getAll(key);
+    if (values.length !== 1 || values[0] !== value) {
+      throw new Error('Invalid ' + key + ' in ' + location + ': ' + url.pathname);
+    }
   }
 }
