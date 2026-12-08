@@ -59,9 +59,27 @@ async function checkSwipe(page, frame) {
   await strip.evaluate(el => el.scrollIntoView({block:'center', behavior:'instant'}));
   // The frame and the outer page can scroll independently under their sticky headers.
   // Pick a point that actually hits the strip in both viewports.
+  // The mobile resize handler replaces the entire strip after 150 ms.
+  // Wait for the same element and its position to survive that debounce.
+  let frameBox, box;
+  for (let i = 0; i < 8; i++) {
+    const element = await strip.elementHandle();
+    try {
+      const first = await element.boundingBox();
+      const outer = await iframe.boundingBox();
+      await delay(250);
+      box = await element.boundingBox();
+      frameBox = await iframe.boundingBox();
+      if (first && box && outer && frameBox &&
+          ['x','y','width','height'].every(k =>
+            Math.abs(first[k] - box[k]) < 1 && Math.abs(outer[k] - frameBox[k]) < 1)) break;
+      box = null;
+    } finally {
+      await element.dispose();
+    }
+  }
+  assert(box && frameBox, 'Avatar strip did not settle before the swipe');
   await page.screenshot();
-  const frameBox = await iframe.boundingBox();
-  const box = await strip.boundingBox();
   const start = box.x + box.width * 0.8;
   let y;
   for (const fraction of [0.5, 0.75, 0.25]) {
