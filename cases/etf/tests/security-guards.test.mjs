@@ -28,7 +28,8 @@ test('forwarded identities cannot bypass limits on a directly exposed LAN listen
 test('all visitors share the upstream request budget, which resets without leaking key material', async () => {
   let calls = 0, time = 0;
   const guarded = createUpstreamGuard(async () => { calls++; return new Response('{"ok":true}'); }, { perMinute: 2, now: () => time });
-  assert.equal((await guarded(url)).status, 200); await guarded(url);
+  assert.equal((await guarded(url)).status, 200);
+  await guarded('https://market.ft.tech/gateway/mcp');
   await assert.rejects(guarded(url), { code: 'quota_exceeded' }); assert.equal(calls, 2);
   time = 60001; await guarded(url); assert.equal(calls, 3);
 });
