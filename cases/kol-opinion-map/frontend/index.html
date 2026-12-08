@@ -603,12 +603,23 @@
 
 <script src="./board-data.js"></script>
 <script>
-// Masked nicknames can refer to several hosts. Only use a row's own details in public exports.
+// Public exports inline avatars for shared nicknames and index the others by name.
 const publicSnapshot = window.BOARD?.meta?.public === true;
 window.PEOPLE = publicSnapshot ? {} : (window.BOARD?.anchors || {});
+const poolNameCounts = new Map();
+if (publicSnapshot) {
+  for (const host of window.BOARD.pool || []) {
+    poolNameCounts.set(host.n, (poolNameCounts.get(host.n) || 0) + 1);
+  }
+}
+function publicAvatar(name, inlineImage) {
+  if (inlineImage) return inlineImage;
+  if (poolNameCounts.get(name) !== 1) return '';
+  return window.BOARD.anchors?.[name]?.a || '';
+}
 function AV(q){
   var p = window.PEOPLE[q.n] || {};
-  var face = q.face || p.a || '';
+  var face = publicSnapshot ? publicAvatar(q.n, q.face) : (q.face || p.a || '');
   var link = q.link || p.l || '';
   var inner = face ? '<img class="qav" src="'+face+'" alt="">' : '<span class="qav qav-fb">'+String(q.n||'?')[0]+'</span>';
   if(!link) return inner;
@@ -649,7 +660,7 @@ const TOPICS = DATA.topics, HEAT = DATA.heat, TREND = DATA.trend, HOURLY = DATA.
   P.forEach(function(x){ if ((x.fans || 0) > MAXF) MAXF = x.fans; });
   function face(x){
     var a = ANC[x.n] || {};
-    var image = publicSnapshot ? x.a : a.a;
+    var image = publicSnapshot ? publicAvatar(x.n, x.a) : a.a;
     return image ? '<img src="' + image + '" alt="">' : '<span class="fb">' + String(x.n || '?').slice(0, 1) + '</span>';
   }
   function avTag(x, cls, style){
@@ -845,7 +856,8 @@ TOPICS.forEach((t, idx) => {
   function avs(items, side){
     var html = '<span class="sp-avs ' + side + '">';
     items.slice(0, 5).forEach(function(a){
-      var inner = a.f ? '<img src="' + a.f + '" alt="">' : (a.n ? a.n[0] : '?');
+      var image = publicSnapshot ? publicAvatar(a.n, a.f) : a.f;
+      var inner = image ? '<img src="' + image + '" alt="">' : (a.n ? a.n[0] : '?');
       var tip = '<span class="av-tip"><b>' + (a.n || '') + '</b></span>';
       html += a.l
         ? '<span class="avw"><a class="av" href="' + a.l + '" target="_blank" rel="noopener">' + inner + '</a>' + tip + '</span>'
