@@ -9,7 +9,8 @@ test('429 distinguishes unknown throttling from explicit account quota and retai
 });
 test('MCP business errors and truncated pages fail even when HTTP is 200', async () => {
   for (const code of ['rate_limited', 'truncated']) {
-    const ft = createFTShare('test-only-key', async (_, o) => {
+    const ft = createFTShare('test-only-key', async (url, o) => {
+      assert.equal(url, 'https://ftai.chat/ftshare-gateway/mcp');
       const q = JSON.parse(o.body);
       if (q.method === 'notifications/initialized') return new Response(null, { status: 202 });
       const result = q.method === 'initialize' ? { protocolVersion: '2024-11-05' } : code === 'rate_limited' ? { isError: true, structuredContent: { error: { upstream_code: 429 } } } : { structuredContent: { data: [], metadata: { truncated: true } } };
