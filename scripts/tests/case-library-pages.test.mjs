@@ -191,7 +191,7 @@ test('the official Pages package keeps case pages, the library catalog and the w
   const contribution = await read('contribute/index.html');
   assert.match(contribution, /FTShare-Lab\/FtShare_fincase\/blob\/main\/CONTRIBUTING\.md/);
   assert.match(contribution, /FTShare-Lab\/FtShare_fincase\/fork/);
-  assert.ok(contribution.includes('href="https://ftai.chat/ftshare?utm_source=ftshare_fincase&amp;utm_medium=referral&amp;utm_campaign=ftshare-ecosystem"'));
+  assert.ok(contribution.includes('href="https://ftai.chat/?utm_source=ftshare_fincase&amp;utm_medium=referral&amp;utm_campaign=ftshare-ecosystem"'));
   assert.match(contribution, /<h1>提交金融案例<\/h1>/);
   assert.doesNotMatch(contribution, /请勿附带原始行情|正式案例使用可追溯|模拟数据仅用于本地测试/);
   assert.match(contribution, /href="https:\/\/github.com\/FTShare-Lab\/FtShare_fincase\/compare\/test\.\.\.test\?expand=1"/);

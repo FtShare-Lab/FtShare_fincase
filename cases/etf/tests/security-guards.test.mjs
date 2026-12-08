@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 
-const url = 'https://market.ft.tech/gateway/mcp';
+const url = 'https://ftai.chat/ftshare-gateway/mcp';
 test('request limits reset, release concurrency once and bound client storage', () => {
   let time = 0;
   const guard = createRequestGuard({ perMinute: 2, concurrent: 1, maxClients: 1, now: () => time });

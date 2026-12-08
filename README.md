@@ -1,6 +1,6 @@
 # FtShare FinCases · 金融应用案例集
 
-六个金融看板覆盖 A 股 ETF 成交与申赎、行业资金、波动率、股指期货基差，以及伯克希尔的季度持仓。盘中可对照历史同一分钟的成交节奏，盘后可回看资金流向和份额背离信号，跨季度可追踪伯克希尔的重仓股与调仓记录。看板使用 [FtShare 金融数据服务](https://ftai.chat/ftshare?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)。
+六个金融看板覆盖 A 股 ETF 成交与申赎、行业资金、波动率、股指期货基差，以及伯克希尔的季度持仓。盘中可对照历史同一分钟的成交节奏，盘后可回看资金流向和份额背离信号，跨季度可追踪伯克希尔的重仓股与调仓记录。看板使用 [FtShare 金融数据服务](https://ftai.chat/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)。
 
 [![main 自动检查](https://github.com/FTShare-Lab/FtShare_fincase/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/FTShare-Lab/FtShare_fincase/actions/workflows/ci.yml?query=branch%3Amain) [![最新发布版本](https://img.shields.io/github/v/release/FTShare-Lab/FtShare_fincase?label=Release)](https://github.com/FTShare-Lab/FtShare_fincase/releases/latest) [![官网浏览量，11 月 25 日至 12 月 1 日约 3,943 次](https://img.shields.io/static/v1?label=%E5%AE%98%E7%BD%91%E6%B5%8F%E8%A7%88%E9%87%8F&message=11/25%E2%80%9312/01%20%C2%B7%20%E7%BA%A6%203%2C943&color=007a78)](#浏览量口径) [![MIT 许可证](https://img.shields.io/github/license/FTShare-Lab/FtShare_fincase)](LICENSE)
 
@@ -47,7 +47,7 @@ npm ci
 npm run dev
 ```
 
-打开 [http://127.0.0.1:8080](http://127.0.0.1:8080)。[获取 FtShare API Key](https://ftai.chat/me/profile?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)，按 [部署指南](cases/etf/docs/deployment.md) 接入行情和自动更新。
+打开 [http://127.0.0.1:8080](http://127.0.0.1:8080)。[获取 FtShare API Key](https://ftai.chat/api-keys?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)，按 [部署指南](cases/etf/docs/deployment.md) 接入行情和自动更新。
 
 ETF 看板打开即显示完整图框，数据在图内加载；支持历史对照、日期筛选、手机浏览和深浅主题。[查看功能与数据图](cases/etf/README.md)
 
@@ -119,4 +119,4 @@ Cloudflare Web Analytics 估算，2026 年 11 月 25 日至 12 月 1 日（北�
 
 FtShare 为 AI Agent、量化研究和金融应用提供数据服务，支持 [Python SDK](https://github.com/FTShare-Lab/FTShare-python-sdk?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)、[MCP](https://github.com/FTShare-Lab/FTShare-MCP?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem) 和 [Skill](https://github.com/FTShare-Lab/FTShare-skill?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)。
 
-[了解 FtShare](https://ftai.chat/ftshare?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem) · [贡献指南](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [MIT](LICENSE) · [第三方许可](cases/etf/THIRD_PARTY_NOTICES.md)
+[了解 FtShare](https://ftai.chat/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem) · [贡献指南](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [MIT](LICENSE) · [第三方许可](cases/etf/THIRD_PARTY_NOTICES.md)

@@ -38,7 +38,7 @@ export function addSiteNavigation(html, section, cases, activeCaseId) {
   const current = isCurrent => isCurrent ? ' aria-current="page"' : '';
   const brand = `<a class="ft-nav-brand" href="/" aria-label="FtShare 首页 · 有智能的金融数据">${logo}<span class="ft-nav-slogan">有智能的金融数据</span></a>`;
   const communityLink = `<a class="ft-nav-community" href="/contribute/"${current(section === 'contribute')}>开源社区</a>`;
-  const experience = `<a class="ft-nav-experience" data-ftshare-link="header_cta" href="https://ftai.chat/ftshare?utm_source=ftshare_fincase&amp;utm_medium=referral&amp;utm_campaign=ftshare-ecosystem" target="_blank" rel="noopener noreferrer"><span class="ft-nav-cta-prefix">即刻</span><span>体验 FtShare</span><span class="ft-nav-external" aria-hidden="true">↗</span></a>`;
+  const experience = `<a class="ft-nav-experience" data-ftshare-link="header_cta" href="https://ftai.chat/?utm_source=ftshare_fincase&amp;utm_medium=referral&amp;utm_campaign=ftshare-ecosystem" target="_blank" rel="noopener noreferrer"><span class="ft-nav-cta-prefix">即刻</span><span>体验 FtShare</span><span class="ft-nav-external" aria-hidden="true">↗</span></a>`;
   let chartLinks = '';
   if (section === 'etf' || section === 'vix') {
     html = html.replace(/<a class="official(?:-link)?"[^>]*href="https:\/\/ftai\.chat\/ftshare[^"]*"[^>]*>\s*即刻体验 FtShare[\s\S]*?<\/a>/, '');

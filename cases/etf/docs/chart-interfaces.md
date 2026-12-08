@@ -1,6 +1,6 @@
 # 九张图表、异动雷达与接口
 
-本表描述 `live` 模式的实际接入。`demo` 模式全部由离线生成器提供，不调用下列服务。最新参数及账号权限参见 [FtShare 官方接口文档](https://market.ft.tech/gateway/doc/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)。
+本表描述 `live` 模式的实际接入。`demo` 模式全部由离线生成器提供，不调用下列服务。最新参数及账号权限参见 [FtShare 官方接口文档](https://ftai.chat/ftshare-gateway/doc/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)。
 
 | 图表 | FtShare 接口 / 输入 | 关键字段 |
 |---|---|---|
