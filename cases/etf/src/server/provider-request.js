@@ -1,5 +1,5 @@
 // Shared by server-side FtShare readers. Callers select an endpoint and validate its data.
-export const FTSHARE_GATEWAY = 'https://market.ft.tech/gateway';
+export const FTSHARE_GATEWAY = 'https://ftai.chat/ftshare-gateway';
 
 export function requestFtShare(path, key, init, timeoutMs, fetcher = fetch) {
   if (!key || !path.startsWith('/') || path.includes('..')) throw new Error('Invalid FtShare request');

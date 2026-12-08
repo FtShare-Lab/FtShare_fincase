@@ -1,6 +1,6 @@
 import { MCP_URL } from '../../src/server/ftshare.js';
 
-const gatewayEndpoints = new Set([MCP_URL, 'https://ftai.chat/ftshare-gateway/mcp']);
+const gatewayEndpoints = new Set([MCP_URL, 'https://market.ft.tech/gateway/mcp']);
 
 // Process-wide budget shared by all web visitors. The collector is a separate process.
 export function createUpstreamGuard(fetcher, { perMinute = 1200, concurrent = 32, now = Date.now } = {}) {
