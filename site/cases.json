@@ -41,7 +41,7 @@
     "navTitle": "主播观点地图",
     "description": "看当天哪些话题被聊得最多，每个话题谁在看多谁在看空，以及分歧有多大。",
     "author": "FtShare",
-    "data": "抖音财经直播的公开口播内容，经语音转写后汇总",
+    "data": "公开财经直播的口播内容，经语音转写后汇总",
     "dataKind": "test",
     "entry": "/cases/kol-opinion-map/",
     "source": "cases/kol-opinion-map/",
