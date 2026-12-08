@@ -135,6 +135,15 @@ async function checkSwipe(page, frame) {
       await datePicker.waitFor({state:'visible'});
       assert.equal(await datePicker.inputValue(), expectedDate, 'Displayed date differs from expected date');
       console.log(candidate ? 'Candidate' : 'Production', mobile ? 'mobile' : 'desktop', 'date', expectedDate);
+      if (mobile && board.meta.public) {
+        const counts = new Map();
+        for (const {n} of board.pool) counts.set(n, (counts.get(n) || 0) + 1);
+        const expectedImages = board.pool.map(({n, a}) =>
+          a || (counts.get(n) === 1 && board.anchors?.[n]?.a) || '');
+        const images = await frame.locator('.pool-strip .ps-item').evaluateAll(items =>
+          items.map(item => item.querySelector('img')?.getAttribute('src') || ''));
+        assert.deepEqual(images, expectedImages, 'Mobile avatar rows differ from the snapshot');
+      }
       if (mobile) await checkSwipe(page, frame);
       else await checkSidebar(page, frame);
       for (const [mode,bg] of [['dark','rgb(9, 23, 31)'],['light','rgb(245, 246, 248)']]) {
