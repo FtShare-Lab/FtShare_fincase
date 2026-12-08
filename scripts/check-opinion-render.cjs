@@ -128,6 +128,13 @@ async function checkSwipe(page, frame) {
       await page.frameLocator('iframe').locator('#vsList article.vs').first().waitFor();
       const frame = page.frames().find(f=>f.parentFrame()===page.mainFrame());
       const board = await frame.evaluate(()=>window.BOARD);
+      const publicReport = await frame.evaluate(() => ({
+        text: document.body.innerText,
+        links: Array.from(document.links, link => link.href),
+        snapshot: JSON.stringify(window.BOARD, (key, value) =>
+          typeof value === 'string' && value.startsWith('data:image/') ? '' : value)
+      }));
+      assert.doesNotMatch(JSON.stringify(publicReport), /抖\s*音|douyin/i, 'Platform name in published report');
       if (candidate) assert.deepEqual(board,expected);
       assert.equal(board.meta.date, expectedDate);
       assert.equal(await frame.locator('#vsList article.vs').count(),board.topics.length);
