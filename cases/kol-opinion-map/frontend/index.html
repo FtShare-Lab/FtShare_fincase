@@ -603,7 +603,9 @@
 
 <script src="./board-data.js"></script>
 <script>
-window.PEOPLE = (window.BOARD && window.BOARD.anchors) || {};
+// Masked nicknames can refer to several hosts. Only use a row's own details in public exports.
+const publicSnapshot = window.BOARD?.meta?.public === true;
+window.PEOPLE = publicSnapshot ? {} : (window.BOARD?.anchors || {});
 function AV(q){
   var p = window.PEOPLE[q.n] || {};
   var face = q.face || p.a || '';
@@ -639,7 +641,7 @@ const TOPICS = DATA.topics, HEAT = DATA.heat, TREND = DATA.trend, HOURLY = DATA.
 (function poolBlock(){
   var D = window.BOARD || {};
   var P = (D.pool || []).slice();
-  var ANC = D.anchors || {};
+  var ANC = window.PEOPLE;
   var host = document.getElementById('poolHive');
   var tipEl = document.getElementById('poolTip');
   if (!P.length || !host || !tipEl) return;
@@ -647,7 +649,8 @@ const TOPICS = DATA.topics, HEAT = DATA.heat, TREND = DATA.trend, HOURLY = DATA.
   P.forEach(function(x){ if ((x.fans || 0) > MAXF) MAXF = x.fans; });
   function face(x){
     var a = ANC[x.n] || {};
-    return a.a ? '<img src="' + a.a + '" alt="">' : '<span class="fb">' + String(x.n || '?').slice(0, 1) + '</span>';
+    var image = publicSnapshot ? x.a : a.a;
+    return image ? '<img src="' + image + '" alt="">' : '<span class="fb">' + String(x.n || '?').slice(0, 1) + '</span>';
   }
   function avTag(x, cls, style){
     var a = ANC[x.n] || {};
@@ -657,7 +660,7 @@ const TOPICS = DATA.topics, HEAT = DATA.heat, TREND = DATA.trend, HOURLY = DATA.
       : '<span ' + attrs + '>' + face(x) + '</span>';
   }
   function tipData(x){
-    return ' data-name="' + x.n + '" data-label="' + (x.label || '—') + '"';
+    return ' data-name="' + x.n + '" data-label="' + (x.label || '') + '"';
   }
   function rnd(n){ var v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
   function shuffle(a){
@@ -698,7 +701,7 @@ const TOPICS = DATA.topics, HEAT = DATA.heat, TREND = DATA.trend, HOURLY = DATA.
     var items = period.concat(period);
     var html = items.map(function(x, i){
       var cell = cells[i]; if (!cell) return '';
-      var t = (x.fans || 0) / MAXF;
+      var t = publicSnapshot ? Math.max(0, Math.min(1, x.s || 0)) : (x.fans || 0) / MAXF;
       var s = cellMin * 0.84 + cellMin * 0.18 * Math.sqrt(t);
       var cx = cell.cx, cy = cell.cy;
       return '<div class="hx"' + tipData(x) + ' data-cx="' + cx.toFixed(1) + '" data-cy="' + cy.toFixed(1) + '" style="left:' + (cx - s / 2).toFixed(1) + 'px;top:' + (cy - s / 2).toFixed(1) + 'px;width:' + s.toFixed(1) + 'px;height:' + s.toFixed(1) + 'px">'
@@ -732,7 +735,7 @@ const TOPICS = DATA.topics, HEAT = DATA.heat, TREND = DATA.trend, HOURLY = DATA.
   host.style.display = 'block';
   var tip = document.getElementById('poolTip');
   function showTip(el){
-    tip.innerHTML = '<b>' + (el.dataset.name || '') + '</b><span>粉丝 ' + (el.dataset.label || '—') + '</span>';
+    tip.innerHTML = '<b>' + (el.dataset.name || '') + '</b>' + (el.dataset.label ? '<span>粉丝 ' + el.dataset.label + '</span>' : '');
     tip.style.visibility = 'visible'; tip.style.opacity = '1';
     var r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
     var x = r.left + r.width / 2;
