@@ -38,6 +38,10 @@ for (const entry of gallery.entries) {
   checkReferral(entry.url, entry.id);
   checkReferral(entry.homepage, entry.id);
 }
+const galleryPaths = new Set(gallery.entries.map(entry => new URL(entry.url).pathname));
+for (const item of cases) {
+  if (!galleryPaths.has(item.entry)) throw Error('Dashboard missing from the gallery manifest: ' + item.entry);
+}
 for(const file of ['.github/workflows/ci.yml','cases/etf/docs/examples/cloud-test-update.yml']){
  const text=await readFile(file,'utf8');
  if(!text.includes('working-directory: cases/etf')||!text.includes('cache-dependency-path: cases/etf/package-lock.json'))throw Error('ETF workflow directory missing: '+file);
