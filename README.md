@@ -1,6 +1,6 @@
 # FtShare FinCases · 金融应用案例集
 
-六个金融看板覆盖 A 股 ETF 成交与申赎、行业资金、波动率、股指期货基差，以及伯克希尔的季度持仓。盘中可对照历史同一分钟的成交节奏，盘后可回看资金流向和份额背离信号，跨季度可追踪伯克希尔的重仓股与调仓记录。看板使用 [FtShare 金融数据服务](https://ftai.chat/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)。
+七个金融看板覆盖 A 股 ETF 成交与申赎、行业资金、波动率、股指期货基差、伯克希尔季度持仓与主播观点地图。盘中可对照历史同一分钟的成交节奏，盘后可回看资金流向和份额背离信号，跨季度可追踪伯克希尔的重仓股与调仓记录。看板使用 [FtShare 金融数据服务](https://ftai.chat/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)。
 
 [![main 自动检查](https://github.com/FTShare-Lab/FtShare_fincase/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/FTShare-Lab/FtShare_fincase/actions/workflows/ci.yml?query=branch%3Amain) [![最新发布版本](https://img.shields.io/github/v/release/FTShare-Lab/FtShare_fincase?label=Release)](https://github.com/FTShare-Lab/FtShare_fincase/releases/latest) [![官网浏览量，11 月 25 日至 12 月 1 日约 3,943 次](https://img.shields.io/static/v1?label=%E5%AE%98%E7%BD%91%E6%B5%8F%E8%A7%88%E9%87%8F&message=11/25%E2%80%9312/01%20%C2%B7%20%E7%BA%A6%203%2C943&color=007a78)](#浏览量口径) [![MIT 许可证](https://img.shields.io/github/license/FTShare-Lab/FtShare_fincase)](LICENSE)
 
@@ -63,6 +63,14 @@ ETF 看板打开即显示完整图框，数据在图内加载；支持历史对�
 - `cases/workbench/` 存放本地示例和 Agent API 实现。
 
 ETF 项目由仓库根目录迁至 `cases/etf/`。已有部署请将项目根目录改为 `cases/etf`，构建命令与输出目录不变。
+
+## 仓库来源
+
+本仓库前身为 `FTShare-Lab/ftshare-dashboard-cases`。该仓库已整体并入本仓，原地址现已不可访问（返回 404），仓库不再单独维护。
+
+- 原内容现位于 `cases/`：`etf`、`vix`、`basis`、`berkshire-13f`、`etf-divergence`、`sector-flow`、`kol-opinion-map`、`workbench`。其中 `workbench` 提供本地示例与 Agent API，不是独立看板。
+- 线上入口不变：<https://etf.jtxaionline.com/>（七个看板入口见上方「选择看板」）。
+- 旧仓的提交历史、issue 与 PR 未随迁；需要旧历史请向仓库维护者索取内部留档。
 
 站点根路径直接展示 ETF 资金观测台，其他看板通过左侧案例导航切换。运行 `node scripts/build-case-library.mjs` 可以校验社区配置并生成案例目录。完整网站使用下方的 Pages 构建流程。
 
