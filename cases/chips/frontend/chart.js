@@ -116,11 +116,11 @@ function selectFund(code) {
 }
 function update() {
   const m=model.metrics[index], peak=model.density[index].indexOf(Math.max(...model.density[index]));
-  $('#close').textContent=price(m.close);
-  $('#avg-cost').textContent=m.mass>0 ? price(m.avgCost) : '—';
+  $('#close').textContent=price(m.close)+currency();
+  $('#avg-cost').textContent=m.mass>0 ? price(m.avgCost)+currency() : '—';
   $('#profit-ratio').textContent=m.mass>0 ? (m.profitRatio*100).toFixed(1)+'%' : '—';
   updateTip();
-  $('#peak').textContent=price(model.priceCenters[peak]);
+  $('#peak').textContent=price(model.priceCenters[peak])+currency();
   $('#band').textContent=price(m.p10)+' – '+price(m.p90);
   $('#concentration').textContent=m.mass>0 ? (m.concentration90*100).toFixed(1)+'%' : '—';
   $('#day').value=m.date;
@@ -129,7 +129,7 @@ function update() {
   updateOrderStats(m.date);
   $('#prev').disabled=index<=startIndex;$('#next').disabled=index===endIndex;
   for(const b of $('.ranges').children)b.setAttribute('aria-pressed',String(b.dataset.range===range));
-  plot.setAttribute('aria-label',assetTitle()+'，'+m.date+'，收盘 '+price(m.close)+currency()+'，密度峰值 '+$('#peak').textContent+currency()+'。左右方向键切换交易日。');
+  plot.setAttribute('aria-label',assetTitle()+'，'+m.date+'，收盘 '+$('#close').textContent+'，密度峰值 '+$('#peak').textContent+'。左右方向键切换交易日。');
   const span = Math.max(1,bars.length-1);
   track.style.setProperty('--start',100*startIndex/span+'%');
   track.style.setProperty('--end',100*endIndex/span+'%');
