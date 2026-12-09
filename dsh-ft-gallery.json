@@ -17,7 +17,7 @@
         "zh": "对照 20/60 日历史同进度成交的异动雷达、12 类宽基的日度净申赎与区间累计、9 张标注数据来源与计算口径的图表；行情自动刷新，多人共享同一份缓存。",
         "en": "A turnover-anomaly radar against 20/60-day same-progress history, daily net creation/redemption and cumulative flows for 12 broad-index groups, and nine charts that state their data source and calculation; quotes refresh automatically through a shared cache."
       },
-      "cover": "./cases/etf/docs/preview.jpg",
+      "cover": "./site/previews/etf-flow.jpg",
       "screenshots": [
         {
           "src": "./cases/etf/docs/screenshots/broad-flows.jpg",
@@ -48,7 +48,7 @@
           }
         }
       ],
-      "url": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem#radar",
+      "url": "https://etf.jtxaionline.com/etf/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem#radar",
       "homepage": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
     },
     {
@@ -68,13 +68,14 @@
         "zh": "按沪深300、中证1000、上证50、中证500、创业板与科创50分组，把恐慌指数（VIX）与对应 ETF 的价格、净申赎画在一起；支持日期回看，观察波动与资金是否同向。",
         "en": "Groups CSI 300, CSI 1000, SSE 50, CSI 500, ChiNext and STAR 50, plotting each group's VIX against its ETF price and net flows; date replay shows whether volatility and flows move together."
       },
+      "cover": "./site/previews/vix-watch.svg",
       "url": "https://etf.jtxaionline.com/vix/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem",
       "homepage": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
     },
     {
       "id": "ftshare.berkshire-13f",
       "kind": "web",
-      "category": "market",
+      "category": "research",
       "order": 30,
       "title": {
         "zh": "巴菲特持仓跟踪",
@@ -85,12 +86,123 @@
         "en": "Explore quarterly holdings and compare the disclosed portfolio with Berkshire Class B shares."
       },
       "details": {
-        "zh": "用 13F 季报观察重仓股和集中度的变化。持仓与行情均为内网数据，FtShare 数据接口待上线。",
-        "en": "Track changes in major holdings and concentration across 13F filings. The public FtShare data interface is pending."
+        "zh": "用 13F 季报观察重仓股和集中度的变化：前 15 大持仓的季度席位、事件时间轴、组合与伯克希尔股票的累计收益对照。持仓与行情均为内网数据，FtShare 数据接口待上线。",
+        "en": "Track changes in major holdings and concentration across 13F filings: quarterly seats of the top 15 positions, an event timeline, and cumulative returns against Berkshire shares. Holdings and quotes come from internal data; the public FtShare interface is pending."
       },
       "cover": "./site/previews/berkshire-13f.jpg",
+      "screenshots": [
+        {
+          "src": "./site/screenshots/berkshire-13f/quarter.jpg",
+          "alt": {
+            "zh": "季度仓位与组合收益",
+            "en": "Quarterly seats and portfolio returns"
+          }
+        }
+      ],
       "url": "https://etf.jtxaionline.com/cases/berkshire-13f/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem",
-      "homepage": "https://etf.jtxaionline.com/cases/berkshire-13f/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
+      "homepage": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
+    },
+    {
+      "id": "ftshare.sector-flow",
+      "kind": "web",
+      "category": "market",
+      "order": 40,
+      "title": {
+        "zh": "板块资金动向",
+        "en": "Sector fund flow"
+      },
+      "summary": {
+        "zh": "回看沪深板块分钟资金走势、净流入排行与核心成分股。",
+        "en": "Intraday Shanghai and Shenzhen sector flows, net-inflow rankings and core constituents."
+      },
+      "details": {
+        "zh": "交易时段每分钟读取 FtShare 板块分钟资金，按当日资金与成分股选出净流入、净流出板块并去重；支持近一周交易日回放、成分股查看与 PNG 导出，页面标注数据来源、时间与覆盖情况。",
+        "en": "Reads sector minute flows from FtShare during trading hours, selecting inflow and outflow sectors by same-day flow and overlapping constituents; replays the last week of sessions with constituents and PNG export, and states data source, time and coverage."
+      },
+      "cover": "./site/previews/sector-flow.jpg",
+      "screenshots": [
+        {
+          "src": "./site/screenshots/sector-flow/rankings.jpg",
+          "alt": {
+            "zh": "板块净流入排行与核心成分股",
+            "en": "Sector inflow ranking and constituents"
+          }
+        }
+      ],
+      "url": "https://etf.jtxaionline.com/cases/sector-flow/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem",
+      "homepage": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
+    },
+    {
+      "id": "ftshare.kol-opinion-map",
+      "kind": "web",
+      "category": "research",
+      "order": 50,
+      "title": {
+        "zh": "主播观点地图",
+        "en": "Streamer opinion map"
+      },
+      "summary": {
+        "zh": "看当天哪些话题被聊得最多，每个话题谁在看多谁在看空，以及分歧有多大。",
+        "en": "Which topics dominate today, who is bullish or bearish on each, and how wide the split is."
+      },
+      "details": {
+        "zh": "公开财经直播的口播经语音转写后按 180 秒窗口切分并打话题标签，当天 Top5 话题逐位主播判定看多、看空或未表态，给出多空人数、一致度、分歧度与热度时段分布；单日样本，不代表全平台。",
+        "en": "Transcribed public finance livestreams are split into 180-second windows and tagged by topic; for the day's top five topics each host is marked bullish, bearish or undecided, giving counts, agreement, divergence and heat by time band. A single-day sample, not a view of every stream."
+      },
+      "cover": "./site/previews/kol-opinion-map.jpg",
+      "screenshots": [
+        {
+          "src": "./site/screenshots/kol-opinion-map/topics.jpg",
+          "alt": {
+            "zh": "热门话题的多空分歧与代表原话",
+            "en": "Bull/bear split per topic with representative quotes"
+          }
+        }
+      ],
+      "url": "https://etf.jtxaionline.com/cases/kol-opinion-map/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem",
+      "homepage": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
+    },
+    {
+      "id": "ftshare.etf-divergence",
+      "kind": "web",
+      "category": "research",
+      "order": 60,
+      "title": {
+        "zh": "宽基 ETF 份额背离信号",
+        "en": "Broad-ETF share divergence"
+      },
+      "summary": {
+        "zh": "观察净申赎与指数走势的背离，检验信号表现。",
+        "en": "Divergence between net creation/redemption and the index, with signal tests."
+      },
+      "details": {
+        "zh": "资金流全景提供日、5 日与 21 日聚合、累计净申赎、极值日与 ETF 篮子；背离度为滚动资金流比例 z 分数减去指数同期涨跌幅 z 分数，附事件检验与 2,000 次随机日对照。",
+        "en": "The flow view aggregates daily, 5-day and 21-day net creation/redemption with cumulative flows, extreme days and ETF baskets; divergence is the rolling flow-ratio z-score minus the index return z-score, with event studies against 2,000 random control days."
+      },
+      "cover": "./site/screenshots/etf-divergence/flows.jpg",
+      "url": "https://etf.jtxaionline.com/cases/etf-divergence/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem",
+      "homepage": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
+    },
+    {
+      "id": "ftshare.basis-monitor",
+      "kind": "web",
+      "category": "market",
+      "order": 70,
+      "title": {
+        "zh": "股指期货基差监测",
+        "en": "Index-futures basis monitor"
+      },
+      "summary": {
+        "zh": "观察四组股指期货的年化基差、期现点差与现货指数走势。",
+        "en": "Annualized basis, futures-cash spread and spot index moves for four index futures."
+      },
+      "details": {
+        "zh": "年化基差以百分比展示，期现点差为主力期货结算价减去指数收盘价，正值表示升水；近期按交易日查看，长期按月末交易日采样，标注实际覆盖日期，缺失值留空。使用内网已验收数据，FtShare 数据接口待上线。",
+        "en": "Annualized basis is a percentage and the futures-cash spread is the main contract settlement minus the index close, positive meaning premium; recent sessions are daily and the long view samples month-end, with the actual coverage date stated and gaps left blank. Built on accepted internal data; the FtShare interface is pending."
+      },
+      "cover": "./site/previews/basis-monitor.svg",
+      "url": "https://etf.jtxaionline.com/basis/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem",
+      "homepage": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
     }
   ]
 }
