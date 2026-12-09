@@ -9,6 +9,7 @@ const plot = $('#plot');
 const ctx = plot.getContext('2d');
 const tip = $('#quote-tip');
 const volumeFormat = new Intl.NumberFormat('zh-CN',{maximumFractionDigits:4});
+const yuanFormat = new Intl.NumberFormat('zh-CN', {signDisplay:'exceptZero',maximumFractionDigits:2});
 let inspectedBin = null;
 function hideTip() {
   tip.hidden = true;
@@ -19,7 +20,16 @@ function updateTip() {
   const bar = bars[index];
   $('#quote-date').textContent = bar.date;
   for (const field of ['open','high','low','close']) $('#quote-'+field).textContent = price(bar[field]);
-  $('#quote-volume').textContent = volumeFormat.format(bar.volume);
+  $('#quote-volume').textContent = volumeFormat.format(bar.volume) + (sources[symbol] === 'ft_v2_etf_candlesticks_batch' ? ' 份' : ' 股');
+  const series = orderFlows[symbol];
+  $('#quote-flow').hidden = !series;
+  if (series) {
+    const day = series.days[bar.date];
+    for (const field of ['large','small']) {
+      const value = day?.[field];
+      $('#quote-'+field).textContent = value == null ? '暂无' : yuanFormat.format(value)+' 元';
+    }
+  }
   const detail = $('#quote-density');
   detail.hidden = inspectedBin === null;
   if (!detail.hidden) {
@@ -63,7 +73,6 @@ const isHK=()=>symbol.endsWith('.HK');
 const currency=()=>isHK()?'港元':symbol==='NVDA'?'美元':'元';
 const assetTitle=()=>names[symbol];
 const sources={};
-const adjustments={};
 const price = n => n.toFixed((isHK()||symbol==='NVDA'||isMainlandStock(symbol))?2:3);
 
 const fmtDay = d => d.replaceAll('-','.');
@@ -88,15 +97,10 @@ function selectFund(code) {
   $('#chart-body').hidden=missing;
   $('#side-panel').hidden=missing;
   $('#unavailable').hidden=!missing;
-  for(const row of $('#feed-list').children){
-    row.classList.toggle('selected-feed',row.dataset.tool===sources[code]);
-    row.querySelector('small').hidden=row.dataset.tool!==sources[code];
-  }
   if(missing){
     model=null;geometry=null;index=null;
     $('#missing-message').textContent=code+' 的本次查询未取得日线，暂无筹码分布可播放。';
     $('#through').textContent='';
-    $('#period').textContent='';$('#flow-source').textContent='';
     return;
   }
   model = ChipEngine.computeChipDensity(bars);
@@ -107,12 +111,6 @@ function selectFund(code) {
   index = match<0 ? bars.length-1 : clamp(match);
   $('#through').textContent = '数据截至 '+fmtDay(bars.at(-1).date);
   for(const el of document.querySelectorAll('.currency'))el.textContent=currency();
-  $('#period').textContent = assetTitle()+' · '+adjustments[code]+' · '+bars[0].date+' 至 '+bars.at(-1).date+'，共 '+bars.length+' 个交易日。';
-  const flow=orderFlows[code];
-  if(flow){
-    const dates=Object.keys(flow.days).sort();
-    $('#flow-source').textContent='分单资金流 · '+flow.source+(dates.length?' · '+dates[0]+' 至 '+dates.at(-1):'')+'。大单与小单为各档每日净流入金额，大单不含超大单。';
-  }else $('#flow-source').textContent='';
   $('#play').disabled=false;
   update();
 }
@@ -153,35 +151,56 @@ function priceWindow(start) {
   const margin = Math.max((high - low) * 0.05, model.binWidth);
   return {low: Math.max(0, low - margin), high: high + margin};
 }
+const yuanPerWan = 10000;
+const wanFormat=new Intl.NumberFormat('zh-CN',{signDisplay:'exceptZero',maximumFractionDigits:2});
+function formatFlow(value){
+  if(value==null)return '暂无';
+  if(value!==0 && Math.abs(value)<100)return yuanFormat.format(value)+' 元';
+  return wanFormat.format(value/yuanPerWan)+' 万元';
+}
 function updateOrderStats(date){
   const series=orderFlows[symbol], day=series?.days[date];
-  const amount=n=>n==null?'暂无':(n>0?'+':'')+(n/10000).toLocaleString('zh-CN',{maximumFractionDigits:2})+' 万元';
   $('#flow-values').hidden=!day;
-  $('#flow-large').value=amount(day?.large); $('#flow-small').value=amount(day?.small);
-  $('#flow-status').textContent=day?'正值为净流入，负值为净流出。':series?'该交易日暂无分单数据。':'该标的暂无已核实的分单数据。';
+  $('#flow-large').value=formatFlow(day?.large); $('#flow-small').value=formatFlow(day?.small);
+  $('#flow-status').textContent=day?'':series?'所选日暂无分单数据。':'暂无分单数据。';
 }
-function drawOrderSeries(left,right,top,bottom,step,colors,rule,muted){
-  const days=orderFlows[symbol].days;
+function orderAxisBound(days){
   let scale=0;
   for(let i=startIndex;i<=endIndex;i++){
     const d=days[bars[i].date];
     if(d)scale=Math.max(scale,Math.abs(d.large??0),Math.abs(d.small??0));
   }
+  // Pick a readable bound, then use that exact bound for both labels and pixels.
+  const maxWan = scale / yuanPerWan;
+  const magnitude = maxWan ? 10 ** Math.floor(Math.log10(maxWan)) : 1;
+  return maxWan ? magnitude * ([1,2,2.5,4,5,8,10].find(n=>n*magnitude>=maxWan) ?? 10) : 0;
+}
+const orderTickFormat=new Intl.NumberFormat('zh-CN',{maximumSignificantDigits:8});
+function drawOrderSeries(left,right,top,bottom,step,colors,rule,muted,days,bound){
   const mid=(top+bottom)/2, half=(bottom-top)/2;
   ctx.textAlign='left';ctx.fillStyle=muted;
-  ctx.fillText('分单净流入 / 亿元',1,top-7);
-  for(const [i,name] of ['大单','小单'].entries()){
-    const x=108+i*49;
+  const date=bars[index].date, selected=days[date];
+  const compact=plot.clientWidth<500;
+  const legendY=top-20, title='分单净流入 / 万元';
+  ctx.fillText(title,1,compact?legendY-17:legendY);
+  let x=compact?1:ctx.measureText(title).width+15;
+  for(const [i,field] of ['large','small'].entries()){
+    const value=formatFlow(selected?.[field]);
+    const text=(i?'小单 ':'大单 ')+value;
     ctx.save();ctx.strokeStyle=colors[i];ctx.setLineDash(i?[3,2]:[]);ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(x,top-11);ctx.lineTo(x+10,top-11);ctx.stroke();ctx.restore();
-    ctx.fillText(name,x+13,top-7);
+    ctx.beginPath();ctx.moveTo(x,legendY-4);ctx.lineTo(x+10,legendY-4);ctx.stroke();ctx.restore();
+    ctx.fillText(text,x+14,legendY);
+    x+=14+ctx.measureText(text).width+16;
   }
-  ctx.textAlign='right';
-  for(const [n,y] of [[scale,top],[0,mid],[-scale,bottom]]){
-    if(!scale && y!==mid)continue;
-    ctx.fillText(String(Number((n/1e8).toPrecision(2))),left-5,y+3);
+  ctx.textAlign='right';ctx.fillText(date,plot.clientWidth-1,compact?legendY-17:legendY);
+  const fractions = bottom-top >= 72 ? [1,.5,0,-.5,-1] : [1,0,-1];
+  for(const fraction of fractions){
+    if(!bound && fraction!==0)continue;
+    const y=mid-fraction*half;
+    ctx.fillStyle=muted;
+    ctx.fillText(orderTickFormat.format(fraction*bound),left-5,y+3);
+    ctx.fillStyle=rule;ctx.fillRect(left,y,right-left,fraction===0?1:.5);
   }
-  ctx.fillStyle=rule;ctx.fillRect(left,mid,right-left,1);
   ctx.save();ctx.beginPath();ctx.rect(left,top-1,right-left,bottom-top+2);ctx.clip();
   for(const [field,color,dash] of [['large',colors[0],[]],['small',colors[1],[4,2]]]){
     ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=1.5;ctx.setLineDash(dash);ctx.beginPath();
@@ -189,7 +208,7 @@ function drawOrderSeries(left,right,top,bottom,step,colors,rule,muted){
     for(let i=startIndex;i<=(replay?index:endIndex);i++){
       const n=days[bars[i].date]?.[field];
       if(n==null){connected=false;continue;}
-      const x=left+(i-startIndex+.5)*step,y=mid-n/(scale||1)*half;
+      const x=left+(i-startIndex+.5)*step,y=mid-(n/yuanPerWan)/(bound||1)*half;
       if(connected)ctx.lineTo(x,y);else {ctx.moveTo(x,y);ctx.fillRect(x-.6,y-.6,1.2,1.2);}
       connected=true;
     }
@@ -223,10 +242,16 @@ function draw() {
     return 'rgb('+[1,3,5].map(channel).join(',')+')';
   }
   const colors=Array.from({length:128},(_,i)=>shade(i/127));
-  const left=model.priceMax>=1000?58:48,profileWidth=Math.min(140,Math.max(45,w*.14)),profileX=w-profileWidth;
+  ctx.font='11px system-ui, sans-serif';ctx.lineWidth=1;
+  const orderDays=orderFlows[symbol]?.days;
+  const hasOrders=Boolean(orderDays && Object.keys(orderDays).length);
+  const orderBound=hasOrders?orderAxisBound(orderDays):0;
+  const axisWidth=ctx.measureText(orderTickFormat.format(-orderBound)).width;
+  const left=Math.max(model.priceMax>=1000?58:48,Math.ceil(axisWidth)+8);
+  const profileWidth=Math.min(140,Math.max(45,w*.14)),profileX=w-profileWidth;
   const right=profileX-(w<500?8:16);
-  const hasOrders=Boolean(orderFlows[symbol] && Object.keys(orderFlows[symbol].days).length);
-  const flowHeight=hasOrders?Math.min(94,Math.max(52,Math.round(h*.23))):0;
+  const legendHeight=w<500?65:48;
+  const flowHeight=hasOrders?legendHeight+Math.min(94,Math.max(44,Math.round(h*.16))):0;
   const start=startIndex,count=endIndex-start+1,step=(right-left)/count;
   const {low, high} = manualPrices ?? (range === '0' ? {low:model.priceMin,high:model.priceMax} : priceWindow(start));
   const {top,bottom,y,ticks}=priceAxis(low,high,h-flowHeight);
@@ -234,7 +259,6 @@ function draw() {
   const binH = model.binWidth / (high - low) * (bottom - top);
   const line=(x1,y1,x2,y2,stroke)=>{ctx.strokeStyle=stroke;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()};
   const label=(s,x,y,align='left')=>{ctx.textAlign=align;ctx.fillStyle=muted;ctx.fillText(s,x,y)};
-  ctx.font='11px system-ui, sans-serif';ctx.lineWidth=1;
   label('价格 / '+currency(),1,12);
   ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
   // Cache one pixel per date and price bin so scrubbing does not repaint every cell.
@@ -254,12 +278,15 @@ function draw() {
   ctx.drawImage(raster,start,0,drawn,raster.height,left,y(model.priceEdges.at(-1)),step*drawn,binH*raster.height);
   if($('#candles').checked){
     const cw=Math.max(1,Math.min(step*.59,10));
-    for(let i=start;i<=(replay?index:endIndex);i++){
+    ctx.save();
+    for(let i=start;i<=endIndex;i++){
+      if(replay && i===index+1) ctx.globalAlpha=0.55;
       const b=bars[i],x=left+(i-start+.5)*step;
       const stroke=color(b.close>=b.open?'--rise':'--fall');
       line(x,y(b.high),x,y(b.low),stroke);ctx.fillStyle=stroke;
       ctx.fillRect(x-cw/2,Math.min(y(b.open),y(b.close)),cw,Math.max(1,Math.abs(y(b.open)-y(b.close))));
     }
+    ctx.restore();
   }
   const x=left+(index-start+.5)*step;
   ctx.setLineDash([3,3]);line(x,top,x,bottom,ink);ctx.setLineDash([]);
@@ -277,13 +304,14 @@ function draw() {
   });
   ctx.restore();line(profileX-.5,top,profileX-.5,bottom,rule);
   if(hasOrders){
-    drawOrderSeries(left,right,bottom+21,h-24,step,[color('--large-flow'),color('--small-flow')],rule,muted);
-    ctx.setLineDash([3,3]);line(x,bottom+21,x,h-24,muted);ctx.setLineDash([]);
+    line(1,bottom+11,w-1,bottom+11,rule);
+    drawOrderSeries(left,right,bottom+legendHeight,h-24,step,[color('--large-flow'),color('--small-flow')],rule,muted,orderDays,orderBound);
+    ctx.setLineDash([3,3]);line(x,bottom+legendHeight,x,h-24,muted);ctx.setLineDash([]);
   }
-  const tickCount=Math.min(count,w<550?3:5);
+  const tickCount=Math.min(count,Math.max(2,Math.min(7,Math.floor((right-left)/62))));
   for(let i=0;i<tickCount;i++){
     const pos=Math.round((count-1)*i/Math.max(1,tickCount-1));
-    label(count>150 ? bars[start+pos].date.slice(0,7) : bars[start+pos].date.slice(5),left+(pos+.5)*step,h-8,i===0?'left':i===tickCount-1?'right':'center');
+    label(count>150 ? bars[start+pos].date.slice(0,7) : bars[start+pos].date.slice(5),left+(pos+.5)*step,h-8,'center');
   }
 }
 function select(i){
@@ -295,12 +323,14 @@ function stop(){
   clearInterval(timer);timer=null;
   $('#play').textContent='播放演示';
 }
+const playbackRates=[1,2,4,8,0.5];
+let rateIndex=0;
 function schedule(){
   clearInterval(timer);
   timer=setInterval(()=>{
     select(index+1);
     if(index===endIndex){stop();replay=false;draw()}
-  },800/Number($('#speed').value));
+  },800/playbackRates[rateIndex]);
 }
 function inspect(i){
   stop();replay=false;select(i);draw();
@@ -318,7 +348,11 @@ $('#sample-play').onclick=()=>{
   $('#play').focus();
   $('#play').click();
 };
-$('#speed').onchange=()=>{if(timer!==null)schedule()};
+$('#speed').onclick=()=>{
+  rateIndex=(rateIndex+1)%playbackRates.length;
+  $('#speed').textContent='倍速 '+playbackRates[rateIndex]+'×';
+  if(timer!==null)schedule();
+};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 function pickPoint(e){
   if(!geometry)return;
@@ -460,34 +494,6 @@ track.addEventListener('keydown',e=>{
 });
 new ResizeObserver(()=>{hideTip();draw()}).observe(plot);
 new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-const marketLabels = {
-  ft_v2_etf_candlesticks_batch: '内地 ETF',
-  ft_v2_stock_candlesticks_batch: 'A 股',
-  ft_v1_eastmoney_us_stock_daily_ohlc: '美股',
-  ft_v2_hk_hk_candlesticks: '港股'
-};
-function renderSources(){
-  const feedList=$('#feed-list');
-  for(const tool of new Set(Object.values(sources))){
-    const codes=Object.keys(names).filter(code=>sources[code]===tool);
-    if(!codes.length)continue;
-    const row=document.createElement('div');
-    row.dataset.tool=tool;
-    const heading=document.createElement('dt');
-    heading.textContent=marketLabels[tool]+' · '+adjustments[codes[0]];
-    const current=document.createElement('small');
-    current.textContent='当前标的';
-    heading.append(current);
-    const description=document.createElement('dd');
-    const endpoint=document.createElement('code');
-    endpoint.textContent=tool;
-    const instruments=document.createElement('span');
-    instruments.textContent=codes.map(code=>names[code]+'（'+code+'）').join('、');
-    description.append(endpoint,instruments);
-    row.append(heading,description);
-    feedList.append(row);
-  }
-}
 try{
   funds={};
   const snapshots=await Promise.allSettled(['snapshot.json','a-example.json','us-example.json','hk-example.json','order-flow.json'].map(async file=>{
@@ -502,13 +508,11 @@ try{
     Object.assign(funds,snapshot.funds);
     for(const code of Object.keys(snapshot.funds)){
       sources[code]=snapshot.source;
-      adjustments[code]=snapshot.adjust==='forward'?'前复权日线':'未复权日线';
     }
   }
   if(!Object.keys(funds).length)throw Error('无法加载快照');
-  renderSources();
   for(const [code,name] of Object.entries(names)){
-    const b=document.createElement('button');b.dataset.symbol=code;b.textContent=code.endsWith('.HK')?'港股 · '+name+'（'+code+'）':code==='NVDA'?'美股 · '+name+'（NVDA）':isMainlandStock(code)?'A股 · '+name+'（'+code+'）':name;b.onclick=()=>selectFund(code);$('.funds').append(b);
+    const b=document.createElement('button');b.dataset.symbol=code;b.textContent=code.endsWith('.HK')?'港股 · '+name+'（'+code+'）':code==='NVDA'?'美股 · '+name+'（NVDA）':isMainlandStock(code)?name+'（'+code+'）':name;b.onclick=()=>selectFund(code);$('.funds').append(b);
   }
   function openFromHash(){
     const hash=location.hash.slice(1);

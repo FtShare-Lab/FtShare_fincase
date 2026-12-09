@@ -14,14 +14,16 @@
 <dl><dt>开盘</dt><dd id="quote-open"></dd><dt>最高</dt><dd id="quote-high"></dd>
 <dt>最低</dt><dd id="quote-low"></dd><dt>收盘</dt><dd id="quote-close"></dd>
 <dt>成交量</dt><dd id="quote-volume"></dd></dl>
+<dl id="quote-flow" hidden><dt>大单净流入</dt><dd id="quote-large"></dd>
+<dt>小单净流入</dt><dd id="quote-small"></dd></dl>
 <p id="quote-density"></p></div></div>
 <div class="time-window">
 <div class="window-track" id="window-track"><div class="window-selection" id="window-selection" title="拖动平移日期区间"></div>
 <button id="window-start" role="slider" aria-label="显示起始日" title="拖动调整起始日"></button><button id="window-end" role="slider" aria-label="显示结束日" title="拖动调整结束日"></button></div></div>
-<div class="playback-controls"><div class="player"><button id="play" disabled>播放演示</button><label>倍速 <select id="speed" aria-label="播放倍速"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div>
+<div class="playback-controls"><div class="player"><button id="play" disabled>播放演示</button><button type="button" id="speed" title="点击切换播放倍速">倍速 1×</button></div>
 <div class="selector"><div><span>所选交易日</span><output id="day"></output></div><button id="prev" aria-label="上一个交易日">‹</button><button id="next" aria-label="下一个交易日">›</button></div>
 </div></div><p id="error" hidden role="alert"></p></section>
-<aside class="side-panel" id="side-panel"><section class="side-card guide"><h3>读图说明</h3><p id="chart-guide">紫色热图显示估算成交密度，红绿 K 线显示价格。点选日期，图内右缘横条会显示当天的分布，最长一档对应峰值价位。</p><p>拖动主图平移，滚轮缩放。拖动日期轴或价格轴可单独缩放该轴，双击主图恢复默认视图。</p><p class="research-note">想研究其他标的？自行部署时配置你的 FtShare API Key，即可分析接口覆盖的更多股票和 ETF。</p></section><section class="side-card" aria-labelledby="stats-title">
+<aside class="side-panel" id="side-panel"><section class="side-card guide"><h3>读图说明</h3><p id="chart-guide">紫色越深，当天估算的筹码越集中。选中一天，右侧最长的横条就是当天的筹码峰。</p><p class="pointer-guide">拖动平移，滚轮缩放。拖动坐标轴可调整范围，双击还原。</p></section><section class="side-card" aria-labelledby="stats-title">
 <header class="side-head"><h3 id="stats-title">所选日指标</h3><time id="profile-date"></time></header>
 
 <div class="metrics">
@@ -29,12 +31,28 @@
 <div><span><span id="cost-label">估算平均成本</span> <small class="currency">元</small></span><strong id="avg-cost">—</strong></div>
 <div><span id="profit-label" title="估算分布中价位不高于当日收盘价的占比">估算获利比例</span><strong id="profit-ratio">—</strong></div>
 <div><span>峰值价位 <small class="currency">元</small></span><strong id="peak">—</strong></div>
-<div><span><span id="band-label">中间 80% 分布区间</span> <small class="currency">元</small></span><strong id="band">—</strong></div>
-<div id="concentration-row"><span title="（P90 − P10）÷（P90 + P10）">区间集中度</span><strong id="concentration">—</strong></div>
+<div><span><span id="band-label">中间 80% 筹码区间</span> <small class="currency">元</small></span><strong id="band">—</strong></div>
+<div id="concentration-row"><span title="（P90 − P10）÷（P90 + P10）">集中度</span><strong id="concentration">—</strong></div>
 </div>
 <div class="order-stats"><h3>分单净流入</h3><div id="flow-values">
 <p><span class="flow-series large">大单</span><output id="flow-large"></output></p>
 <p><span class="flow-series small">小单</span><output id="flow-small"></output></p></div>
 <p id="flow-status"></p></div></section></aside></div>
-<section class="sources" aria-labelledby="sources-title"><h3 id="sources-title">行情来源 · FtShare</h3><p id="source-summary">以下接口提供开盘价、最高价、最低价、收盘价和成交量，用于绘制日 K 线并估算成交密度。</p><dl id="feed-list"></dl><p id="period"></p><p id="flow-source"></p></section>
+<section class="sources" aria-labelledby="sources-title">
+  <h3 id="sources-title">数据与口径</h3>
+  <p>行情与分单数据来自 FtShare。内地 ETF、A 股和港股使用未复权日线，美股使用前复权日线。大单、小单净流入覆盖内地 ETF 和沪深个股。</p>
+  <p>筹码分布根据日线估算。每日成交量分配到 80 个价档，历史权重每个交易日衰减 2%。未复权日线在除权除息日前后可能出现价位跳变。</p>
+  <details class="feed-details">
+    <summary>查看 FtShare 数据接口</summary>
+    <dl>
+      <div><dt>内地 ETF 日线</dt><dd><code>ft_v2_etf_candlesticks_batch</code></dd></div>
+      <div><dt>A 股日线</dt><dd><code>ft_v2_stock_candlesticks_batch</code></dd></div>
+      <div><dt>港股日线</dt><dd><code>ft_v2_hk_hk_candlesticks</code></dd></div>
+      <div><dt>美股日线</dt><dd><code>ft_v1_eastmoney_us_stock_daily_ohlc</code></dd></div>
+      <div><dt>内地 ETF 分单</dt><dd><code>ft_v1_eastmoney_etf_flow</code></dd></div>
+      <div><dt>沪深个股分单</dt><dd><code>ft_v1_eastmoney_stock_flow</code></dd></div>
+    </dl>
+  </details>
+  <p class="research-note">自行部署时配置 FtShare API Key，可研究更多股票和 ETF。</p>
+</section>
 </main><script src="./engine.js"></script><script type="module" src="./chart.js"></script></body></html>

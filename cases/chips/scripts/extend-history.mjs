@@ -8,8 +8,7 @@ import {createFTShare} from '../../etf/src/server/ftshare.js';
 import {loadAPIKey} from '../../etf/scripts/lib/key.mjs';
 import {collectOrderFlow} from './order-flow.mjs';
 
-const directory = fileURLToPath(new URL('../.local/preview/chips/', import.meta.url));
-const archive = fileURLToPath(new URL('../.local/archive/', import.meta.url));
+const defaultRoot = fileURLToPath(new URL('../.local/', import.meta.url));
 const definitions = {
   'snapshot.json': ['ft_v2_etf_candlesticks_batch','none','Asia/Shanghai',['510300.SH','510050.SH','510500.SH','159915.SZ','588000.SH']],
   'a-example.json': ['ft_v2_stock_candlesticks_batch','none','Asia/Shanghai',['600519.SH','688981.SH']],
@@ -20,7 +19,7 @@ const iso = date => date.toISOString().slice(0,10);
 const daysBefore = (date, n) => iso(new Date(+new Date(date)-n*86400000));
 
 // This is an upper bound. The returned trading dates determine actual availability.
-export function closedThrough(zone, now = new Date()) {
+export function closedDateBound(zone, now = new Date()) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB',{
     timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'
   }).formatToParts(now).map(p=>[p.type,p.value]));
@@ -36,9 +35,14 @@ async function readBars(api, source, adjust, symbols, from, until) {
     const end=source===definitions['us-example.json'][0]?until:[until,daysBefore(cursor,-58)].sort()[0];
     let records;
     if(source===definitions['us-example.json'][0]){
-      const result=await api.pages(source,{stock_code:symbols[0],start_date:cursor},200);
-      assert(result.every(r=>String(r.fqt)==='1' && String(r.klt)==='101'),'美股日线复权口径异常');
-      records=result.filter(r=>r.date<=end).map(r=>({...r,symbol:r.code}));
+      records=[];
+      for(const symbol of symbols){
+        // FtShare limits two-sided date ranges to three days. Page from the start
+        // and retain only completed sessions through the local-market cutoff.
+        const result=await api.pages(source,{stock_code:symbol,start_date:cursor},200);
+        assert(result.every(r=>r.code===symbol && String(r.fqt)==='1' && String(r.klt)==='101'),symbol+' 美股标的或复权口径异常');
+        records.push(...result.filter(r=>r.date<=end).map(r=>({...r,symbol})));
+      }
     } else if(source===definitions['hk-example.json'][0]){
       const result=await api.call(source,{trade_code:symbols[0],interval_unit:'day',adjust_kind:adjust,
         since_date:cursor.replaceAll('-',''),until_date:end.replaceAll('-',''),limit:100});
@@ -61,7 +65,7 @@ async function readBars(api, source, adjust, symbols, from, until) {
   }
   return rows;
 }
-async function storeSnapshot(file,data){
+async function storeSnapshot(directory,archive,file,data){
   const dst=path.join(directory,file);
   await fs.mkdir(archive,{recursive:true,mode:0o700});
   const hash=createHash('sha256').update(data).digest('hex');
@@ -72,16 +76,18 @@ async function storeSnapshot(file,data){
   await fs.writeFile(tmp,data,{mode:0o600});
   await fs.rename(tmp,dst);
 }
-export async function extend(file, api) {
+export async function extend(file, api, {root=defaultRoot, now=new Date(), through} = {}) {
+  const directory=path.join(root,'preview','chips');
+  const archive=path.join(root,'archive');
   await fs.mkdir(directory,{recursive:true,mode:0o700});
   if(file==='order-flow.json'){
     const result=await collectOrderFlow(directory, api);
-    if(result)await storeSnapshot(file,JSON.stringify(result));
+    if(result)await storeSnapshot(directory,archive,file,JSON.stringify(result));
     return;
   }
   if(!Object.hasOwn(definitions,file)) throw Error('未知快照名');
   const [source,adjust,zone,symbols]=definitions[file];
-  const until=closedThrough(zone);
+  const until=through ?? closedDateBound(zone,now);
   const dst=path.join(directory,file);
   let old;
   try { old=JSON.parse(await fs.readFile(dst,'utf8')); }
@@ -115,11 +121,11 @@ export async function extend(file, api) {
     const reported=new Set(fresh[symbol].map(b=>b.date));
     assert(previous.every(b=>b.date<from || reported.has(b.date)),symbol+' 历史日期缺失，保留上一版');
     funds[symbol]=previous.filter(b=>b.date<from).concat(fresh[symbol]);
-    assert(funds[symbol].length>460 && funds[symbol][0].date<=daysBefore(until,730),'历史覆盖不足');
+    assert(funds[symbol].length>460 && funds[symbol][0].date<=daysBefore(until,730),symbol+' 历史覆盖不足');
   }
   if(prior && JSON.stringify(funds)===JSON.stringify(prior)){console.log(file,'暂无新完整日线',funds[symbols[0]].at(-1).date);return;}
   const data=JSON.stringify({source,adjust,collectedAt:new Date().toISOString(),funds});
-  await storeSnapshot(file,data);
+  await storeSnapshot(directory,archive,file,data);
   for(const s of symbols)console.log(s,funds[s].length,funds[s][0].date,funds[s].at(-1).date);
 }
 

@@ -5,7 +5,7 @@
 在仓库根目录运行以下命令。构建与算法测试可离线运行。采集使用维护者自行配置的 `FTSHARE_API_KEY` 或 `FTSHARE_API_KEY_FILE`，复用仓库的 FtShare 客户端。
 
 ```sh
-node --test cases/chips/scripts/engine.test.mjs
+node --test cases/chips/scripts/*.test.mjs
 node cases/chips/scripts/build-preview.mjs
 node cases/chips/scripts/extend-history.mjs
 python3 -m http.server 8859 --bind 127.0.0.1 --directory cases/chips/.local/preview
@@ -21,4 +21,10 @@ python3 -m http.server 8859 --bind 127.0.0.1 --directory cases/chips/.local/prev
 | us-example.json | ft_v1_eastmoney_us_stock_daily_ohlc | 英伟达，前复权 |
 | order-flow.json | ft_v1_eastmoney_etf_flow、ft_v1_eastmoney_stock_flow | 大单、小单每日净流入，单位为人民币元 |
 
-单独更新时，在采集命令后追加上表文件名。初次生成分单文件前先准备两份内地行情。各市场以实际返回的完整交易日为准。日更时间由运行环境调度，测试分支只提供手动执行入口。
+单独更新时，在采集命令后追加上表文件名。初次生成分单文件前先准备两份内地行情。各市场以实际返回的完整交易日为准。系统调度入口为 `node cases/chips/scripts/scheduled-update.mjs`。当前 Mac 由登录用户的 launchd 直接调用。北京时间周一至周五 17:30 更新内地日线和分单，18:30 更新港股，21:30 补查缺失文件。周二至周六 07:30 更新美股，09:30 补查。程序按时段记录进度，登录或唤醒后可补查最近到期的时段。
+
+成交量按 ETF 份数、股票股数展示。分单读数与图轴统一使用万元，某个交易日缺数时显示暂无。各市场按当地时间 17:00 确定可查询的最近收盘日期上限，以接口实际返回日期为准。已有完整快照时，新一轮查询复核最近五根日线；只有发现重叠日期的行情修订才回补整段历史。
+
+本机采集任务可选同步到 Cloudflare 的筹码测试分支。运行目录的 `.local/review-publish.json` 指定 Wrangler 的 JavaScript 入口（`wrangler` 字段），`.local/review-assets/` 保存已验收的页面与导航资源。任务核对归档摘要和历史日期，只投影九只标的的日线及七只标的的分单。远端内容一致时跳过部署，发布后从测试域名逐文件校验。
+
+测试站代码从干净的 `test` 提交构建。构建时将完整提交 SHA 传给 `CHIPS_REVIEW_REVISION`，页面会记录为 `ftshare-source-revision`，可与测试站实际资源一起核对。
