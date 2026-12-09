@@ -82,7 +82,7 @@
       },
       "summary": {
         "zh": "回看季度持仓与调仓，对比申报股票组合与伯克希尔股票的收益。",
-        "en": "Explore quarterly holdings and compare the disclosed portfolio with Berkshire Class B shares."
+        "en": "Quarterly 13F holdings and changes, set against BRK-B returns."
       },
       "details": {
         "zh": "用 13F 季报观察重仓股和集中度的变化。持仓与行情均为内网数据，FtShare 数据接口待上线。",
