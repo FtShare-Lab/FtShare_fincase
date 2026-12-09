@@ -152,11 +152,13 @@ function priceWindow(start) {
   return {low: Math.max(0, low - margin), high: high + margin};
 }
 const yuanPerWan = 10000;
-const wanFormat=new Intl.NumberFormat('zh-CN',{signDisplay:'exceptZero',maximumFractionDigits:2});
+const yuanPerYi = 100000000;
+const compactYuanFormat=new Intl.NumberFormat('zh-CN',{signDisplay:'exceptZero',maximumFractionDigits:2});
 function formatFlow(value){
   if(value==null)return '暂无';
   if(value!==0 && Math.abs(value)<100)return yuanFormat.format(value)+' 元';
-  return wanFormat.format(value/yuanPerWan)+' 万元';
+  if(Math.abs(value)>=yuanPerYi)return compactYuanFormat.format(value/yuanPerYi)+' 亿元';
+  return compactYuanFormat.format(value/yuanPerWan)+' 万元';
 }
 function updateOrderStats(date){
   const series=orderFlows[symbol], day=series?.days[date];
@@ -311,7 +313,11 @@ function draw() {
   const tickCount=Math.min(count,Math.max(2,Math.min(7,Math.floor((right-left)/62))));
   for(let i=0;i<tickCount;i++){
     const pos=Math.round((count-1)*i/Math.max(1,tickCount-1));
-    label(count>150 ? bars[start+pos].date.slice(0,7) : bars[start+pos].date.slice(5),left+(pos+.5)*step,h-8,'center');
+    const date=bars[start+pos].date;
+    const tick=count>150?date.slice(0,7):date.slice(5);
+    const inset=ctx.measureText(tick).width/2+2;
+    const x=limited(left+(pos+.5)*step,left+inset,right-inset);
+    label(tick,x,h-8,'center');
   }
 }
 function select(i){
