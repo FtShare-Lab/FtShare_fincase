@@ -18,8 +18,9 @@ function hideTip() {
 function updateTip() {
   if (tip.hidden) return;
   const bar = bars[index];
+  $('#quote-date').dateTime = bar.date;
   $('#quote-date').textContent = bar.date;
-  for (const field of ['open','high','low','close']) $('#quote-'+field).textContent = price(bar[field]);
+  for (const field of ['open','high','low','close']) $('#quote-'+field).textContent = price(bar[field])+currency();
   $('#quote-volume').textContent = volumeFormat.format(bar.volume) + (sources[symbol] === 'ft_v2_etf_candlesticks_batch' ? ' 份' : ' 股');
   const series = orderFlows[symbol];
   $('#quote-flow').hidden = !series;
@@ -110,7 +111,6 @@ function selectFund(code) {
   const match = bars.findIndex(b=>b.date===previousDate);
   index = match<0 ? bars.length-1 : clamp(match);
   $('#through').textContent = '数据截至 '+fmtDay(bars.at(-1).date);
-  for(const el of document.querySelectorAll('.currency'))el.textContent=currency();
   $('#play').disabled=false;
   update();
 }

@@ -74,7 +74,7 @@ body{margin:0;background:var(--ft-page-bg);color:var(--ft-ink);font-family:var(-
   box-shadow:0 2px 8px rgb(0 0 0 / .1);
 }
 #quote-tip.tip-left { right:auto; left:4px }
-#quote-tip small, #quote-tip dt { color:var(--ft-muted); font-weight:400 }
+#quote-tip dt { color:var(--ft-muted); font-weight:400 }
 #quote-tip dl { display:grid; grid-template-columns:auto auto auto auto; gap:2px 7px; margin:4px 0 0 }
 #quote-tip #quote-flow { grid-template-columns:auto 1fr; border-top:1px solid var(--ft-rule); padding-top:4px }
 #quote-tip #quote-flow[hidden] { display:none }
