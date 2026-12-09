@@ -6,6 +6,7 @@ import path from 'node:path';
 import engine from '../frontend/engine.js';
 import {createFTShare} from '../../etf/src/server/ftshare.js';
 import {loadAPIKey} from '../../etf/scripts/lib/key.mjs';
+import {refreshEtfDailyArchive} from '../../etf/scripts/lib/shared-etf-daily.mjs';
 import {collectOrderFlow} from './order-flow.mjs';
 
 const defaultRoot = fileURLToPath(new URL('../.local/', import.meta.url));
@@ -76,6 +77,10 @@ async function storeSnapshot(directory,archive,file,data){
   await fs.writeFile(tmp,data,{mode:0o600});
   await fs.rename(tmp,dst);
 }
+async function readSharedConfiguration(root){
+  try{return JSON.parse(await fs.readFile(path.join(root,'shared-etf-daily.json'),'utf8'));}
+  catch(error){if(error.code!=='ENOENT')throw error;return null;}
+}
 export async function extend(file, api, {root=defaultRoot, now=new Date(), through} = {}) {
   const directory=path.join(root,'preview','chips');
   const archive=path.join(root,'archive');
@@ -93,6 +98,24 @@ export async function extend(file, api, {root=defaultRoot, now=new Date(), throu
   try { old=JSON.parse(await fs.readFile(dst,'utf8')); }
   catch(error){ if(error.code!=='ENOENT')throw error; }
   const prior=old?.funds;
+  const sharedConfig=file==='snapshot.json'?await readSharedConfiguration(root):null;
+  if(sharedConfig){
+    const shared=await refreshEtfDailyArchive(sharedConfig.path,api,{from:sharedConfig.from,through:until});
+    const funds={};
+    for(const symbol of symbols){
+      const from=prior?.[symbol]?.[0].date ?? daysBefore(until,765).slice(0,7)+'-01';
+      const projection=shared.funds[symbol].filter(row=>row.date>=from&&row.date<=until)
+        .map(({turnover,...bar})=>bar);
+      const dates=new Set(projection.map(bar=>bar.date));
+      assert(projection.length>460 && (prior?.[symbol]??[]).every(bar=>dates.has(bar.date)),symbol+' 共享归档历史覆盖不足');
+      funds[symbol]=projection;
+    }
+    if(JSON.stringify(prior)!==JSON.stringify(funds)){
+      await storeSnapshot(directory,archive,file,JSON.stringify({source,adjust,collectedAt:shared.collectedAt,funds}));
+    }
+    console.log(file,'读取共享 ETF 日线归档',shared.through);
+    return;
+  }
   const tracked=Object.keys(prior??{});
   const complete=symbols.every(s=>prior?.[s]?.length);
   if(old){

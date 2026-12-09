@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { readEtfDailyArchive, refreshEtfDailyArchive } from '../scripts/lib/shared-etf-daily.mjs';
 import { collectSnapshot, mergeShares } from '../scripts/lib/collect.mjs';
 import { BASKET, SLOTS } from '../src/server/model.js';
 import { validateSeed } from '../scripts/lib/seed.mjs';
@@ -52,4 +55,35 @@ test('index dates cover the flow window without inventing ETF turnover before th
   assert.equal(seed.history.amount[0], null);
   assert.equal(seed.history.netflow[0], null);
   assert(seed.history.amount[1] > 0);
+});
+
+
+test('shared ETF archive supplies turnover without asking the provider for ETF daily bars again', async t => {
+  const dir=await mkdtemp(join(tmpdir(),'ftshare-etf-daily-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const path=join(dir,'daily.json'), end=calendar.at(-1);
+  const baseline=await collectSnapshot({config,universe,client:client(),end});
+  let providerCalls=0;
+  const producer={async call(name,args){
+    assert.equal(name,'ft_v2_etf_candlesticks_batch');
+    providerCalls++;
+    const {data}=await client().call(name,args);
+    return {data:data.filter(row=>row.ts_millis>=args.since_ts_millis&&row.ts_millis<=args.until_ts_millis)
+      .map(row=>({...row,open:2,high:3,low:1,close:2,volume:100}))};
+  }};
+  await refreshEtfDailyArchive(path,producer,{from:config.market_start,through:end});
+  assert.equal(providerCalls,5);
+  await refreshEtfDailyArchive(path,producer,{from:config.market_start,through:end});
+  assert.equal(providerCalls,5);
+  const etfDaily=await readEtfDailyArchive(path), consumer=client();
+  const call=consumer.call.bind(consumer);
+  consumer.call=(name,args)=>{
+    assert.notEqual(name,'ft_v2_etf_candlesticks_batch');
+    return call(name,args);
+  };
+  const shared=await collectSnapshot({config,universe,client:consumer,end,etfDaily});
+  assert.deepEqual(shared.history,baseline.history);
+  assert.deepEqual(shared.minutes,baseline.minutes);
+  await assert.rejects(refreshEtfDailyArchive(path,producer,{from:config.market_start,through:'2026-02-27'}),/未到/);
+  assert.deepEqual(await readEtfDailyArchive(path),etfDaily);
 });

@@ -3,6 +3,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chinaDate } from '../src/server/model.js';
 import { collectorClient } from './lib/client.mjs';
+import { readEtfDailyArchive } from './lib/shared-etf-daily.mjs';
 import { collectSnapshot } from './lib/collect.mjs';
 import { validateSeed } from './lib/seed.mjs';
 import { recentCollection } from './lib/recent-collection.mjs';
@@ -28,7 +29,9 @@ if (process.argv.includes('--help')) {
   if (!Array.isArray(supplement.rows)) throw new Error('public-shares.json must contain rows');
   const client = await collectorClient();
   const recoveries = { ...Object.fromEntries((previous?.universe || []).filter(f => f.flow_evidence).map(f => [f.symbol, f.flow_evidence])), ...events.funds };
-  const fresh = await collectSnapshot({ config, universe, client, end, publicShares: supplement.rows, recoveries, progress: console.log });
+  const archivePath=process.env.FTSHARE_ETF_DAILY_ARCHIVE;
+  const etfDaily=archivePath ? await readEtfDailyArchive(resolve(archivePath)) : undefined;
+  const fresh = await collectSnapshot({ config, universe, client, end, etfDaily, publicShares: supplement.rows, recoveries, progress: console.log });
   const seed = validateSeed(mergeSnapshot(previous, fresh), 'live');
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path + '.tmp', JSON.stringify(seed) + '\n'); await rename(path + '.tmp', path);

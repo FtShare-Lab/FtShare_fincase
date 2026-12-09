@@ -28,3 +28,9 @@ python3 -m http.server 8859 --bind 127.0.0.1 --directory cases/chips/.local/prev
 本机采集任务可选同步到 Cloudflare 的筹码测试分支。运行目录的 `.local/review-publish.json` 指定 Wrangler 的 JavaScript 入口（`wrangler` 字段），`.local/review-assets/` 保存已验收的页面与导航资源。任务核对归档摘要和历史日期，只投影九只标的的日线及七只标的的分单。远端内容一致时跳过部署，发布后从测试域名逐文件校验。
 
 测试站代码从干净的 `test` 提交构建。构建时将完整提交 SHA 传给 `CHIPS_REVIEW_REVISION`，页面会记录为 `ftshare-source-revision`，可与测试站实际资源一起核对。
+
+### ETF 日线共享归档（测试环境）
+
+测试运行目录的 `.local/shared-etf-daily.json` 配置共享归档的绝对路径 `path` 和历史起始日 `from`。筹码定时任务从 FtShare 批量取得 20 只核心 ETF 的未复权日线，将开高低收、成交量和成交额校验后原子写入同一份归档。筹码快照读取其中 5 只并沿用原有历史起点；同一交易日已采集时直接复用。归档留在受限目录。
+
+ETF 看板的测试采集可设置 `FTSHARE_ETF_DAILY_ARCHIVE` 指向同一归档，用同一批数据计算成交额。该变量只配置在独立测试进程；正式采集例程继续使用原配置。共享归档落后时保留上一份有效快照，不补零。大小单、分钟行情和申赎数据各自按原口径更新。
