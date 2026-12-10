@@ -10,7 +10,7 @@ export function mergeShares(primary, extra = []) {
   }
   return [...byDate.values()];
 }
-export async function collectSnapshot({ config, universe, client, end, publicShares = [], recoveries = {}, builtAt = new Date().toISOString(), progress = () => {} }) {
+export async function collectSnapshot({ config, universe, client, end, etfDaily, publicShares = [], recoveries = {}, builtAt = new Date().toISOString(), progress = () => {} }) {
   const funds = universe.funds.map(f => ({ ...f, ...(recoveries[f.symbol] ? { flow_evidence: recoveries[f.symbol] } : {}) }));
   if (funds.length < 20 || !BASKET.every(s => funds.some(f => f.symbol === s && f.is_core_basket))) throw new Error('Universe must include the 20 core ETFs');
   for (const f of funds) if (!f.inception_date || !f.listed_date || !CATEGORIES.includes(f.bucket)) throw new Error('Incomplete universe entry: ' + f.symbol);
@@ -36,15 +36,24 @@ export async function collectSnapshot({ config, universe, client, end, publicSha
   for (const c of CATEGORIES) { broad.series[c] = broad.series[c].slice(offset); for (const key of ['valid', 'expected']) broad.coverage[c][key] = broad.coverage[c][key].slice(offset); }
   const flow = new Map(daily.dates.map((d, i) => [d, { value: daily.basket.netflow[i], valid: daily.basket.coverage[i], expected: daily.basket.expected[i] }]));
   const volume = {}, index = {}, fundsBySymbol = Object.fromEntries(funds.map(f => [f.symbol, f]));
-  for (let year = Number(config.market_start.slice(0, 4)); year <= Number(end.slice(0, 4)); year++) {
-    const start = year === Number(config.market_start.slice(0, 4)) ? config.market_start : year + '-01-01';
-    const until = year === Number(end.slice(0, 4)) ? end : year + '-12-31';
-    const args = { interval_unit: 'Day', adjust_kind: 'none', since_ts_millis: Date.parse(start + 'T00:00:00+08:00'), until_ts_millis: Date.parse(until + 'T23:59:59+08:00'), limit: 400 };
-    await mapLimit(split(BASKET, 4), concurrency, async symbols => {
-      const result = await client.call('ft_v2_etf_candlesticks_batch', { ...args, symbols });
-      for (const row of result.data) { const date = chinaDate(row.ts_millis); (volume[date] ||= {})[row.symbol] = Number(row.turnover) / 1e8; }
-    });
-    progress('Daily market ' + year);
+  if(etfDaily){
+    if(etfDaily.from>config.market_start || etfDaily.through<calendar.at(-1))throw Error('Shared ETF daily archive does not cover the collection period');
+    for(const symbol of BASKET){
+      for(const {date,turnover} of etfDaily.funds[symbol]){
+        if(date>=config.market_start && date<=end)(volume[date] ||= {})[symbol]=turnover/1e8;
+      }
+    }
+  }else{
+    for (let year = Number(config.market_start.slice(0, 4)); year <= Number(end.slice(0, 4)); year++) {
+      const start = year === Number(config.market_start.slice(0, 4)) ? config.market_start : year + '-01-01';
+      const until = year === Number(end.slice(0, 4)) ? end : year + '-12-31';
+      const args = { interval_unit: 'Day', adjust_kind: 'none', since_ts_millis: Date.parse(start + 'T00:00:00+08:00'), until_ts_millis: Date.parse(until + 'T23:59:59+08:00'), limit: 400 };
+      await mapLimit(split(BASKET, 4), concurrency, async symbols => {
+        const result = await client.call('ft_v2_etf_candlesticks_batch', { ...args, symbols });
+        for (const row of result.data) { const date = chinaDate(row.ts_millis); (volume[date] ||= {})[row.symbol] = Number(row.turnover) / 1e8; }
+      });
+      progress('Daily market ' + year);
+    }
   }
   const indexStart = [config.flow_start, config.market_start].sort()[0];
   for (let year = Number(indexStart.slice(0, 4)); year <= Number(end.slice(0, 4)); year++) {

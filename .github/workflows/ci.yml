@@ -50,3 +50,5 @@ jobs:
       - run: npm --prefix cases/etf run build
       - name: Check case routes, Pages entries, and chart behavior
         run: node --test scripts/tests/case-library-pages.test.mjs cases/basis/sample.test.mjs cases/etf-divergence/signal.test.mjs
+      - name: Check chip distribution and market updates
+        run: node --test cases/chips/scripts/*.test.mjs
