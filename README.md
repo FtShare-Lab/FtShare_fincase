@@ -1,6 +1,6 @@
 # FtShare FinCases · 金融应用案例集
 
-七个金融看板覆盖 A 股 ETF 成交与申赎、行业资金、波动率、股指期货基差、伯克希尔季度持仓与主播观点地图。盘中可对照历史同一分钟的成交节奏，盘后可回看资金流向和份额背离信号，跨季度可追踪伯克希尔的重仓股与调仓记录。看板使用 [FtShare 金融数据服务](https://ftai.chat/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)。
+八个金融看板覆盖 A 股 ETF 成交与申赎、行业资金、波动率、股指期货基差、伯克希尔季度持仓、主播观点地图与筹码分布。盘中可对照历史同一分钟的成交节奏，盘后可回看资金流向和份额背离信号，跨季度可追踪伯克希尔的重仓股与调仓记录。看板使用 [FtShare 金融数据服务](https://ftai.chat/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)。
 
 [![main 自动检查](https://github.com/FTShare-Lab/FtShare_fincase/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/FTShare-Lab/FtShare_fincase/actions/workflows/ci.yml?query=branch%3Amain) [![最新发布版本](https://img.shields.io/github/v/release/FTShare-Lab/FtShare_fincase?label=Release)](https://github.com/FTShare-Lab/FtShare_fincase/releases/latest) [![官网浏览量，11 月 25 日至 12 月 1 日约 3,943 次](https://img.shields.io/static/v1?label=%E5%AE%98%E7%BD%91%E6%B5%8F%E8%A7%88%E9%87%8F&message=11/25%E2%80%9312/01%20%C2%B7%20%E7%BA%A6%203%2C943&color=007a78)](#浏览量口径) [![MIT 许可证](https://img.shields.io/github/license/FTShare-Lab/FtShare_fincase)](LICENSE)
 
@@ -17,6 +17,7 @@
 | **股指期货基差监测** | 四个股指的年化基差、期现点差与指数走势 | [在线体验](https://etf.jtxaionline.com/basis/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem) · [源码与说明](cases/basis/) · 内测数据 · FtShare 数据接口即将上线，敬请期待 |
 | **宽基 ETF 份额背离信号** | 62 只 ETF 的日频净申赎、资金流全景与背离信号检验 | [在线体验](https://etf.jtxaionline.com/cases/etf-divergence/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem) · [数据与计算说明](cases/etf-divergence/) |
 | **主播观点地图** | 当天话题级的多空人数、一致度与分歧度、热度与时段分布 | [在线体验](https://etf.jtxaionline.com/cases/kol-opinion-map/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem) · [案例说明与界面源码](cases/kol-opinion-map/) |
+| **筹码分布热图** | 9 只标的的日线筹码估算、历史回放和内地大小单资金流 | [在线体验](https://etf.jtxaionline.com/chips/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem) · [数据与计算说明](cases/chips/) |
 
 ## v0.4.0 更新
 
