@@ -85,15 +85,58 @@ const chapters = [...document.querySelectorAll('.ft-etf-chapters a')].map(link =
 }));
 if (chapters.length) {
   const header = document.querySelector('.ft-nav');
+  const desktop = matchMedia('(min-width: 941px)');
+  const groups = [...document.querySelectorAll('.ft-etf-group')];
+  const plots = chapters.filter(({ link, target }) => target && link.closest('.ft-etf-chart-links'));
   let frame;
+  let preferred;
+  for (const plot of plots) {
+    // Charts in the same row share a scroll position.
+    const select = () => { preferred = plot; scheduleChapterUpdate(); };
+    plot.target.addEventListener('pointerenter', select);
+    plot.link.addEventListener('click', select);
+    if (plot.link.hash === location.hash) preferred = plot;
+  }
+  window.addEventListener('hashchange', () => {
+    preferred = plots.find(plot => plot.link.hash === location.hash);
+    scheduleChapterUpdate();
+  });
   function updateChapter() {
     frame = undefined;
     const headerBottom = header.getBoundingClientRect().bottom;
-    const current = chapters.findLast(({ target }) => {
+    let current = chapters.findLast(({ target }) => {
       if (!target || !target.getClientRects().length) return false;
       const anchorOffset = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
       return target.getBoundingClientRect().top <= Math.max(headerBottom + 36, anchorOffset + 2);
     });
+    let activeGroup;
+    if (desktop.matches) {
+      const focusLine = headerBottom + (innerHeight - headerBottom) * 0.32;
+      let best = Infinity;
+      for (const plot of plots) {
+        const rect = plot.target.getBoundingClientRect();
+        const visible = Math.min(rect.bottom, innerHeight) - Math.max(rect.top, headerBottom);
+        if (!rect.height || visible < Math.min(80, rect.height / 2)) continue;
+        if (rect.top > innerHeight * 0.65) continue;
+        const distance = Math.max(0, rect.top - focusLine, focusLine - rect.bottom);
+        if (distance < best || (distance === best && plot === preferred)) {
+          current = plot;
+          activeGroup = plot.link.closest('.ft-etf-group');
+          best = distance;
+        }
+      }
+      if (!activeGroup && current?.link.closest('.ft-etf-chart-links')) {
+        const section = current.target.closest('.part');
+        current = chapters.find(item => item.target === section);
+      }
+    }
+    for (const group of groups) {
+      const expanded = group === activeGroup;
+      group.toggleAttribute('data-current-group', expanded);
+      const link = group.querySelector('.ft-etf-section');
+      if (desktop.matches && link.getAttribute('aria-expanded') !== String(expanded)) link.setAttribute('aria-expanded', String(expanded));
+      else if (!desktop.matches) link.removeAttribute('aria-expanded');
+    }
     for (const chapter of chapters) {
       if (chapter === current) chapter.link.setAttribute('aria-current', 'location');
       else chapter.link.removeAttribute('aria-current');
@@ -106,6 +149,10 @@ if (chapters.length) {
   window.addEventListener('scroll', scheduleChapterUpdate, { passive: true });
   window.addEventListener('resize', scheduleChapterUpdate);
   window.addEventListener('pageshow', scheduleChapterUpdate);
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(scheduleChapterUpdate);
+    for (const { target } of chapters) if (target) observer.observe(target);
+  }
   scheduleChapterUpdate();
 }
 

@@ -390,7 +390,7 @@ body[data-ft-navigation="contribute"] {
   padding:10px;
   overflow-y:auto;
 }
-.ft-nav .ft-side-title {margin:4px 8px 8px;font-size:14px}
+.ft-nav .ft-side-title {display:none}
 .ft-nav .ft-side-cases {grid-template-columns:minmax(0,1fr)}
 .ft-nav .ft-side .ft-case-link > .nav-icon {display:none}
 .ft-nav-actions > .directory-toggle {
@@ -489,4 +489,9 @@ body[data-ft-navigation="contribute"] {
 @media (min-width:661px) and (max-width:760px) and (pointer:coarse) {
   .ft-nav-inner:has(.directory-toggle) .ft-nav-brand {flex-direction:column;align-items:flex-start;gap:3px}
   .ft-nav-inner:has(.directory-toggle) .ft-nav-slogan {padding:0;border:0;font-size:12px}
+}
+
+@media (min-width: 941px) {
+  .ft-side .ft-etf-group:not([data-current-group]) .ft-etf-chart-links { display: none; }
+  .ft-side [data-current-group] .ft-etf-section { color:var(--rail-active); }
 }
