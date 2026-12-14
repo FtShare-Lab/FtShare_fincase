@@ -53,6 +53,32 @@ function chartTheme(){
  const dark=document.documentElement?.dataset?.theme==='dark';
  return dark?{dark:true,text:'#dfedf0',muted:'#91a8b2',grid:'#28414b',axis:'#49616b',surface:'#10242e',soft:'#142c36',accent:'#59d8bd',ink:'#e1f8f0',red:'#ff8a97',green:'#4ad6b0',blue:'#71a4ff',orange:'#f1bd63',purple:'#c1a0ff',categories:['#71a4ff','#48cbb5','#efbd6a','#b69ae7','#ef93aa','#79bad1','#dfaa79','#a2b4c0','#87ce9c','#d6c276','#a6a8f2','#dea3ce']}:{dark:false,text:'#163039',muted:'#6e8189',grid:'#e3ebee',axis:'#b7c9ce',surface:'#ffffff',soft:'#f7fafa',accent:'#087f73',ink:'#163039',red:'#ce4657',green:'#138b70',blue:'#3374e6',orange:'#d69b29',purple:'#8863ce',categories:['#2b6de0','#0a9d8f','#dc9635','#8b65c7','#d7607a','#5a92ab','#bc6e32','#6b7e8b','#54aa68','#b39b36','#7477d1','#c373ac']};
 }
+const compactCharts=matchMedia('(max-width:700px), (max-width:940px) and (pointer:coarse)');
+function compactLayout(o){
+ // Keep title, scroll legend and axis captions in separate rows.
+ Object.assign(o.legend,{top:35,padding:[0,8],itemGap:12,pageButtonGap:10,itemWidth:12});
+ o.legend.formatter=name=>name.replace(/^今日分钟成交额（.*）$/,'今日分钟成交额');
+ const axes=Array.isArray(o.yAxis)?o.yAxis:[o.yAxis];
+ o.grid.top=105;
+ o.xAxis.axisLabel.margin=16;
+ if(axes.length===1&&o.xAxis.data[0]?.length===10)o.grid.right=38;
+ if(axes.length===3){
+  // The cumulative total is already shown immediately above this chart.
+  const point=o.series.find(s=>s.markPoint)?.markPoint;
+  if(point)point.label.show=false;
+  o.title.text=o.title.text.replace('宽基ETF日度净流入与累计净流入','宽基ETF净流入');
+  o.grid.top=121;
+  o.grid.right=68;
+  axes.forEach((axis,i)=>{
+   axis.name=['当日净流入\n（亿元）','累计净流入\n（亿元）','上证指数\n（点）'][i];
+   axis.nameTextStyle.align='center';
+   if(i===2)axis.offset=64;
+  });
+  delete o.media;
+ }else if(axes[1]?.name==='上证指数（点）'){
+  axes[1].name='指数（点）';
+ }
+}
 function styleChart(option){
  const p=chartTheme(),swatches={'#d93630':p.red,'#0aa06e':p.green,'#4c7bf3':p.blue,'#e8862e':p.orange,'#f0b429':p.orange,'#7c3aed':p.purple,'#1f2d3d':p.ink,'rgba(255,255,255,.94)':p.surface,'#dfe4eb':p.grid};
  function tint(value){if(!value||typeof value!=='object')return;for(const key of Object.keys(value)){const v=value[key];if(typeof v==='string'&&swatches[v])value[key]=swatches[v];else if(v&&typeof v==='object')tint(v);}}
@@ -64,6 +90,7 @@ function styleChart(option){
  for(const a of Array.isArray(option.xAxis)?option.xAxis:[option.xAxis])axis(a);
  for(const [i,a] of (Array.isArray(option.yAxis)?option.yAxis:[option.yAxis]).entries()){axis(a);if(a){a.nameGap??=16;a.nameTextStyle={align:a.position==='right'||i>0?'right':'left',verticalAlign:'bottom',lineHeight:16,...a.nameTextStyle};}}
  for(const z of option.dataZoom||[])if(z.type==='slider'){Object.assign(z,{borderColor:p.grid,backgroundColor:p.soft,fillerColor:p.dark?'rgba(89,216,189,.13)':'rgba(8,127,115,.11)',dataBackground:{lineStyle:{color:p.axis},areaStyle:{color:p.grid}},selectedDataBackground:{lineStyle:{color:p.accent},areaStyle:{color:p.accent,opacity:.14}},handleStyle:{color:p.surface,borderColor:p.accent},moveHandleStyle:{color:p.axis},textStyle:{color:p.muted}});}
+ if(compactCharts.matches)compactLayout(option);
  return option;
 }
 function renderOverview(){
@@ -116,7 +143,9 @@ function renderSignals(){
  if(live&&finite(live.amount)&&!selected.has(live.date))rows.push({date:live.date,amount:live.amount,flow:null});
  for(const [id,key,title,color] of [['chartAmt','amount','放量日与近期交易日 · 成交额',colors.blue],['chartNf','flow','放量日与近期交易日 · 净申购估算',colors.red]]){
   const o=base(title,rows.map(r=>r.date));o.series=[{name:key==='flow'?'净申购估算':'成交额',type:'bar',itemStyle:{color},data:rows.map(r=>({value:r[key],itemStyle:{color:recent.some(x=>x.date===r.date)||r.date===live?.date?'#f0b429':color}}))}];
-  const pending=rows.filter(r=>!finite(r[key])).at(-1);if(pending)o.series[0].markArea={silent:true,itemStyle:{color:'rgba(138,147,163,.14)'},label:{show:true,formatter:'待发布'},data:[[{xAxis:pending.date},{xAxis:pending.date}]]};
+  // Keep both charts on the same dates. A missing observation has no bar.
+  const format=o.tooltip.formatter;
+  o.tooltip.formatter=ps=>finite(ps[0]?.value)?format(ps):'';
   draw(id,o);
  }
  tag('tagAmt',live?'成交额 '+live.date+'：'+fmt(live.amount,1)+'亿':'正在获取实时成交额',live?'live':'');
@@ -373,6 +402,7 @@ function applyBoard(next){
  if(live)mergeLiveHistory();
  setArchiveDates();renderDaily();renderCum();renderRadar();readArchiveDate();
 }
+compactCharts.addEventListener('change',()=>{if(seed)renderDaily();if(live)renderMinute();else if(seed)renderCum();});
 window.addEventListener('ftshare:theme-change',()=>{if(seed)safely('主题切换',renderDaily);if(live)safely('实时图表',renderMinute);else if(seed)safely('累计图表',renderCum);});
 function initializeBoard(next){
  seed={...next,minutes:next.minutes??{}};

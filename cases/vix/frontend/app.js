@@ -15,8 +15,10 @@ const signed=(v,n=2)=>isNum(v)?(v>0?'+':'')+fmt(v,n):'—';
 const coverageLabels = {
  coverage_metadata_not_provided: '覆盖信息未提供', status_and_coverage_not_provided: '状态及覆盖信息未提供',
  adjusted_contract_restored: '调整合约恢复', single_expiry_extrapolated: '单期限外推',
- implied_vol_proxy: '隐含波动率代理值', fallback_below_7d: '短期限回退', extrapolated_30d: '期限外推'
+ implied_vol_proxy: '隐含波动率代理值', fallback_below_7d: '短期限回退', extrapolated_30d: '30 天期限外推'
 };
+const hasMarker = row => (row.warning || '').split(';').some(code =>
+ ['extrapolated_30d','single_expiry_extrapolated','implied_vol_proxy'].includes(code));
 const warningLabel = row => row.warning.split(';').map(code => Object.hasOwn(coverageLabels, code) ? coverageLabels[code] : '覆盖警告').join(' · ');
 let board,series,etfs,dates,date,strict=false;
 const referenceDefaults={'上证指数（参照）':true,'深证成指（参照）':true,'创业板指（参照）':true};
@@ -25,7 +27,7 @@ const priceIds=['sh','sz','chinext'];
 let broadIds=[];
 const priceStyles=[['#008b70','#50d4ad'],['#8255bc','#bc9aef'],['#c43e83','#ef85bb']];
 let trendZoom={start:0,end:100};
-const charts={},trendLayouts={};
+const charts={},trendLayouts={},markerHandlers={};
 let syncingPointer=false;
 const css=name=>getComputedStyle(document.documentElement).getPropertyValue('--'+name).trim();
 const colors=()=>({text:css('text'),muted:css('muted'),line:css('line'),surface:css('surface'),accent:css('accent'),up:css('up'),down:css('down'),vix:css('vix'),warn:css('warn'),slate:css('slate')});
@@ -70,7 +72,7 @@ function renderTrend(ids=broadIds){
   const line=(name,data,x,y,color,width=2.4)=>({name,type:'line',data,xAxisIndex:x,yAxisIndex:y,showSymbol:false,connectNulls:false,lineStyle:{color,width},itemStyle:{color},emphasis:{focus:'series'}});
   $('#etf-'+p.id).textContent=p.fund.name+' · '+p.fund.symbol+(showRefs&&normalized.baseDate?' · 价格基准 '+normalized.baseDate:'');
   const health=board.quality?.funds.find(f=>f.id===p.id);
-  $('#dates-'+p.id).textContent=fundDatesText(health,board.asOf)+(p.rows.some(r=>/single_expiry_extrapolated|implied_vol_proxy/.test(r.warning||''))?' · ◆ 外推或代理值，悬浮查看':'');
+  $('#dates-'+p.id).textContent=fundDatesText(health,board.asOf)+(hasMarker(p.rows.at(-1))?' · ◆ '+warningLabel(p.rows.at(-1)):p.rows.some(hasMarker)?' · ◆ 外推或代理值，点按查看':'');
   const reviewed=(board.quality?.issues||[]).filter(i=>i.symbol===p.fund.symbol&&i.date<=date&&i.severity==='review');
   $('#checks-'+p.id).textContent=reviewed.length?`截至观察日，${new Set(reviewed.map(i=>i.date)).size}日有待核查标记，原值保留；悬浮可查看。最近：`+reviewed.slice(-3).map(i=>`${i.date} ${qualityLabels[i.code]||i.code}`).join('；')+'。':'截至观察日，无突变待核查标记。';
   const selected={...selection};
@@ -83,10 +85,20 @@ function renderTrend(ids=broadIds){
    }},
    xAxis:[axis(ds,0,false),axis(ds,1)],yAxis:[valueAxis('',0,{scale:true}),valueAxis('',0,{position:'right',scale:true,splitLine:{show:false},axisPointer:{show:false,triggerTooltip:false}}),valueAxis('',1)],
    dataZoom:[{type:'inside',xAxisIndex:[0,1],filterMode:'filter',...trendZoom},{type:'slider',xAxisIndex:[0,1],left,right,bottom:3,height:22,showDataShadow:false,borderColor:c.line,textStyle:{color:c.muted,fontSize:11},fillerColor:css('soft'),handleSize:'115%',handleStyle:{color:c.accent,borderWidth:0},moveHandleSize:0,filterMode:'filter',...trendZoom}],
-   series:[{...line(fearName,p.rows.map(r=>r.vixShown),0,0,fearColor,2.8),z:6,markPoint:{symbol:'diamond',symbolSize:10,label:{show:false},itemStyle:{color:c.warn,borderColor:c.surface,borderWidth:1},data:p.rows.filter(r=>isNum(r.vixShown)&&/single_expiry_extrapolated|implied_vol_proxy/.test(r.warning||'')).map(r=>({coord:[r.date,r.vixShown]}))}},line(etfName,showRefs?normalized.values[0].map(v=>isNum(v)?v-100:null):p.etfRows.map(r=>r.close),0,1,etfColor,2.3),...prices.map((q,i)=>({...line(q.key,normalized.values[i+1].map(v=>isNum(v)?v-100:null),0,1,q.color,1.6),lineStyle:{color:q.color,width:1.6,type:'dashed',opacity:.85}})),{name:amountName,type:'bar',xAxisIndex:1,yAxisIndex:2,barMaxWidth:10,itemStyle:{opacity:.85},data:p.etfRows.map(r=>({value:r.netFlow,itemStyle:{color:r.netFlow>=0?c.up:c.down}})),markLine:{silent:true,symbol:'none',label:{show:false},lineStyle:{color:c.muted,width:1,type:'solid'},data:[{yAxis:0}]}}]
+   series:[{...line(fearName,p.rows.map(r=>r.vixShown),0,0,fearColor,2.8),z:6,markPoint:{z:9,symbol:'diamond',symbolSize:12,label:{show:false},itemStyle:{color:'#edb321',borderColor:c.surface,borderWidth:1},data:p.rows.filter(r=>isNum(r.vixShown)&&hasMarker(r)).map(r=>({coord:[r.date,r.vixShown]}))}},line(etfName,showRefs?normalized.values[0].map(v=>isNum(v)?v-100:null):p.etfRows.map(r=>r.close),0,1,etfColor,2.3),...prices.map((q,i)=>({...line(q.key,normalized.values[i+1].map(v=>isNum(v)?v-100:null),0,1,q.color,1.6),lineStyle:{color:q.color,width:1.6,type:'dashed',opacity:.85}})),{name:amountName,type:'bar',xAxisIndex:1,yAxisIndex:2,barMaxWidth:10,itemStyle:{opacity:.85},data:p.etfRows.map(r=>({value:r.netFlow,itemStyle:{color:r.netFlow>=0?c.up:c.down}})),markLine:{silent:true,symbol:'none',label:{show:false},lineStyle:{color:c.muted,width:1,type:'solid'},data:[{yAxis:0}]}}]
   });
   const instance=charts[id];
   trendLayouts[id]={tops,heights:[upper,lower]};
+  // A day's width can be less than a pixel on phones. Resolve the tapped marker by date.
+  const events=['click','mousemove'];
+  if(markerHandlers[id])for(const name of events)instance.off(name,markerHandlers[id]);
+  markerHandlers[id]=event=>{
+   if(event.componentType!=='markPoint')return;
+   const [day,value]=event.data.coord;
+   const [x,y]=instance.convertToPixel({seriesIndex:0},[day,value]);
+   instance.dispatchAction({type:'showTip',x:Math.min(x,instance.getWidth()-right-0.05),y});
+  };
+  for(const name of events)instance.on(name,markerHandlers[id]);
   instance.off('legendselectchanged');instance.on('legendselectchanged',e=>{document.dispatchEvent(new CustomEvent('ftshare-chart-action',{detail:{event:'legend',target:'trend-'+p.id}}));Object.assign(selection,e.selected);renderTrend([p.id]);});
   instance.off('datazoom');instance.on('datazoom',e=>{document.dispatchEvent(new CustomEvent('ftshare-chart-action',{detail:{event:'zoom',target:'trend-'+p.id}}));const z=e.batch?.[0]||e;if(!isNum(z.start)||!isNum(z.end))return;trendZoom={start:z.start,end:z.end};for(const other of broadIds){if(other!==p.id)charts['trend-'+other]?.dispatchAction({type:'dataZoom',...trendZoom},{silent:true});}});
   instance.off('updateAxisPointer');instance.on('updateAxisPointer',e=>{
