@@ -27,7 +27,9 @@ function currentQuotes(){
 function showStocks(){
  const {b,t,q}=currentQuotes();
  $('pickName').textContent=b.name;$('pickCode').textContent=b.code;$('stockStamp').textContent=clock(t)+' 行情';
- $('stockRows').innerHTML=stocksHtml(q[state.lagging?'down':'up']);
+ const rows=q[state.lagging?'down':'up'];
+ if(rows.length)stockRows.innerHTML=stocksHtml(rows);
+ else stockRows.innerHTML='<div class="small">'+(DATA.live&&state.follow?'成分股实时行情暂未到达':'该时点的成分股回放行情暂无数据')+'</div>';
  $('stockCount').textContent='报价覆盖 '+q.n+' / '+b.n+' 只';
  $('flowCount').textContent='资金匹配 '+b.matched+' 只';
  $('leaders').setAttribute('aria-pressed',!state.lagging);$('laggards').setAttribute('aria-pressed',state.lagging);
@@ -211,7 +213,7 @@ function sourceNotes(){
 }
 function boardDetail(){
  const {b,t,q}=currentQuotes();
- return '<p>'+esc(b.kind)+' · '+esc(b.code)+'　资金匹配 '+b.matched+' / '+b.n+' 只　报价 '+clock(t)+' · '+q.n+' 只</p><h3>涨幅领先</h3>'+stocksHtml(q.up)+'<h3>涨幅靠后</h3>'+stocksHtml(q.down)+'<p>价格单位为元，涨跌幅以该交易日昨收为基准。</p>';
+ return '<p>'+esc(b.kind)+' · '+esc(b.code)+'　资金匹配 '+b.matched+' / '+b.n+' 只　报价 '+clock(t)+' · '+q.n+' 只</p><h3>涨幅前 3</h3>'+stocksHtml(q.up)+'<h3>涨幅后 3</h3>'+stocksHtml(q.down)+'<p>价格单位为元，涨跌幅以该交易日昨收为基准。</p>';
 }
 function dialogContent(){
  $('modalTitle').textContent=openOn==='board'?BOARDS[state.selected].name+' · 核心成分股':'数据核验';
@@ -249,7 +251,7 @@ async function exportPNG(){
   const blob=new Blob([new XMLSerializer().serializeToString(poster)],{type:'image/svg+xml;charset=utf-8'});url=URL.createObjectURL(blob);
   const img=new Image();img.src=url;await img.decode();
   const canvas=document.createElement('canvas');canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
-  const ctx=canvas.getContext('2d');ctx.fillStyle=poster.style.getPropertyValue('--paper');ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
   const png=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('空图像')),'image/png'));
   downloadUrl=URL.createObjectURL(png);const a=document.createElement('a');a.href=downloadUrl;
   a.download='板块资金动向_'+dayISO(exportDay)+'_'+clock(exportTime).replace(':','')+(exportTime>=241?'_盘后核定':'')+(portraitMode?'_9x19':'')+'.png';

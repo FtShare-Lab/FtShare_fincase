@@ -125,7 +125,7 @@ async function writeCommunityCase(output, entry, board, cases) {
 }
 
 export async function buildCaseLibrary(output, {
-  communityDirectory = join(root, 'cases'), divergence, basis, localDemo = false, registry
+  communityDirectory = join(root, 'cases'), divergence, basis, localDemo = false, includeChips = false, registry
 } = {}) {
   const [contribution, entries, css] = await Promise.all([
     readFile(join(root, 'site/contribute.html'), 'utf8'),
@@ -145,6 +145,17 @@ export async function buildCaseLibrary(output, {
   const cases = [...builtIn, ...community].map(({ board, ...item }) => ({
     ...item, url: '/cases/' + item.id, source: repository + '/tree/main/' + item.source
   }));
+  // The runtime serves approved chip projections separately. Never copy the preview data directory.
+  if (includeChips) {
+    cases.push({id:'chips', kind:'local', entry:'/chips/', url:'/chips/', title:'筹码分布热图',
+      source:repository + '/tree/main/cases/chips'});
+    const source = join(root,'cases/chips/frontend');
+    const target = join(output,'chips');
+    await mkdir(target,{recursive:true});
+    const html = await readFile(join(source,'index.html'),'utf8');
+    await writeFile(join(target,'index.html'),addSiteNavigation(html,'chips',cases,'chips'));
+    for (const file of ['chart.css','chart.js','engine.js']) await copyFile(join(source,file),join(target,file));
+  }
   const catalogEntries = new Map(cases.map(item => [item.id, item]));
   await Promise.all([
     mkdir(join(output, 'library/previews'), { recursive: true }),

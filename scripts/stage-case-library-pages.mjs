@@ -3,6 +3,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { preparePages } from '../cases/etf/scripts/lib/pages.mjs';
 import { buildCaseLibrary, readCaseRegistry } from './build-case-library.mjs';
+import { bundleViews } from './lib/bundle-views.mjs';
 import { versionBrowserAssets } from './lib/browser-assets.mjs';
 import { stageWorkbench } from './stage-workbench.mjs';
 import { validateVixCharts } from './lib/vix-display.mjs';
@@ -93,7 +94,7 @@ export async function stageCaseLibraryPages(vixDirectory, {
     if (analytics && !etfHtml.includes('src="/assets/attribution.js"')) {
       etfHtml = etfHtml.replace('</head>', '<script type="module" src="/assets/attribution.js"></script></head>');
     }
-    const cases = await buildCaseLibrary(directory, { communityDirectory, divergence, basis, registry, localDemo });
+    const cases = await buildCaseLibrary(directory, { communityDirectory, divergence, basis, registry, localDemo, includeChips: !localDemo });
     const etfPage = addSiteNavigation(etfHtml, 'etf', cases, 'etf-flow');
     const entryScript = localDemo ? await readFile(join(root, 'site/entry.js'), 'utf8') : null;
     const home = entryScript ? etfPage.replace('<meta name="viewport"', () => `<script>${entryScript}</script>\n<meta name="viewport"`) : etfPage;
@@ -125,7 +126,10 @@ export async function stageCaseLibraryPages(vixDirectory, {
     redirects.push('/vix/assets/echarts.min.js /echarts.min.js 301');
     await writeFile(join(directory, '_redirects'), redirects.join('\n') + '\n');
     await stageWorkbench(directory, vix, cases, { basis, divergence, localDemo });
-    if (!localDemo) await versionBrowserAssets(directory);
+    if (!localDemo) {
+      await bundleViews(directory, divergence);
+      await versionBrowserAssets(directory);
+    }
     return { ...etf, cases: cases.map(item => item.url) };
   } catch (error) {
     await rm(directory, { recursive: true, force: true });
