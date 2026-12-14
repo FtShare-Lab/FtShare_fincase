@@ -17,7 +17,7 @@ const tone = action => buy(action) ? 'increase' : /减持|清仓|退出/.test(ac
 const cached = new Map();
 async function view(path) {
   if (cached.has(path)) return cached.get(path);
-  const pending = fetch('/api/berkshire-13f/' + path, {credentials:'same-origin'}).then(async res => {
+  const pending = (window.ftInitialFetch ?? fetch)('/api/berkshire-13f/' + path).then(async res => {
     if (!res.ok) throw new Error(res.status === 429 ? '查看较频繁，请稍后再试。' : '本期数据暂不可用，请稍后重试。');
     return res.json();
   });

@@ -56,7 +56,8 @@ export async function readFtShare(key, path, params, fetcher = fetch) {
     rows=raw.filter(r=>Number(r.close)>0&&Number(r.prev_close)>0&&Number(r.volume)>0)
       .map(r=>[r.symbol.split('.')[0],r.name,Number(r.ts_millis),Number(r.close),Number(r.prev_close)]);
   } else {
-    rows=raw.filter(r=>Number(r.pre_close)>0).map(r=>[r.ts_code,Number(r.pre_close)]);
+    rows=raw.map(r=>[r.symbol ?? r.ts_code, Number(r.pre_close)])
+      .filter(([symbol,price])=>/^\d{6}\.(?:SH|SZ|BJ)$/.test(symbol) && Number.isFinite(price) && price>0);
   }
   const total=Number(data.total??data.total_items??raw.length);
   const pages=Number(data.pages??data.total_pages??Math.ceil(total/(Number(params.page_size)||1)));

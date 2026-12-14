@@ -1,11 +1,12 @@
+import {runInNewContext} from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createChartQueue,hasNewLiveSnapshot} from '../src/assets/chart-loading.js';
-function fixture(render,paused=false){
+function fixture(render,paused=false,priorityId=null){
  const frames=[],elements=['chart','chartBroad','chartCum'].map(id=>({id,clientWidth:800,clientHeight:400}));let change;
  class Observer{constructor(callback){change=callback;}observe(){}}
- const errors=[],queue=createChartQueue({elements,render,onError:(id)=>errors.push(id),Observer,requestFrame:fn=>{frames.push(fn);return frames.length;},paused});
+ const errors=[],queue=createChartQueue({elements,render,onError:(id)=>errors.push(id),Observer,requestFrame:fn=>{frames.push(fn);return frames.length;},paused,priorityId});
  return {queue,elements,errors,visible:(...ids)=>change(elements.map(target=>({target,isIntersecting:ids.includes(target.id)}))),step:()=>frames.shift()?.(),frames};
 }
 test('offscreen charts wait; visible charts render once per frame with newest data',()=>{
@@ -40,5 +41,22 @@ test('nine titled chart frames and loading states exist before data or JavaScrip
  const html=await readFile(new URL('../src/index.html',import.meta.url),'utf8');
  assert.equal((html.match(/class="chart-placeholder"/g)||[]).length,9);assert.equal((html.match(/class="chart-loading-state"/g)||[]).length,9);
  for(const id of ['chart','chartCum','chartTypCase','chartTypNorm','chartAmt','chartNf','chartDAmt','chartDNf','chartBroad'])assert(new RegExp('id="'+id+'"[^>]*aria-busy="true"').test(html));
- assert(html.includes('href="/api/board" as="fetch"')&&html.includes('href="/api/live" as="fetch"'));
+ const calls=[],window={};
+ const preload=html.match(/<script>([\s\S]+?)<\/script>/)[1];
+ runInNewContext(preload,{window,AbortSignal,fetch:async url=>{calls.push(url);return url;}});
+ assert.deepEqual(calls,['/api/board','/api/live']);
+ for(const url of [...calls])assert.equal(await window.ftInitialFetch(url),url);
+ assert.equal(calls.length,2);
+ await window.ftInitialFetch('/api/live');
+ assert.equal(calls.length,3);
+});
+
+test('first chart paints once before intersection then follows visibility',()=>{
+ const drawn=[],f=fixture(id=>drawn.push(id),false,'chart');
+ f.queue.set('chartBroad',{});f.queue.set('chart',{});f.step();
+ assert.deepEqual(drawn,['chart']);
+ f.queue.set('chart',{});f.step();
+ assert.deepEqual(drawn,['chart']);
+ f.visible('chartBroad');f.step();
+ assert.deepEqual(drawn,['chart','chartBroad']);
 });

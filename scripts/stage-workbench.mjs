@@ -1,3 +1,4 @@
+import { chartFeeds } from './lib/chips-display.mjs';
 import { copyFile, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -53,6 +54,7 @@ export async function stageWorkbench(directory, vix, cases, { divergence = null,
           import { limitPresentation } from ${JSON.stringify(fileURLToPath(new URL('./lib/presentation-access.mjs', import.meta.url)))};
           import { opinionPage, opinionPublication } from ${JSON.stringify(fileURLToPath(new URL('./lib/opinion-publication.mjs', import.meta.url)))};
           import { berkshireDisplay } from ${JSON.stringify(fileURLToPath(new URL('./lib/berkshire-display.mjs', import.meta.url)))};
+          import { chartFeeds, chipDaily } from ${JSON.stringify(fileURLToPath(new URL('./lib/chips-display.mjs', import.meta.url)))};
           import { sectorDisplay } from ${JSON.stringify(fileURLToPath(new URL('./lib/sector-display.mjs', import.meta.url)))};
           import { divergenceDaily } from ${JSON.stringify(fileURLToPath(new URL('./lib/divergence-display.mjs', import.meta.url)))};
           const divergenceChart = ${JSON.stringify(divergence)};
@@ -70,6 +72,7 @@ export async function stageWorkbench(directory, vix, cases, { divergence = null,
             async fetch(request, env, context) {
               const url = new URL(request.url);
               const path = url.pathname;
+              if (!localDemo && chartFeeds.has(path)) return chipDaily(request,env,context,path);
               if (path === '/api/community/kol-publication') return opinionPublication(request, env);
               if (path === '/cases/kol-opinion-map/') return opinionPage(request, env);
               if (retiredPages.has(path)) {
@@ -141,6 +144,7 @@ export async function stageWorkbench(directory, vix, cases, { divergence = null,
     config.include.push(...routes.filter(route => !route.startsWith('/api/')), ...retiredPages);
     config.include.push(...retiredData.filter(path => !movedPages.some(base => path.startsWith(base + '/'))));
     config.include.push(...movedPages.flatMap(base => [base, base + '/*']));
+    if (!localDemo) config.include.push(...chartFeeds.keys());
     config.include.push('/cases/berkshire-13f/*', '/cases/kol-opinion-map/');
     await writeFile(pagesRoutes, JSON.stringify(config) + '\n');
   } finally {

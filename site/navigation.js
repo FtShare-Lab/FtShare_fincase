@@ -31,7 +31,7 @@ document.addEventListener('focusin', event => prefetch(internalLink(event.target
 const root = document.documentElement;
 const colorScheme = matchMedia('(prefers-color-scheme: dark)');
 const themeButton = document.querySelector('[data-ft-theme-toggle]');
-const themePicker = document.querySelector('[data-ft-theme-picker]');
+const themePicker = matchMedia('(max-width: 940px) and (pointer: coarse)').matches ? null : document.querySelector('[data-ft-theme-picker]');
 function updateThemeButton() {
   if (themePicker) themePicker.value = root.dataset.themeMode;
   const next = root.dataset.theme === 'dark' ? '浅色' : '深色';
@@ -69,6 +69,17 @@ if (document.body.dataset.ftNavigation !== 'etf') {
   });
 }
 
+function syncTheme() {
+  let mode;
+  try { mode = localStorage.getItem('ftshare-theme'); } catch { return; }
+  if (!['light','dark','system'].includes(mode)) return;
+  const effective = mode === 'system' ? (colorScheme.matches ? 'dark' : 'light') : mode;
+  if (mode !== root.dataset.themeMode || effective !== root.dataset.theme) setTheme(mode);
+}
+window.addEventListener('pageshow', syncTheme);
+window.addEventListener('storage', event => {
+  if (event.key === 'ftshare-theme') syncTheme();
+});
 const chapters = [...document.querySelectorAll('.ft-etf-chapters a')].map(link => ({
   link, target: document.getElementById(link.hash.slice(1))
 }));
@@ -98,42 +109,81 @@ if (chapters.length) {
   scheduleChapterUpdate();
 }
 
-const side = document.querySelector('.ft-side');
-if (side) {
-  const title = side.querySelector('.ft-side-title');
-  const menu = side.querySelector('.ft-side-cases');
-  const small = matchMedia('(max-width:940px)');
+const side = document.querySelector('aside.ft-side');
+const header = document.querySelector('.ft-nav');
+const actions = header?.querySelector('.ft-nav-actions');
+const menu = side?.querySelector('.ft-side-cases');
+const title = side?.querySelector('.ft-side-title');
+if (side && header && actions && menu && title) {
+  const layout = side.parentElement;
+  const next = side.nextSibling;
+  const touch = matchMedia('(max-width: 940px) and (pointer: coarse)');
+  const narrow = matchMedia('(max-width: 940px)');
+  const disclosure = menu.closest('details#case-menu');
   const toggle = document.createElement('button');
-  toggle.type = 'button'; toggle.className = 'directory-toggle';
-  menu.id = 'case-directory'; toggle.setAttribute('aria-controls',menu.id);
-  toggle.innerHTML = '<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/><path class="fold-chevron" d="m16.5 9-3 3 3 3"/></svg>';
-  const selectedLabel = document.createElement('span');
-  toggle.append(selectedLabel);
-  title.append(toggle);
-  function fold(closed) {
-    document.body.toggleAttribute('data-directory-closed',closed);
-    menu.hidden = closed && small.matches;
-    selectedLabel.textContent = closed && small.matches ? (menu.querySelector('[aria-current="page"]')?.textContent.trim() || '') : '';
-    selectedLabel.hidden = !selectedLabel.textContent;
-    toggle.setAttribute('aria-expanded',String(!closed));
-    toggle.setAttribute('aria-label',closed?'展开金融案例':'收起金融案例');
-    requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+  toggle.type = 'button';
+  toggle.className = 'directory-toggle';
+
+  const mobileIcon = '<span>金融案例</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>';
+  const desktopIcon = '<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/><path class="fold-chevron" d="m16.5 9-3 3 3 3"/></svg>';
+  const community = actions.querySelector('.ft-nav-community');
+  if (community) {
+    const communityInMenu = community.cloneNode(true);
+    communityInMenu.className = 'ft-menu-community';
+    menu.after(communityInMenu);
   }
-  let initial = false;
-  try {
-    initial = small.matches && sessionStorage.getItem('ftshare.case.destination') === location.pathname;
-    sessionStorage.removeItem('ftshare.case.destination');
-  } catch {}
-  fold(initial);
-  toggle.onclick=()=>fold(toggle.getAttribute('aria-expanded') === 'true');
-  menu.addEventListener('click',event=>{
-    const link=event.target.closest('.ft-case-link');
-    if (!link || !small.matches || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    try {sessionStorage.setItem('ftshare.case.destination',new URL(link.href).pathname);} catch {}
-    fold(true);
+  menu.id = 'case-directory';
+  let open;
+  function setOpen(shown) {
+    open = shown;
+    const mobile = touch.matches;
+    side.hidden = mobile && !open;
+    menu.hidden = !mobile && narrow.matches && !open;
+    document.body.toggleAttribute('data-directory-closed', !mobile && !open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? '收起金融案例' : '展开金融案例');
+    if (!mobile) requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+  }
+  function reset() {
+    const mobile = touch.matches;
+    if (mobile) {
+      actions.prepend(toggle);
+      header.append(side);
+      if (disclosure) disclosure.open = true;
+    } else {
+      title.append(toggle);
+      layout.insertBefore(side, next);
+    }
+    toggle.innerHTML = mobile ? mobileIcon : desktopIcon;
+    toggle.setAttribute('aria-controls', mobile ? side.id : menu.id);
+    setOpen(!mobile);
+  }
+  reset();
+  toggle.onclick = () => setOpen(!open);
+  side.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!touch.matches || !link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const destination = new URL(link.href);
+    const samePage = destination.origin === location.origin && destination.pathname === location.pathname;
+    if (samePage && !destination.hash && link.getAttribute('aria-current') === 'page') event.preventDefault();
+    setOpen(false);
+    if (samePage) toggle.focus({preventScroll:true});
+  }, {capture:true});
+  document.addEventListener('pointerdown', event => {
+    if (touch.matches && open && !side.contains(event.target) && !toggle.contains(event.target)) setOpen(false);
   });
-  small.addEventListener('change',()=>fold(false));
-  window.addEventListener('pageshow',e=>{if(e.persisted) fold(false);});
+  header.addEventListener('keydown', event => {
+    if (!touch.matches || event.key !== 'Escape' || !open) return;
+    setOpen(false);
+    toggle.focus({preventScroll:true});
+  });
+  touch.addEventListener('change', reset);
+  narrow.addEventListener('change', () => { if (!touch.matches) setOpen(true); });
+  window.addEventListener('pageshow', event => { if (event.persisted && touch.matches) setOpen(false); });
+  window.addEventListener('blur', () => requestAnimationFrame(() => {
+    if (touch.matches && document.activeElement instanceof HTMLIFrameElement) setOpen(false);
+  }));
+  setupSidebarResize(side);
 }
 
 function setupSidebarResize(sidebar) {
@@ -219,4 +269,3 @@ function setupSidebarResize(sidebar) {
   window.addEventListener('pagehide', () => finish(false));
   render();
 }
-setupSidebarResize(document.querySelector('aside.ft-side'));

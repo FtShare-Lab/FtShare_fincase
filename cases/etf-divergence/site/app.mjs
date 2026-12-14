@@ -7,10 +7,22 @@ const sgn = (v, d = 2) => Number.isFinite(v) ? `<span class="${v > 0 ? 'pos' : v
 const f2 = (v, d = 2) => Number.isFinite(v) ? v.toFixed(d) : '—';
 const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
+async function fetchMarket() {
+  for (const delay of [0, 800, 1800]) {
+    if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+    try {
+      const response = await (window.ftInitialFetch ?? fetch)('/api/divergence/charts');
+      if (response.ok) return await response.json();
+      if (response.status < 500 && response.status !== 408) break;
+    } catch {
+      // A transient network failure may interrupt the response body.
+    }
+  }
+  throw new Error('行情快照暂不可用');
+}
+
 async function start() {
-  const response = await fetch('/api/divergence/charts');
-  if (!response.ok) throw new Error('行情快照暂不可用');
-  const R = await response.json();
+  const R = await fetchMarket();
   if (R.source?.provider !== 'FtShare' || !R.engine?.x?.length || !window.echarts) {
     throw new Error('行情或图表无法加载');
   }
@@ -274,6 +286,12 @@ showFromLocation();
 }
 
 await start().catch(error => {
-  document.getElementById('market-state').textContent = error.message;
+  const state = document.getElementById('market-state');
+  state.textContent = '行情暂不可用 ';
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.textContent = '重新加载';
+  retry.onclick = () => location.reload();
+  state.append(retry);
   document.getElementById('market-status').textContent = 'FtShare 行情加载失败';
 });
