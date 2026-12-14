@@ -1,13 +1,19 @@
 // Keep only the newest update per chart and paint visible charts one frame at a time.
-export function createChartQueue({elements,render,onError=()=>{},onVisible=()=>{},requestFrame=globalThis.requestAnimationFrame,Observer=globalThis.IntersectionObserver,paused=false}){
+export function createChartQueue({elements,render,onError=()=>{},onVisible=()=>{},requestFrame=globalThis.requestAnimationFrame,Observer=globalThis.IntersectionObserver,paused=false,priorityId=null}){
  const pending=new Map(),visible=new Set();let frame=null;
+ // Prepare the first chart even if late content shifts it below the viewport.
+ let priority=priorityId;
+ function canPaint([id,{element}]){
+  return (id===priority||visible.has(id))&&element.clientWidth>0&&element.clientHeight>0;
+ }
  function schedule(){
-  if(paused||frame!==null||![...pending].some(([id,v])=>visible.has(id)&&v.element.clientWidth>0&&v.element.clientHeight>0))return;
+  if(paused||frame!==null||![...pending].some(canPaint))return;
   frame=requestFrame(()=>{
    frame=null;
-   const next=[...pending].find(([id,v])=>visible.has(id)&&v.element.clientWidth>0&&v.element.clientHeight>0);
+   const candidates=[...pending].filter(canPaint);
+   const next=candidates.find(([id])=>id===priority)??candidates[0];
    if(!next)return;
-   const [id,value]=next;pending.delete(id);
+   const [id,value]=next;pending.delete(id);if(id===priority)priority=null;
    try{render(id,value.option,value.resetZoom);}catch(error){onError(id,error);}
    schedule();
   });

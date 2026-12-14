@@ -2,6 +2,45 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<script>
+(() => {
+  const path = '/api/divergence/charts';
+  const key = 'ftshare:divergence:display:v1';
+  async function load() {
+    const response = await fetch(path, {signal: AbortSignal.timeout(12000)});
+    if (response.ok) {
+      const raw = await response.text();
+      const data = JSON.parse(raw);
+      const policy = response.headers.get('cache-control') || '';
+      const age = Number(response.headers.get('age') || 0);
+      const ttl = Math.min(120, Number(policy.match(/max-age=(\d+)/)?.[1] || 0)) - age;
+      if (ttl > 0 && !/no-store|no-cache/.test(policy) && data.source?.provider === 'FtShare' && data.engine?.x?.length) {
+        try { sessionStorage.setItem(key, JSON.stringify({expires:Date.now()+ttl*1000,raw})); } catch {}
+      }
+      return new Response(raw, {headers:{'Content-Type':'application/json'}});
+    }
+    return response;
+  }
+  function initial() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key));
+      if (saved?.expires > Date.now() && saved.expires <= Date.now()+120000) {
+        return Promise.resolve(new Response(saved.raw, {headers:{'Content-Type':'application/json'}}));
+      }
+      sessionStorage.removeItem(key);
+    } catch {}
+    return load();
+  }
+  let pending = initial();
+  pending.catch(() => {});
+  window.ftInitialFetch = url => {
+    if (url !== path) return fetch(url);
+    const result = pending;
+    pending = null;
+    return result || load();
+  };
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>宽基 ETF 份额背离信号 · FtShare</title>
 <link rel="stylesheet" href="style.css">

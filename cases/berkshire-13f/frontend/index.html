@@ -2,6 +2,24 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<script>
+(() => {
+  const pending = new Map();
+  function load(url) {
+    return fetch(url, {signal: AbortSignal.timeout(12000)});
+  }
+  for (const url of ['/api/berkshire-13f/calendar']) {
+    const response = load(url);
+    response.catch(() => pending.delete(url));
+    pending.set(url, response);
+  }
+  window.ftInitialFetch = url => {
+    const response = pending.get(url);
+    pending.delete(url);
+    return response || load(url);
+  };
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="伯克希尔·哈撒韦 13F 持仓收益估算、季度持仓明细与申报变动">
 <title>巴菲特持仓跟踪 · FtShare</title>

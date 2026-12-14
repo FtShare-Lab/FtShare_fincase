@@ -135,7 +135,7 @@ export class SectorMarket extends DurableObject{
    if(mark.last>snapshot.last || (!mark.live && snapshot.live))return;
    if(mark.last===snapshot.last && (mark.live===snapshot.live || !mark.live)){
     if(replayCount<=(mark.replayCount??0) && auditCount<=(mark.auditCount??0))return;
-    if(Date.now()-(mark.writtenAt??0)<300000)return;
+    if(snapshot.live&&Date.now()-(mark.writtenAt??0)<300000)return;
    }
   }
   const data=projection(snapshot,snapshot.date);
@@ -145,6 +145,8 @@ export class SectorMarket extends DurableObject{
      new Set(data.boards.map(b=>b.code)).size!==data.boards.length || data.boards.length!==32)throw Error('Invalid sector snapshot coverage');
   const prior=(await this.env.FTSHARE_CACHE.get(key,'json'))?.data;
   if(prior?.date===data.date && (prior.last>data.last || prior.live===false && prior.last>=240 && data.live))return;
+  if(prior?.date===data.date && !prior.live && !data.live && prior.last===data.last &&
+     prior.boards.reduce((sum,b)=>sum+(b.q??[]).filter(q=>q?.n>0).length,0)>replayCount)return;
   const value={data,refreshing:false,error:[...(snapshot.warnings??[]),...(coverage<data.boards.length?['部分板块分钟数据暂缺']:[])].join('，')||null,today:data.date,source:'ftshare-cloud-direct'};
   await this.env.FTSHARE_CACHE.put(key,JSON.stringify(value),{expirationTtl:8*86400});
   this.put('published',key,{last:data.last,live:data.live,replayCount,auditCount,writtenAt:Date.now()});
@@ -428,11 +430,13 @@ export class SectorMarket extends DurableObject{
   const {bags,names}=this.inputs(d);
   if(stage==='plan'){
    let limits=this.get('limits',d);
-   if(!limits){const pre=await this.pages(V1+'stk-limit',{instrument_type:'stock',trade_date:d},200);limits=Object.fromEntries(pre.rows);if(!pre.rows.length)throw Error('等待昨收报价');this.put('limits',d,limits)}
+   if(!Object.keys(limits??{}).some(symbol=>/^\d{6}\.(?:SH|SZ|BJ)$/.test(symbol))){const pre=await this.pages(V1+'stk-limit',{instrument_type:'stock',trade_date:d},200);limits=Object.fromEntries(pre.rows);if(!pre.rows.length)throw Error('等待昨收报价');this.put('limits',d,limits)}
    const selected=snap.boards.map(b=>b.code),codes=new Set(selected.flatMap(c=>bags[c]??[]));
    const until=Math.floor(Math.min(240,snap.last)/15)*15,kind=live?'live':'archive';
    const checked=this.quoteValues(d,'ready');
-   const symbols=Object.keys(limits).filter(s=>codes.has(s.split('.')[0])&&!(checked[s]?.kind===kind&&checked[s].until>=until)).sort();
+   const eligible=Object.keys(limits).filter(s=>codes.has(s.split('.')[0]));
+   if(!eligible.length)throw Error('成分股与昨收代码未匹配');
+   const symbols=eligible.filter(s=>!(checked[s]?.kind===kind&&checked[s].until>=until)).sort();
    this.put('work',pk,{selected,symbols,cursor:0,until,live});return 'batches';
   }
   const job=this.get('work',pk);
@@ -466,6 +470,7 @@ export class SectorMarket extends DurableObject{
    const b=snap.boards.find(v=>v.code===c);if(b){b.q=q;for(const row of q)for(const [s] of [...row.up,...row.down])snap.names[s]=names[s]??s}
   }
   snap.fetched=beijing().slice(0,19).replace('T',' ');this.put('days',d,snap);
+  if(!job.live)await this.publish(snap);
   return null;
  }
 }

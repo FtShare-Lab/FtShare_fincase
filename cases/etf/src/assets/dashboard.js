@@ -17,14 +17,19 @@ const boardKey='ftshare-board-v2',liveKey='ftshare-last-live-v2';
 try{for(const key of ['ftshare-board-v1','ftshare-last-live-v1'])localStorage.removeItem(storageKey(key));}catch{}
 let broadSelection=null,broadResetZoom=false,broadRangeInitialized=false;
 let seed,live,remaining=1,picked='';
-async function get(path){const r=await fetch(path,{cache:'default',signal:AbortSignal.timeout(12000)});const d=await r.json();if(!r.ok)throw new Error(d.error||'数据暂不可用');if(document.documentElement.dataset.dataMode==='demo'?d.provider!=='Demo':!['FTShare','FTShare+PublicSources'].includes(d.provider))throw new Error('数据来源校验失败');return d;}
+async function get(path){const r=await window.ftInitialFetch(path);const d=await r.json();if(!r.ok)throw new Error(d.error||'数据暂不可用');if(document.documentElement.dataset.dataMode==='demo'?d.provider!=='Demo':!['FTShare','FTShare+PublicSources'].includes(d.provider))throw new Error('数据来源校验失败');return d;}
 const chartElements=[...document.querySelectorAll('.chart-wrap>.chart,.chart-wrap>#chart')];
-function loadChartEngine(){
+async function loadChartEngine(){
+ if(await window.ftChartReady)return;
  if(globalThis.echarts)return Promise.resolve();
  return new Promise((resolve,reject)=>{
   const script=document.createElement('script');
   script.src='/echarts.min.js';
-  script.onload=resolve;script.onerror=reject;
+  const timeout=setTimeout(reject,10000);
+  script.onload=script.onerror=()=>{
+   clearTimeout(timeout);
+   if(globalThis.echarts)resolve();else reject();
+  };
   document.head.append(script);
  });
 }
@@ -73,8 +78,8 @@ function base(title,dates,yName='亿元'){
  return {animation:false,title:{text:title,left:8,top:6,padding:0,textStyle:{fontSize:14}},grid:{top:100,left:16,right:16,bottom:54,containLabel:true},legend:{top:40,left:'center',type:'scroll'},tooltip:{trigger:'axis',confine:true,formatter:ps=>[ps[0]?.axisValue,...ps.map(p=>escape(p.seriesName)+'：'+sign(p.value,2))].join('<br>')},xAxis:{type:'category',data:dates,axisLabel:{hideOverlap:true}},yAxis:{type:'value',name:yName,scale:true},dataZoom:[{type:'inside',moveOnMouseMove:false},{type:'slider',height:16,bottom:12}],series:[]};
 }
 const chartQueue=createChartQueue({
- elements:chartElements,paused:true,
- onVisible:id=>{const c=charts[id];if(c&&c.getDom().clientWidth&&c.getDom().clientHeight)c.resize();},
+ elements:chartElements,paused:true,priorityId:'chart',
+ onVisible:id=>resizeChart(charts[id]),
  onError:(id)=>{showChartError($(id),'图表暂不可用');console.error(id+'暂不可用');},
  render(id,option,resetZoom){
   const e=$(id),previous=charts[id]?.getOption()?.dataZoom;
@@ -166,6 +171,16 @@ function renderBroad(){
  $('broadCumulativeNote').textContent=prefix+(coverage.missingDays?' 缺失日不补零、不跳过续接。':'')+early;
  $('broadCumulativeNote').className='coverage-note'+(coverage.missingDays||early?' has-gaps':'');
  const o=base(from===first&&to===lastDate?first.slice(0,4)+'年以来 宽基ETF日度净流入与累计净流入':from.slice(0,4)===to.slice(0,4)?from.slice(0,4)+'年 · 宽基ETF日度净流入与累计净流入':'所选区间 · 宽基ETF日度净流入与累计净流入',dates);o.legend={...o.legend,itemWidth:12,itemHeight:10,data:['累计净流入','上证指数',...b.cats,...(coverage.missingDays?['数据不完整']:[])]};o.grid.right=90;o.yAxis=[{type:'value',name:'当日净流入（亿元）',scale:true,nameTextStyle:{align:'left'}},{type:'value',name:'累计净流入（亿元）',scale:true,position:'right',splitLine:{show:false},nameTextStyle:{align:'right'}},{type:'value',name:'上证指数（点）',scale:true,position:'right',offset:76,nameLocation:'end',nameRotate:0,nameGap:16,nameTextStyle:{align:'left',verticalAlign:'bottom'},splitLine:{show:false}}];
+ // On narrow plots the two flow labels otherwise extend into the same gap.
+ const compactNames=['当日净流入\n（亿元）','累计净流入\n（亿元）','上证指数\n（点）'];
+ o.media=[
+  {query:{maxWidth:420},option:{
+   title:{text:o.title.text.replace('宽基ETF日度净流入与累计净流入','宽基ETF净流入')},
+   grid:{top:110,right:68},
+   yAxis:compactNames.map((name,i)=>({name,offset:i===2?58:0,nameTextStyle:{align:'center'}}))
+  }},
+  {option:{title:{text:o.title.text},grid:{top:o.grid.top,right:o.grid.right},yAxis:o.yAxis.map(axis=>({name:axis.name,offset:axis.offset||0,nameTextStyle:{align:axis.nameTextStyle.align}}))}}
+ ];
  o.series=b.cats.map((c,i)=>({name:c,type:'bar',stack:'broad',data:ids.map(j=>b.series[c][j]),itemStyle:{color:chartTheme().categories[i]}}));
  const cumulativeLine=line('累计净流入',coverage.values,'#1f2d3d',1);
  if(coverage.cumulativeThrough)cumulativeLine.markPoint={symbol:'circle',symbolSize:6,label:{show:true,position:coverage.cumulativeThrough===dates.at(-1)?'left':'top',distance:8,formatter:coverage.cumulativeThrough+'\n累计 '+sign(cumulativeLast,1)+'亿元',fontSize:11,color:'#1f2d3d',backgroundColor:'rgba(255,255,255,.94)',padding:[4,6],borderColor:'#dfe4eb',borderWidth:1},data:[{coord:[coverage.cumulativeThrough,cumulativeLast]}]};
@@ -305,18 +320,52 @@ function setArchiveDates(){
  $('cumDate').replaceChildren(new Option('不对比历史日期',''),...dates.map(date=>new Option(date,date)));
  $('cumDate').value=picked;
 }
+let archiveRequest;
 async function readArchiveDate(){
- const date=picked;
- if(!date||seed.minutes[date])return renderCum();
- const snapshot=seed;
- $('cumDate').setAttribute('aria-busy','true');
- tag('tagCumRead','正在读取 '+date+'…');
+ const date=picked, snapshot=seed, select=$('cumDate');
+ if(archiveRequest?.date===date&&archiveRequest.snapshot===snapshot)return;
+ const request={date,snapshot};
+ archiveRequest=request;
+ const current=()=>archiveRequest===request&&picked===date&&seed===snapshot;
+ select.removeAttribute('aria-busy');
+ tag('tagCumRead','');
+ if(!date||snapshot.minutes[date]){
+  archiveRequest=null;
+  return;
+ }
+ select.setAttribute('aria-busy','true');
  try{
-  const row=await get('/api/cumulative?date='+date);
-  if(snapshot===seed)snapshot.minutes[date]=row;
-  if(date===picked&&snapshot===seed){tag('tagCumRead','');renderCum();}
- }catch(error){if(date===picked&&snapshot===seed)tag('tagCumRead',error.message,'warn');}
- finally{if(date===picked&&snapshot===seed)$('cumDate').removeAttribute('aria-busy');}
+  for(const delay of [0,600,1600]){
+   if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+   if(!current())return;
+   tag('tagCumRead',delay?'正在重试 '+date:'正在读取 '+date+'…');
+   let row;
+   try{
+    const response=await fetch('/api/cumulative?date='+encodeURIComponent(date),{signal:AbortSignal.timeout(6000)});
+    if(!response.ok)continue;
+    row=await response.json();
+    if((document.documentElement.dataset.dataMode==='demo'?row.provider!=='Demo':!['FTShare','FTShare+PublicSources'].includes(row.provider))||row.date!==date||
+       !Array.isArray(row.cumulative)||row.cumulative.length!==snapshot.minute_slots.length)continue;
+   }catch{continue}
+   if(!current())return;
+   snapshot.minutes[date]=row;
+   tag('tagCumRead','');
+   renderCum();
+   return;
+  }
+  if(!current())return;
+  tag('tagCumRead',date+' 对比数据暂不可用 ','warn');
+  const retry=document.createElement('button');
+  retry.type='button';
+  retry.textContent='重试';
+  retry.onclick=readArchiveDate;
+  $('tagCumRead').append(retry);
+ }finally{
+  if(current()){
+   select.removeAttribute('aria-busy');
+   archiveRequest=null;
+  }
+ }
 }
 function applyBoard(next){
  save(boardKey,next);
@@ -355,7 +404,25 @@ if(lastLive?.provider===(document.documentElement.dataset.dataMode==='demo'?'Dem
 const boardAnchor=document.querySelector('.overview') || $('tagDate');
 const readBoard=feedReader('/api/board','日频数据',boardAnchor,receiveBoard);
 const readLive=feedReader('/api/live','分时行情',$('tagUpdate'),acceptLive);
-let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{Object.values(charts).forEach(c=>{if(c.getDom().clientWidth&&c.getDom().clientHeight)c.resize();});chartQueue.refresh();},100);});
+function resizeChart(chart){
+ if(!chart)return;
+ const el=chart.getDom();
+ if(el.clientWidth&&el.clientHeight&&(chart.getWidth()!==el.clientWidth||chart.getHeight()!==el.clientHeight))chart.resize();
+}
+let resizeTimer;
+window.addEventListener('resize',()=>{
+ clearTimeout(resizeTimer);
+ resizeTimer=setTimeout(()=>{
+  Object.values(charts).forEach(resizeChart);
+  chartQueue.refresh();
+ },120);
+});
+window.addEventListener('pageshow',event=>{
+ if(event.persisted&&seed){
+  chartQueue.refresh();
+  if(picked&&!seed.minutes[picked])readArchiveDate();
+ }
+});
 await Promise.all([readBoard(),readLive()]);
 window.__ETF_APP_READY=Boolean(seed||live);
 remaining=tradingNow()?60:300;

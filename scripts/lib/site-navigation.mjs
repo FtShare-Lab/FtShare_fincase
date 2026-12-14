@@ -61,6 +61,11 @@ export function addSiteNavigation(html, section, cases, activeCaseId) {
     if (chapters.length !== 4) throw new Error('Expected three directory groups and the ETF radar');
     chartLinks = `<nav class="ft-etf-chapters" aria-label="本页章节">${chapters.join('')}</nav>`;
   }
+  if (section === 'sector-flow') {
+    const links = [...html.matchAll(/id="([a-z-]+)" data-chapter="([^"]+)"/g)]
+      .map(([,id,label]) => `<a href="#${id}">${escapeHtml(label)}</a>`);
+    chartLinks = `<nav class="sector-chapters" aria-label="板块资金动向目录">${links.join('')}</nav>`;
+  }
   if (section === 'etf-divergence' && activeCaseId) {
     const chapters = [...html.matchAll(/<section id="([a-z][\w-]*)" data-title="([^"]+)">/g)];
     chartLinks = `<div class="ft-divergence-chapters" role="group" aria-label="背离信号目录">${chapters.map(([, id, title]) =>
