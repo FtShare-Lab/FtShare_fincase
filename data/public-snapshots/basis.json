@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "date": "2026-12-14",
+  "series": {
+    "IH": {
+      "indexClose": 2795.7,
+      "annualizedPct": -9.16,
+      "spreadPoints": -6.3,
+      "changePp": 0.13
+    },
+    "IF": {
+      "indexClose": 3998.3,
+      "annualizedPct": -9.02,
+      "spreadPoints": -8.9,
+      "changePp": -0.49
+    },
+    "IC": {
+      "indexClose": 6522.5,
+      "annualizedPct": -11.5,
+      "spreadPoints": -15.3,
+      "changePp": 0.01
+    },
+    "IM": {
+      "indexClose": 6173.7,
+      "annualizedPct": -11.33,
+      "spreadPoints": -15.3,
+      "changePp": 0.18
+    }
+  }
+}
