@@ -44,6 +44,7 @@ jobs:
         with:
           node-version: 24
       - run: node scripts/check-release.mjs
+      - run: node --test scripts/tests/public-snapshot.test.mjs
       - run: node scripts/check-docs.mjs
       - run: node scripts/build-case-library.mjs
       - run: npm --prefix cases/etf ci
