@@ -1,0 +1,28 @@
+name: Publish VIX and basis snapshots
+on:
+  push:
+    branches: [test]
+    paths:
+      - data/public-snapshots/vix.json
+      - data/public-snapshots/basis.json
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+jobs:
+  publish:
+    if: github.repository == 'FtShare-Lab/FtShare_fincase'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/publish-market-snapshot.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MARKET_SNAPSHOT_PUBLISH_KEY: ${{ secrets.MARKET_SNAPSHOT_PUBLISH_KEY }}
