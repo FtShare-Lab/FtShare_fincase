@@ -103,5 +103,12 @@ if (['readback','preview'].includes(mode)){
   for (const commit of commits) for (const kind of names) {
     if (git('diff','--name-only',commit+'^1',commit,'--',file(kind))) queue.push([kind,candidate(commit,kind)]);
   }
-  for(const [kind,item] of queue) await run(production,kind,item,false);
+  if (queue.length) {
+    for(const [kind,item] of queue) await run(production,kind,item,false);
+  } else {
+    for (const kind of names) {
+      const sha=git('log','-1','--first-parent','--format=%H','--',file(kind));
+      await run(production,kind,candidate(sha,kind),true);
+    }
+  }
 }

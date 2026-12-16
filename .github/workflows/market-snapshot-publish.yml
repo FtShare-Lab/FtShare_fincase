@@ -5,6 +5,7 @@ on:
     paths:
       - data/public-snapshots/vix.json
       - data/public-snapshots/basis.json
+      - .github/workflows/market-snapshot-publish.yml
 permissions:
   contents: read
   pull-requests: read
