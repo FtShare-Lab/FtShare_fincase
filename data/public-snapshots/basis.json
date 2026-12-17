@@ -1,30 +1,30 @@
 {
   "schema": 1,
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "series": {
     "IH": {
-      "indexClose": 2777.6,
-      "annualizedPct": -8.57,
-      "spreadPoints": -3.6,
-      "changePp": 0.59
+      "indexClose": 2772.2,
+      "annualizedPct": -8.05,
+      "spreadPoints": -5.8,
+      "changePp": 0.7
     },
     "IF": {
-      "indexClose": 3995.2,
-      "annualizedPct": -8.7,
-      "spreadPoints": 4.2,
-      "changePp": 0.31
+      "indexClose": 3992.5,
+      "annualizedPct": -8.56,
+      "spreadPoints": 0.9,
+      "changePp": 0.46
     },
     "IC": {
-      "indexClose": 6562.1,
-      "annualizedPct": -10.03,
-      "spreadPoints": 13.9,
-      "changePp": 1.47
+      "indexClose": 6536.2,
+      "annualizedPct": -9.7,
+      "spreadPoints": 12,
+      "changePp": 1.1
     },
     "IM": {
-      "indexClose": 6192.5,
-      "annualizedPct": -10.51,
-      "spreadPoints": 11.3,
-      "changePp": 0.82
+      "indexClose": 6203.2,
+      "annualizedPct": -10.25,
+      "spreadPoints": 15.2,
+      "changePp": 0.72
     }
   }
 }
