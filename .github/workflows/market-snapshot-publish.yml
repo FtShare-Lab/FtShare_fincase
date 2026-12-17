@@ -6,6 +6,7 @@ on:
       - data/public-snapshots/vix.json
       - data/public-snapshots/basis.json
       - .github/workflows/market-snapshot-publish.yml
+      - scripts/publish-market-snapshot.mjs
 permissions:
   contents: read
   pull-requests: read

@@ -7,7 +7,7 @@ import {matchesSnapshot} from './lib/market-snapshot-publication.mjs';
 
 const production='https://etf.jtxaionline.com';
 const repo='FtShare-Lab/FtShare_fincase';
-const source='jasperyeoh/FtShare_fincase';
+const allowedSources=new Set([repo.toLowerCase(),'jasperyeoh/ftshare_fincase']);
 const names=['vix','basis'];
 const file=kind=>'data/public-snapshots/'+kind+'.json';
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trimEnd();
@@ -22,7 +22,8 @@ function candidate(sha,kind){
   const pr=gh('/commits/'+sha+'/pulls').find(item=>item.merge_commit_sha===sha && item.merged_at);
   assert(pr && pr.base.ref==='test' && pr.base.repo.full_name.toLowerCase()===repo.toLowerCase(),'Only an official merged test PR may publish');
   assert.equal(pr.user.login,'jasperyeoh');
-  assert.equal(pr.head.repo?.full_name?.toLowerCase(),source.toLowerCase());
+  const source=pr.head.repo?.full_name?.toLowerCase();
+  assert(allowedSources.has(source),'Unexpected snapshot PR source repository');
   assert(pr.head.ref.startsWith('data/public-snapshots-'+kind+'-'));
   exactSha(pr.head.sha);
   const diff=gh('/pulls/'+pr.number+'/files?per_page=100');
@@ -33,7 +34,7 @@ function candidate(sha,kind){
   const headFile=gh('/contents/'+file(kind)+'?ref='+pr.head.sha);
   assert.equal(headFile.sha,blob.sha,'Merge blob differs from the reviewed PR');
   const runs=gh('/actions/workflows/ci.yml/runs?event=pull_request&head_sha='+pr.head.sha).workflow_runs;
-  assert(runs.some(run=>run.head_sha===pr.head.sha && run.head_repository?.full_name?.toLowerCase()===source.toLowerCase() &&
+  assert(runs.some(run=>run.head_sha===pr.head.sha && run.head_repository?.full_name?.toLowerCase()===source &&
     run.conclusion==='success' && new Date(run.updated_at)<=new Date(pr.merged_at) &&
     gh('/actions/runs/'+run.id+'/jobs').jobs.some(job=>job.name==='validate-public-snapshot' && job.conclusion==='success')),
   'Missing successful snapshot CI for the reviewed PR head');
@@ -108,7 +109,7 @@ if (['readback','preview'].includes(mode)){
   } else {
     for (const kind of names) {
       const sha=git('log','-1','--first-parent','--format=%H','--',file(kind));
-      await run(production,kind,candidate(sha,kind),true);
+      await run(production,kind,candidate(sha,kind),false);
     }
   }
 }
