@@ -5,7 +5,6 @@ on:
     paths:
       - data/public-snapshots/vix.json
       - data/public-snapshots/basis.json
-      - .github/workflows/market-snapshot-publish.yml
       - scripts/publish-market-snapshot.mjs
 permissions:
   contents: read
@@ -18,6 +17,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        id: checkout
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -28,3 +28,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MARKET_SNAPSHOT_PUBLISH_KEY: ${{ secrets.MARKET_SNAPSHOT_PUBLISH_KEY }}
+
+      - name: Notify Feishu of the publication result
+        if: ${{ always() && !cancelled() && steps.checkout.outcome == 'success' && github.event_name == 'push' && github.ref_name == 'test' }}
+        continue-on-error: true
+        run: node scripts/notify-snapshot-publication.mjs markets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NOTICE_KEY: ${{ secrets.PR_NOTICE_KEY }}
+          PUBLICATION_RESULT: ${{ job.status }}
