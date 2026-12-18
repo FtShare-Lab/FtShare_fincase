@@ -7,6 +7,22 @@ on:
 permissions:
   contents: read
 jobs:
+  validate-public-snapshot:
+    if: github.event_name == 'pull_request' && github.base_ref == 'test' && startsWith(github.head_ref, 'data/public-snapshots-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/check-public-snapshot.mjs
   release-source:
     if: github.event_name == 'pull_request' && github.base_ref == 'main'
     runs-on: ubuntu-latest
@@ -44,6 +60,7 @@ jobs:
         with:
           node-version: 24
       - run: node scripts/check-release.mjs
+      - run: node --test scripts/tests/public-snapshot.test.mjs scripts/tests/market-snapshot-publication.test.mjs
       - run: node scripts/check-docs.mjs
       - run: node scripts/build-case-library.mjs
       - run: npm --prefix cases/etf ci

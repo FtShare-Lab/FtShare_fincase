@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "date": "2026-12-17",
+  "asOf": "2026-12-17T19:00:13.726+08:00",
+  "series": {
+    "sse50": {
+      "value": 13.828102,
+      "status": "ok",
+      "warning": null
+    },
+    "csi300": {
+      "value": 17.790533,
+      "status": "ok",
+      "warning": null
+    },
+    "csi500": {
+      "value": 30.047264,
+      "status": "ok",
+      "warning": "extrapolated_30d"
+    },
+    "csi1000": {
+      "value": 32.019356,
+      "status": "ok",
+      "warning": null
+    },
+    "chinext": {
+      "value": 37.684376,
+      "status": "ok",
+      "warning": "extrapolated_30d"
+    },
+    "star50": {
+      "value": 45.560609,
+      "status": "ok",
+      "warning": "extrapolated_30d"
+    }
+  }
+}
