@@ -6,7 +6,6 @@ on:
       - cases/kol-opinion-map/frontend/board-data.js
       - scripts/publish-opinion-snapshot.py
       - scripts/check-opinion-render.cjs
-      - .github/workflows/kol-publish.yml
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +20,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        id: checkout
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -37,4 +37,15 @@ jobs:
         env:
           KOL_PUBLISH_KEY: ${{ secrets.KOL_PUBLISH_KEY }}
       - name: Verify the live date, sidebar layout, mobile swipe and theme
+        id: opinion_readback
         run: NODE_PATH="$RUNNER_TEMP/kol-browser/node_modules" node scripts/check-opinion-render.cjs live
+
+      - name: Notify Feishu of the publication result
+        if: ${{ always() && !cancelled() && steps.checkout.outcome == 'success' && github.event_name == 'push' && github.ref_name == 'test' }}
+        continue-on-error: true
+        run: node scripts/notify-snapshot-publication.mjs kol
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NOTICE_KEY: ${{ secrets.PR_NOTICE_KEY }}
+          PUBLICATION_RESULT: ${{ job.status }}
+          PUBLICATION_REASON: ${{ steps.opinion_readback.outcome == 'failure' && 'readback' || 'publish' }}
