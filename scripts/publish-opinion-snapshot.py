@@ -18,6 +18,9 @@ PAGE = ORIGIN + '/cases/kol-opinion-map/'
 API = ORIGIN + '/api/community/kol-publication'
 FILE = Path('cases/kol-opinion-map/frontend/board-data.js')
 REPO = 'FTShare-Lab/FtShare_fincase'
+AUTHOR = 'gigaflw'
+SOURCES = {REPO.casefold(), 'gigaflw/ftshare_fincase'}
+SHA = re.compile(r'[0-9a-f]{40}')
 TMP = Path(os.environ.get('RUNNER_TEMP', '/tmp'))
 FRAME = re.compile(r'srcdoc="([^"]+)"')
 SLOT = re.compile(r'<script>window\.BOARD=(.*?);</script>', re.S)
@@ -77,12 +80,48 @@ def validate(board):
     return updated.isoformat(timespec='minutes')
 
 
+def github(path):
+    return json.loads(cmd('gh', 'api', f'repos/{REPO}{path}'))
+
+
+def check_publication_origin(sha, api=github, git=cmd):
+    require(SHA.fullmatch(sha), 'Invalid publication commit')
+    changed = git('git', 'diff', '--name-only', sha+'^1', sha).splitlines()
+    require(changed == [str(FILE)], 'Only a single opinion snapshot may be published')
+    pulls = api(f'/commits/{sha}/pulls')
+    pr = next((p for p in pulls if p.get('merge_commit_sha') == sha and p.get('merged_at')), None)
+    require(pr and pr['base']['repo']['full_name'].casefold() == REPO.casefold()
+            and pr['base']['ref'] == 'test', 'Expected a merged PR targeting official test')
+    source = (pr['head'].get('repo') or {}).get('full_name', '').casefold()
+    head = pr['head']['sha']
+    require(pr['user']['login'] == AUTHOR and source in SOURCES and SHA.fullmatch(head),
+            'Unauthorised opinion snapshot source')
+    files = api(f"/pulls/{pr['number']}/files?per_page=2")
+    require(len(files) == 1 and files[0]['filename'] == str(FILE) and
+            files[0]['status'] in ('added', 'modified'), 'Unexpected files in the PR')
+    entry = git('git', 'ls-tree', sha, '--', str(FILE))
+    require(entry.startswith('100644 blob '), 'Snapshot must be a regular non-executable file')
+    merge_blob = git('git', 'rev-parse', f'{sha}:{FILE}')
+    reviewed_blob = api(f'/contents/{FILE}?ref={head}')
+    require(reviewed_blob['type'] == 'file' and reviewed_blob['sha'] == merge_blob,
+            'Merged snapshot differs from the reviewed PR')
+    runs = api(f'/actions/workflows/ci.yml/runs?event=pull_request&head_sha={head}')['workflow_runs']
+    for run in runs:
+        if (run.get('head_sha') != head or run.get('event') != 'pull_request' or
+            (run.get('head_repository') or {}).get('full_name', '').casefold() != source or
+            run.get('conclusion') != 'success' or not run.get('updated_at') or
+            run['updated_at'] > pr['merged_at']):
+            continue
+        jobs = api(f"/actions/runs/{run['id']}/jobs")['jobs']
+        passed = {job['name'] for job in jobs if job.get('conclusion') == 'success'}
+        if {'etf', 'source-boundary'} <= passed:
+            return pr
+    raise ValueError('Required CI has not passed for the reviewed PR head')
+
+
 def prepare():
-    sha = cmd('git','log','-1','--first-parent','--format=%H','--',str(FILE))
-    prs = json.loads(cmd('gh','api',f'repos/{REPO}/commits/{sha}/pulls'))
-    pr = next((p for p in prs if p['merge_commit_sha']==sha and p['merged_at'] and
-               p['base']['repo']['full_name'].casefold()==REPO.casefold() and p['base']['ref'] in ('test','main')),None)
-    require(pr,'Data must come from a merged official PR')
+    sha = cmd('git','rev-parse','HEAD')
+    pr = check_publication_origin(sha)
     raw = cmd('git','show',f'{sha}:{FILE}')
     require(raw==FILE.read_text().strip(), 'Checkout differs from merged snapshot')
     match = re.fullmatch(r'window\.BOARD\s*=\s*(\{.*\})\s*;?',raw,re.S)
@@ -112,13 +151,19 @@ def publish():
     digest=hashlib.sha256(body).hexdigest()
     for attempt in range(3):
         try:
-            result=json.loads(fetch(API,body,{**meta,'Content-Type':'application/json',
-                                   'Authorization':'Bearer '+os.environ['KOL_PUBLISH_KEY']}))
             date=json.loads(body)['meta']['date']
-            require((result['date'],result['updated'],result['merged'],result['pr']) >=
-                    (date,meta['x-snapshot-updated'],meta['x-merged-at'],int(meta['x-pr'])), 'Production version regressed')
-            if result['sha']==meta['x-merge-sha']:
-                require(result['digest']==digest,'Incorrect stored digest')
+            requested=(date,meta['x-snapshot-updated'],meta['x-merged-at'],int(meta['x-pr']))
+            current=json.loads(fetch(API))
+            if current and current['sha']==meta['x-merge-sha']:
+                result=current
+                print('Merged snapshot already live, no write')
+            else:
+                require(not current or (current['date'],current['updated'],current['merged'],current['pr'])<requested,
+                        'Current production is newer or conflicts with the candidate')
+                result=json.loads(fetch(API,body,{**meta,'Content-Type':'application/json',
+                                       'Authorization':'Bearer '+os.environ['KOL_PUBLISH_KEY']}))
+            require(result['sha']==meta['x-merge-sha'] and result['digest']==digest,
+                    'Stored publication differs from the reviewed snapshot')
             verify_page(PAGE, result)
             previous = json.loads(fetch(API + '?before=' + result['date']))
             require(previous and previous['date'] < result['date'], 'Previous published data day is missing')

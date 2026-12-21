@@ -1,22 +1,21 @@
 name: Publish merged opinion snapshot
 on:
   push:
-    branches: [test, main]
+    branches: [test]
     paths:
       - cases/kol-opinion-map/frontend/board-data.js
-      - scripts/publish-opinion-snapshot.py
-      - scripts/check-opinion-render.cjs
-  workflow_dispatch:
 permissions:
   contents: read
   pull-requests: read
+  actions: read
 concurrency:
   group: kol-production-snapshot
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.repository == 'FTShare-Lab/FtShare_fincase' && (github.ref_name == 'test' || github.ref_name == 'main')
+    if: github.repository == 'FTShare-Lab/FtShare_fincase' && github.ref_name == 'test'
     runs-on: ubuntu-latest
+    environment: production-data
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
