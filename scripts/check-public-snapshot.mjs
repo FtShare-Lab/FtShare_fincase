@@ -1,3 +1,4 @@
+// Temporary approval verification.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFileSync,appendFileSync} from 'node:fs';

@@ -1,3 +1,4 @@
+# Temporary approval verification.
 name: Publish merged opinion snapshot
 on:
   push:
