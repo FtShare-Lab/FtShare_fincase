@@ -15,7 +15,6 @@ jobs:
   publish:
     if: github.repository == 'FTShare-Lab/FtShare_fincase' && github.ref_name == 'test'
     runs-on: ubuntu-latest
-    environment: production-data
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
