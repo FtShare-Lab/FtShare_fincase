@@ -10,7 +10,15 @@ export async function renderOpinionMap(cases, board) {
   const json = JSON.stringify(snapshot).replaceAll('<', '\\u003c').replaceAll('>', '\\u003e');
   const source = await readFile(template, 'utf8');
   if (source.split(dataSlot).length !== 2) throw new Error('Expected one opinion snapshot slot');
-  const child = source.replace('<head>', `<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">`)
+  const metrics = process.env.FINCASE_METRICS_ENABLED === '1' ? `<script>
+document.addEventListener('change', event => {
+  if (event.target.closest('select')) parent.postMessage({type:'ftshare:case-filter'}, '*');
+});
+document.addEventListener('click', event => {
+  if (event.target.closest('#trendTabs button, [role="tab"]')) parent.postMessage({type:'ftshare:case-filter'}, '*');
+});
+</script>` : '';
+  const child = source.replace('</body>', () => metrics + '</body>').replace('<head>', `<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">`)
     .replace(dataSlot, () => `<script>window.BOARD=${json};</script>`);
   const page = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

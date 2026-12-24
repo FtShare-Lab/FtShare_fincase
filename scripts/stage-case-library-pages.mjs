@@ -38,7 +38,7 @@ async function stageBasis(directory, cases, display) {
   const source = join(root, 'cases/basis/site');
   const path = join(directory, 'basis');
   const html = await readFile(join(source, display ? 'market.html' : 'unavailable.html'), 'utf8');
-  const page = display ? addSiteNavigation(html, 'basis', cases, 'basis-monitor') : addSiteNavigation(html, 'basis-unavailable', cases);
+  const page = addSiteNavigation(html, display ? 'basis' : 'basis-unavailable', cases, 'basis-monitor');
   await Promise.all([
     writeFile(join(path, 'index.html'), page),
     ...(display ? ['basis.css', 'market.mjs', 'instruments.mjs'].map(name => copyFile(join(source, name), join(path, name))) : [])
@@ -107,7 +107,7 @@ export async function stageCaseLibraryPages(vixDirectory, {
       ...(divergence ? ['app.mjs', 'signal.mjs', 'study.mjs', 'charts.mjs', 'style.css'] : []).map(file =>
         copyFile(join(divergenceSource, file), join(divergenceOutput, file))),
       readFile(join(divergenceSource, divergence ? 'index.html' : 'unavailable.html'), 'utf8')
-        .then(html => writeFile(join(divergenceOutput, 'index.html'), addSiteNavigation(html, 'etf-divergence', cases, divergence ? 'etf-divergence' : undefined))),
+        .then(html => writeFile(join(divergenceOutput, 'index.html'), addSiteNavigation(html, 'etf-divergence', cases, 'etf-divergence'))),
       ...vixAssets.map(file => copyFile(join(vixFrontend, file), join(directory, 'vix', file))),
       ...vixStatus.map(async file => {
         const destination = join(directory, 'vix', file);

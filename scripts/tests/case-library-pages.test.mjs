@@ -10,6 +10,9 @@ import { contributionFiles } from '../../cases/workbench/public/case-export.js';
 import { createEngine } from '../../cases/workbench/src/engine.js';
 import { stageCaseLibraryPages, checkCasePages } from '../stage-case-library-pages.mjs';
 import { stageWorkbench } from '../stage-workbench.mjs';
+import { addSiteNavigation } from '../lib/site-navigation.mjs';
+import { startCaseMetrics } from '../../site/case-metrics.js';
+import { forwardCaseMetrics } from '../lib/case-metrics-proxy.mjs';
 import { loadCommunityCases } from '../lib/community-cases.mjs';
 import { checkCaseRoutes, readCaseRegistry } from '../build-case-library.mjs';
 
@@ -396,4 +399,51 @@ test('Berkshire permits bounded same-origin views and fails closed without autho
   const limited = await read('positions/' + quarter + '/17');
   assert.equal(limited.status, 429);
   assert.ok(Number(limited.headers.get('retry-after')) > 0);
+});
+
+
+test('all eight case pages emit only fixed, deduplicated metrics through the same-origin endpoint', async t => {
+  const old = process.env.FINCASE_METRICS_ENABLED;
+  t.after(() => old === undefined ? delete process.env.FINCASE_METRICS_ENABLED : process.env.FINCASE_METRICS_ENABLED = old);
+  process.env.FINCASE_METRICS_ENABLED = '1';
+  const ids = ['etf-flow', 'vix-watch', 'basis-monitor', 'berkshire-13f', 'sector-flow', 'kol-opinion-map', 'etf-divergence', 'chips'];
+  for (const caseId of ids) {
+    const html = addSiteNavigation('<html><head></head><body><main></main></body></html>', 'community', [], caseId);
+    assert.ok(html.includes('data-ft-case="' + caseId + '"'));
+    assert.ok(html.includes('/library/case-metrics.js'));
+    const winEvents = new Map(), docEvents = new Map(), sent = [];
+    const win = {
+      crypto, addEventListener: (event, fn) => winEvents.set(event, fn),
+      setTimeout: () => 1, clearTimeout() {},
+      fetch: async (path, init) => { assert.equal(path, '/api/case-metrics'); sent.push(JSON.parse(init.body)); }
+    };
+    const doc = {
+      body: { dataset: { ftCase: caseId } }, documentElement: { dataset: {} }, visibilityState: 'visible',
+      querySelector: () => null, addEventListener: (event, fn) => docEvents.set(event, fn)
+    };
+    startCaseMetrics(win, doc);
+    const click = { target: { closest: selector => selector === 'a[href]' ? { href: 'https://ftai.chat/api-keys?key=private' } : null } };
+    docEvents.get('click')(click);
+    docEvents.get('click')(click);
+    docEvents.get('change')({ target: { closest: () => ({ value: 'private-symbol' }) } });
+    winEvents.get('pagehide')();
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].caseId, caseId);
+    assert.deepEqual(sent[0].events, ['visit','ftshare_key','filter']);
+    assert.doesNotMatch(JSON.stringify(sent), /private/);
+    const post = (body, origin = 'https://case.example') => new Request('https://case.example/api/case-metrics', {
+      method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(body)
+    });
+    const env = { FINCASE_INSIGHTS_TOKEN:'fixture-token' };
+    const upstream = async (url, init) => {
+      assert.equal(new URL(url).pathname, '/api/fincase/events');
+      assert.equal(init.headers['OAI-Sites-Authorization'], 'Bearer fixture-token');
+      assert.deepEqual(JSON.parse(init.body),sent[0]);
+      return new Response(null,{ status: 204 });
+    };
+    assert.equal((await forwardCaseMetrics(post(sent[0]),env,upstream)).status,204);
+    assert.equal((await forwardCaseMetrics(post({...sent[0],symbol:'private'}),env,upstream)).status,400);
+    assert.equal((await forwardCaseMetrics(post(sent[0],'https://other.example'),env,upstream)).status,403);
+    assert.equal((await forwardCaseMetrics(post(sent[0]),{},upstream)).status,503);
+  }
 });
