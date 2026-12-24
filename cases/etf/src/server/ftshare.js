@@ -19,24 +19,37 @@ export function createFTShare(key, fetcher = fetch, { timeoutMs = 25000, onLimit
     const headers = { 'content-type': 'application/json', accept: 'application/json, text/event-stream' };
     if (session) headers['Mcp-Session-Id'] = session;
     if (method !== 'initialize') headers['MCP-Protocol-Version'] = protocol;
-    const response = await requestFtShare('/mcp', key, { method: 'POST', headers, body: JSON.stringify({ jsonrpc: '2.0', method, ...(params === undefined ? {} : { params }), ...(notification ? {} : { id }) }) }, timeoutMs, fetcher);
-    if (method === 'initialize' && response.ok && response.headers.get('mcp-session-id')) session = response.headers.get('mcp-session-id');
-    const raw = await response.text();
-    if (notification && response.ok) return {};
-    let value;
-    try { value = JSON.parse(raw); } catch {
-      for (const line of raw.split('\n')) if (line.startsWith('data:')) {
-        try { const v = JSON.parse(line.slice(5).trim()); if (v.id === id) value = v; } catch { /* other SSE event */ }
+    return requestFtShare('/mcp', key, { method: 'POST', headers, body: JSON.stringify({ jsonrpc: '2.0', method, ...(params === undefined ? {} : { params }), ...(notification ? {} : { id }) }) }, timeoutMs, fetcher, {
+      tool: method === 'tools/call' ? params.name : undefined,
+      async read(response) {
+        if (method === 'initialize' && response.ok && response.headers.get('mcp-session-id')) session = response.headers.get('mcp-session-id');
+        const raw = await response.text();
+        if (notification && response.ok) return {};
+        let value;
+        try { value = JSON.parse(raw); } catch {
+          for (const line of raw.split('\n')) if (line.startsWith('data:')) {
+            try { const v = JSON.parse(line.slice(5).trim()); if (v.id === id) value = v; } catch { /* other SSE event */ }
+          }
+        }
+        if (!response.ok || !value || value.error) {
+          const expired = method === 'tools/call' && (response.status === 404 || /session.*(expired|invalid|not found)|invalid.*session/i.test(value?.error?.message || raw));
+          if (response.status === 429) { const e = limitedError(value?.error, response.headers.get('retry-after')); onLimit(e); throw e; }
+          const denied = response.status === 401 || response.status === 403;
+          const code = expired ? 'session_expired' : denied ? 'access_denied' : 'upstream_error';
+          throw new FTShareError('FtShare请求失败', code, { upstreamStatus: response.status, method });
+        }
+        if (method !== 'tools/call') return value.result;
+        const r = value.result;
+        let s = r?.structuredContent;
+        if (!s) { try { s = JSON.parse(r?.content?.find(c => c.type === 'text')?.text || '{}'); } catch { /* invalid response */ } }
+        if (r?.isError || s?.error || !s || s.data === undefined) {
+          if (Number(s?.error?.upstream_code) === 429 || Number(s?.error?.status) === 429) { const e = limitedError(s.error); onLimit(e); throw e; }
+          throw new FTShareError('FtShare数据暂不可用');
+        }
+        if (s.metadata?.truncated) throw new FTShareError('FtShare返回数据被截断', 'truncated');
+        return s;
       }
-    }
-    if (!response.ok || !value || value.error) {
-      const expired = method === 'tools/call' && (response.status === 404 || /session.*(expired|invalid|not found)|invalid.*session/i.test(value?.error?.message || raw));
-      if (response.status === 429) { const e = limitedError(value?.error, response.headers.get('retry-after')); onLimit(e); throw e; }
-      const denied = response.status === 401 || response.status === 403;
-      const code = expired ? 'session_expired' : denied ? 'access_denied' : 'upstream_error';
-      throw new FTShareError('FtShare请求失败', code, { upstreamStatus: response.status, method });
-    }
-    return value.result;
+    });
   }
   async function init() {
     if (!key) throw new FTShareError('FtShare密钥尚未配置', 'not_configured');
@@ -46,22 +59,14 @@ export function createFTShare(key, fetcher = fetch, { timeoutMs = 25000, onLimit
   return {
     async call(name, args) {
       await init();
-      let r; const previousSession = session;
-      try { r = await rpc('tools/call', { name, arguments: args }); }
+      const previousSession = session;
+      try { return await rpc('tools/call', { name, arguments: args }); }
       catch (e) {
         if (e.code !== 'session_expired') throw e;
         if (session === previousSession) { session = undefined; ready = null; }
         await init();
-        r = await rpc('tools/call', { name, arguments: args });
+        return rpc('tools/call', { name, arguments: args });
       }
-      let s = r?.structuredContent;
-      if (!s) { try { s = JSON.parse(r?.content?.find(c => c.type === 'text')?.text || '{}'); } catch { /* invalid response */ } }
-      if (r?.isError || s?.error || !s || s.data === undefined) {
-        if (Number(s?.error?.upstream_code) === 429 || Number(s?.error?.status) === 429) { const e = limitedError(s.error); onLimit(e); throw e; }
-        throw new FTShareError('FtShare数据暂不可用');
-      }
-      if (s.metadata?.truncated) throw new FTShareError('FtShare返回数据被截断', 'truncated');
-      return s;
     },
     async pages(name, args, pageSize = 200) {
       const rows = [];
