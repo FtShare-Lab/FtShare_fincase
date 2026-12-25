@@ -1,35 +1,35 @@
 {
   "schema": 1,
-  "date": "2026-12-24",
-  "asOf": "2026-12-24T19:00:09.797+08:00",
+  "date": "2026-12-25",
+  "asOf": "2026-12-25T19:00:10.258+08:00",
   "series": {
     "sse50": {
-      "value": 12.437888,
+      "value": 12.606709,
       "status": "ok",
       "warning": null
     },
     "csi300": {
-      "value": 16.374401,
+      "value": 16.152864,
       "status": "ok",
       "warning": null
     },
     "csi500": {
-      "value": 29.47687,
+      "value": 28.989349,
       "status": "ok",
       "warning": "extrapolated_30d"
     },
     "csi1000": {
-      "value": 30.212477,
+      "value": 30.626294,
       "status": "ok",
       "warning": null
     },
     "chinext": {
-      "value": 34.612338,
+      "value": 34.790885,
       "status": "ok",
       "warning": "extrapolated_30d"
     },
     "star50": {
-      "value": 43.707118,
+      "value": 44.118866,
       "status": "ok",
       "warning": "extrapolated_30d"
     }
