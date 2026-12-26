@@ -1,6 +1,6 @@
 import { validCaseBatch } from '../../site/case-metrics.js';
 
-const workbench = 'https://superkline-insights.zippymarshmallow.chatgpt.site/api/fincase/events';
+import { insightsTarget } from './insights-target.mjs';
 
 export async function forwardCaseMetrics(request, env, fetcher = fetch) {
   if (request.method !== 'POST') return new Response(null, { status: 405 });
@@ -31,7 +31,8 @@ export async function forwardCaseMetrics(request, env, fetcher = fetch) {
   }
   if (!validCaseBatch(batch)) return new Response(null, { status: 400 });
   try {
-    const result = await fetcher(workbench, {
+    const target = insightsTarget('events', env.FINCASE_INSIGHTS_EVENTS_URL);
+    const result = await fetcher(target.href, {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(4000),
       headers: { 'Content-Type': 'application/json', 'OAI-Sites-Authorization': 'Bearer ' + env.FINCASE_INSIGHTS_TOKEN },
       body: JSON.stringify(batch)

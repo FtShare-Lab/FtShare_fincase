@@ -1,3 +1,4 @@
+import { insightsTarget } from './lib/insights-target.mjs';
 import { createInterface } from 'node:readline';
 
 const [day, mode, ...extra] = process.argv.slice(2);
@@ -35,14 +36,7 @@ if (mode !== '--upload') {
 } else {
   const token = process.env.FINCASE_INSIGHTS_TOKEN;
   if (!token) throw new Error('FINCASE_INSIGHTS_TOKEN is required.');
-  const target = new URL(process.env.FINCASE_INSIGHTS_GATEWAY_URL ||
-    'https://superkline-insights.zippymarshmallow.chatgpt.site/api/fincase/gateway');
-  const workbench = target.origin === 'https://superkline-insights.zippymarshmallow.chatgpt.site';
-  const localTest = target.protocol === 'http:' && target.hostname === '127.0.0.1';
-  if ((!workbench && !localTest) || target.pathname !== '/api/fincase/gateway' ||
-      target.search || target.hash || target.username || target.password) {
-    throw new Error('Invalid Fincase gateway upload endpoint.');
-  }
+  const target = insightsTarget('gateway', process.env.FINCASE_INSIGHTS_GATEWAY_URL);
   const response = await fetch(target,{
     method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
     headers:{'Content-Type':'application/json','OAI-Sites-Authorization':'Bearer '+token},

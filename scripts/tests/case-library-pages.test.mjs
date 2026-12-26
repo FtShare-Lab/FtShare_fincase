@@ -447,3 +447,41 @@ test('all eight case pages emit only fixed, deduplicated metrics through the sam
     assert.equal((await forwardCaseMetrics(post(sent[0]),{},upstream)).status,503);
   }
 });
+
+test('insights destinations are restricted by origin and stream', async () => {
+  const { insightsTarget } = await import('../lib/insights-target.mjs');
+  const qa = 'https://superkline-fincase-qa.zippymarshmallow.chatgpt.site';
+  for (const stream of ['events','gateway']) {
+    const path = '/api/fincase/' + stream;
+    assert.equal(insightsTarget(stream, qa + path).href, qa + path);
+    assert.equal(insightsTarget(stream).href, 'https://superkline-insights.zippymarshmallow.chatgpt.site' + path);
+    for (const bad of [qa + '.example.org' + path, qa + path + '?x', qa + '/api/fincase/summary',
+      qa.replace('https:', 'http:') + path, qa.replace('//', '//user@') + path]) {
+      assert.throws(() => insightsTarget(stream, bad));
+    }
+  }
+});
+
+test('transient errors retry the identical batch and stop after success', async () => {
+  const timers = [], bodies = [];
+  const win = {
+    crypto, addEventListener() {}, clearTimeout() {},
+    setTimeout(fn) { return timers.push(fn); },
+    async fetch(path, init) {
+      bodies.push(init.body);
+      if (bodies.length === 1) throw Error('offline');
+      return { status: bodies.length === 2 ? 503 : 204 };
+    }
+  };
+  startCaseMetrics(win, {
+    body: { dataset: { ftCase: 'chips' } }, documentElement: { dataset: {} },
+    visibilityState: 'visible', querySelector: () => null, addEventListener() {}
+  });
+  for (let i = 0; i < 3; i++) {
+    timers.shift()();
+    await new Promise(resolve => setImmediate(resolve));
+  }
+  assert.equal(timers.length, 0);
+  assert.equal(bodies.length, 3);
+  assert.equal(new Set(bodies).size, 1);
+});

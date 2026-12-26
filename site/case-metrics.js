@@ -56,10 +56,15 @@ export function startCaseMetrics(window, document) {
     if (!pending.size) return;
     const body = JSON.stringify({ id: window.crypto.randomUUID(), caseId, events: [...pending] });
     pending.clear();
-    window.fetch('/api/case-metrics', {
+    const send = attempt => window.fetch('/api/case-metrics', {
       method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer',
       headers: { 'Content-Type': 'application/json' }, body
-    }).catch(() => {});
+    }).then(response => {
+      if (response && (response.status === 429 || response.status >= 500)) throw Error('Retry');
+    }).catch(() => {
+      if (attempt < 2) window.setTimeout(() => send(attempt + 1), 1000 * (attempt + 1));
+    });
+    send(0);
   }
   function record(event) {
     if (!event || recorded.has(event)) return;
