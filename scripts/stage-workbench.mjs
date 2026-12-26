@@ -56,6 +56,7 @@ export async function stageWorkbench(directory, vix, cases, { divergence = null,
           import { berkshireDisplay } from ${JSON.stringify(fileURLToPath(new URL('./lib/berkshire-display.mjs', import.meta.url)))};
           import { chartFeeds, chipDaily } from ${JSON.stringify(fileURLToPath(new URL('./lib/chips-display.mjs', import.meta.url)))};
           import { sectorDisplay } from ${JSON.stringify(fileURLToPath(new URL('./lib/sector-display.mjs', import.meta.url)))};
+          import { forwardCaseMetrics } from ${JSON.stringify(fileURLToPath(new URL('./lib/case-metrics-proxy.mjs', import.meta.url)))};
           import { divergenceDaily } from ${JSON.stringify(fileURLToPath(new URL('./lib/divergence-display.mjs', import.meta.url)))};
           import { marketSnapshotWorker } from ${JSON.stringify(fileURLToPath(new URL('./lib/market-snapshot-publication.mjs', import.meta.url)))};
           const divergenceChart = ${JSON.stringify(divergence)};
@@ -73,6 +74,7 @@ export async function stageWorkbench(directory, vix, cases, { divergence = null,
             async fetch(request, env, context) {
               const url = new URL(request.url);
               const path = url.pathname;
+              if (path === '/api/case-metrics') return localDemo ? new Response(null, { status: 404 }) : forwardCaseMetrics(request, env);
               if (!localDemo && chartFeeds.has(path)) return chipDaily(request,env,context,path);
               if (path === '/api/community/kol-publication') return opinionPublication(request, env);
               if (path === '/cases/kol-opinion-map/') return opinionPage(request, env);

@@ -102,10 +102,14 @@ export function addSiteNavigation(html, section, cases, activeCaseId) {
       </div>
     </div>
   </aside>`;
+  const metricsEnabled = process.env.FINCASE_METRICS_ENABLED === '1' && activeCaseId;
+  const caseMetrics = metricsEnabled
+    ? '<script type="module" src="/library/case-metrics.js"></script>\n'
+    : '';
   return html
-    .replace('</head>', '<script src="/library/theme.js"></script>\n<link rel="stylesheet" href="/library/navigation.css">\n<script type="module" src="/library/navigation.js"></script>\n</head>')
+    .replace('</head>', '<script src="/library/theme.js"></script>\n<link rel="stylesheet" href="/library/navigation.css">\n<script type="module" src="/library/navigation.js"></script>\n' + caseMetrics + '</head>')
     .replace(/<body\b([^>]*)>(\s*<a class="skip-link"[^>]*>[^<]*<\/a>)?/i, ($match, attributes, skip = '') =>
-      `<body${attributes} data-ft-navigation="${section}"${side ? ' data-ft-sidebar' : ''}>${skip}\n${nav}${side ? '\n<div class="ft-page-layout">\n' + sidebar + '\n<div class="ft-dashboard-content">' : ''}`)
+      `<body${attributes} data-ft-navigation="${section}"${metricsEnabled ? ' data-ft-case="' + escapeHtml(activeCaseId) + '"' : ''}${side ? ' data-ft-sidebar' : ''}>${skip}\n${nav}${side ? '\n<div class="ft-page-layout">\n' + sidebar + '\n<div class="ft-dashboard-content">' : ''}`)
     .replace('</body>', side ? '</div>\n</div>\n</body>' : '</body>');
 }
 
@@ -113,7 +117,7 @@ export async function copyNavigationAssets(output) {
   const dest = join(output, 'library');
   await mkdir(dest, { recursive: true });
   await Promise.all([
-    ...['navigation.css', 'navigation.js', 'theme.js', 'ftshare-wordmark.svg', 'ftshare-wordmark-dark.svg']
+    ...['navigation.css', 'navigation.js', 'case-metrics.js', 'theme.js', 'ftshare-wordmark.svg', 'ftshare-wordmark-dark.svg']
       .map(name => copyFile(join(directory, name), join(dest, name))),
     copyFile(new URL('../../cases/etf/src/assets/ftai-mark.svg', import.meta.url), join(dest, 'ftai-mark.svg'))
   ]);
