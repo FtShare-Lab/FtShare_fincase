@@ -33,6 +33,10 @@ export function caseLinkContent(entry, title) {
   return `<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${icon}</svg><span>${escapeHtml(title)}</span>`;
 }
 
+export function removeLegacyAttribution(html) {
+  return html.replace(/<script\s+type="module"\s+src="\/assets\/attribution\.js(?:\?[^"]*)?"><\/script>/g, '');
+}
+
 export function addSiteNavigation(html, section, cases, activeCaseId) {
   const side = cases.length > 0;
   const current = isCurrent => isCurrent ? ' aria-current="page"' : '';
@@ -103,6 +107,7 @@ export function addSiteNavigation(html, section, cases, activeCaseId) {
     </div>
   </aside>`;
   const metricsEnabled = process.env.FINCASE_METRICS_ENABLED === '1' && activeCaseId;
+  if (metricsEnabled) html = removeLegacyAttribution(html);
   const caseMetrics = metricsEnabled
     ? '<script type="module" src="/library/case-metrics.js"></script>\n'
     : '';

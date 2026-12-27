@@ -408,12 +408,13 @@ test('all eight case pages emit only fixed, deduplicated metrics through the sam
   process.env.FINCASE_METRICS_ENABLED = '1';
   const ids = ['etf-flow', 'vix-watch', 'basis-monitor', 'berkshire-13f', 'sector-flow', 'kol-opinion-map', 'etf-divergence', 'chips'];
   for (const caseId of ids) {
-    const html = addSiteNavigation('<html><head></head><body><main></main></body></html>', 'community', [], caseId);
+    const html = addSiteNavigation('<html><head><script type="module" src="/assets/attribution.js?v=old"></script></head><body><main></main></body></html>', 'community', [], caseId);
+    assert.ok(!html.includes('attribution.js'));
     assert.ok(html.includes('data-ft-case="' + caseId + '"'));
     assert.ok(html.includes('/library/case-metrics.js'));
     const winEvents = new Map(), docEvents = new Map(), sent = [];
     const win = {
-      crypto, addEventListener: (event, fn) => winEvents.set(event, fn),
+      crypto, location: {search: "?utm_source=GitHub&utm_medium=referral&utm_campaign=private&token=private"}, addEventListener: (event, fn) => winEvents.set(event, fn),
       setTimeout: () => 1, clearTimeout() {},
       fetch: async (path, init) => { assert.equal(path, '/api/case-metrics'); sent.push(JSON.parse(init.body)); }
     };
@@ -429,19 +430,23 @@ test('all eight case pages emit only fixed, deduplicated metrics through the sam
     winEvents.get('pagehide')();
     assert.equal(sent.length, 1);
     assert.equal(sent[0].caseId, caseId);
+    assert.deepEqual(sent[0].utm, {source:"github",medium:"referral",campaign:"other"});
     assert.deepEqual(sent[0].events, ['visit','ftshare_key','filter']);
     assert.doesNotMatch(JSON.stringify(sent), /private/);
     const post = (body, origin = 'https://case.example') => new Request('https://case.example/api/case-metrics', {
       method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(body)
     });
-    const env = { FINCASE_INSIGHTS_TOKEN:'fixture-token' };
+    const env = { FINCASE_WRITE:'fixture-token' };
     const upstream = async (url, init) => {
       assert.equal(new URL(url).pathname, '/api/fincase/events');
-      assert.equal(init.headers['OAI-Sites-Authorization'], 'Bearer fixture-token');
+      assert.equal(init.headers['Authorization'], 'Bearer fixture-token');
       assert.deepEqual(JSON.parse(init.body),sent[0]);
       return new Response(null,{ status: 204 });
     };
     assert.equal((await forwardCaseMetrics(post(sent[0]),env,upstream)).status,204);
+    for (const utm of [{source:'private'}, {symbol:'github'}, ['github'], null]) {
+      assert.equal((await forwardCaseMetrics(post({...sent[0],utm}),env,upstream)).status,400);
+    }
     assert.equal((await forwardCaseMetrics(post({...sent[0],symbol:'private'}),env,upstream)).status,400);
     assert.equal((await forwardCaseMetrics(post(sent[0],'https://other.example'),env,upstream)).status,403);
     assert.equal((await forwardCaseMetrics(post(sent[0]),{},upstream)).status,503);
@@ -450,16 +455,10 @@ test('all eight case pages emit only fixed, deduplicated metrics through the sam
 
 test('insights destinations are restricted by origin and stream', async () => {
   const { insightsTarget } = await import('../lib/insights-target.mjs');
-  const qa = 'https://superkline-fincase-qa.zippymarshmallow.chatgpt.site';
   for (const stream of ['events','gateway']) {
-    const path = '/api/fincase/' + stream;
-    assert.equal(insightsTarget(stream, qa + path).href, qa + path);
-    assert.equal(insightsTarget(stream).href, 'https://superkline-insights.zippymarshmallow.chatgpt.site' + path);
-    for (const bad of [qa + '.example.org' + path, qa + path + '?x', qa + '/api/fincase/summary',
-      qa.replace('https:', 'http:') + path, qa.replace('//', '//user@') + path]) {
-      assert.throws(() => insightsTarget(stream, bad));
-    }
+    assert.equal(insightsTarget(stream).href, 'https://ftshare-fincase-insights.pages.dev/api/fincase/' + stream);
   }
+  assert.throws(() => insightsTarget('../summary'));
 });
 
 test('transient errors retry the identical batch and stop after success', async () => {
@@ -484,4 +483,61 @@ test('transient errors retry the identical batch and stop after success', async 
   assert.equal(timers.length, 0);
   assert.equal(bodies.length, 3);
   assert.equal(new Set(bodies).size, 1);
+});
+
+test('disabled instrumentation preserves the original page and rejects event writes', async t => {
+  const old = process.env.FINCASE_METRICS_ENABLED;
+  t.after(() => old === undefined ? delete process.env.FINCASE_METRICS_ENABLED : process.env.FINCASE_METRICS_ENABLED = old);
+  delete process.env.FINCASE_METRICS_ENABLED;
+  const html = addSiteNavigation('<html><head><script type="module" src="/assets/attribution.js"></script></head><body></body></html>', 'community', [], 'etf-flow');
+  assert.ok(html.includes('attribution.js'));
+  assert.ok(!html.includes('case-metrics.js'));
+  for (const [enabled, localDemo, status] of [['0',false,404],['1',true,404],['1',false,503]]) {
+    process.env.FINCASE_METRICS_ENABLED = enabled;
+    const dir = await mkdtemp(join(tmpdir(), 'ftshare-metrics-'));
+    t.after(() => rm(dir, { recursive:true, force:true }));
+    await writeFile(join(dir, '_worker.js'), 'export default {fetch(){return new Response(null,{status:404})}}');
+    await writeFile(join(dir, '_routes.json'), JSON.stringify({include:['/api/*'],exclude:[]}));
+    await stageWorkbench(dir, {}, [], {localDemo});
+    const {default: worker} = await import(pathToFileURL(join(dir, '_worker.js')));
+    const req = new Request('https://case.example/api/case-metrics',{method:'POST',headers:{origin:'https://case.example'}});
+    assert.equal((await worker.fetch(req, {})).status,status);
+  }
+});
+
+test('chart visibility follows a replaced canvas and records only a visible chart', () => {
+  const children = [], observed = new Set(), sent = [];
+  let intersect, scan, flush;
+  const win = {
+    crypto, clearTimeout() {}, setTimeout(fn) { flush = fn; return 1; }, addEventListener() {},
+    async fetch(path, init) { sent.push(JSON.parse(init.body)); },
+    IntersectionObserver: class {
+      constructor(callback) { intersect = callback; }
+      observe(el) { observed.add(el); }
+      unobserve(el) { observed.delete(el); }
+      disconnect() { observed.clear(); }
+    },
+    MutationObserver: class {
+      constructor(callback) { scan = callback; }
+      observe() {}
+      disconnect() {}
+    }
+  };
+  const canvas = () => ({ isConnected: true, closest() { return this; } });
+  const old = canvas(), replacement = canvas();
+  children.push(old);
+  startCaseMetrics(win, {
+    body: {dataset:{ftCase:'etf-flow'}}, documentElement:{dataset:{}}, visibilityState:'visible',
+    addEventListener() {}, querySelector: () => ({ querySelectorAll: () => children })
+  });
+  old.isConnected = false;
+  children.splice(0, 1, replacement);
+  scan();
+  assert.deepEqual([...observed], [replacement]);
+  intersect([{target:old, isIntersecting:true}]);
+  assert.ok(observed.has(replacement));
+  intersect([{target:replacement, isIntersecting:true}]);
+  assert.equal(observed.size, 0);
+  flush();
+  assert.deepEqual(sent[0].events, ['visit','chart_visible']);
 });

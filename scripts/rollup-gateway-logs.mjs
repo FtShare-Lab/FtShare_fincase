@@ -34,12 +34,17 @@ const snapshot = {day,rows:[...rows.values()]};
 if (mode !== '--upload') {
   process.stdout.write(JSON.stringify(snapshot)+'\n');
 } else {
-  const token = process.env.FINCASE_INSIGHTS_TOKEN;
-  if (!token) throw new Error('FINCASE_INSIGHTS_TOKEN is required.');
-  const target = insightsTarget('gateway', process.env.FINCASE_INSIGHTS_GATEWAY_URL);
+  const cutoff = process.env.FINCASE_CUTOFF;
+  if (!cutoff || !Number.isFinite(Date.parse(cutoff)) || cutoff.slice(0,10) !== day ||
+      new Date(Date.parse(cutoff) + 28800000).toISOString().slice(0,-1) + '+08:00' !== cutoff ||
+      Date.parse(cutoff) > Date.now()) throw new Error('Supply the actual Beijing cutoff in FINCASE_CUTOFF.');
+  snapshot.cutoff = cutoff;
+  const token = process.env.FINCASE_WRITE;
+  if (!token) throw new Error('FINCASE_WRITE is required.');
+  const target = insightsTarget('gateway');
   const response = await fetch(target,{
     method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
-    headers:{'Content-Type':'application/json','OAI-Sites-Authorization':'Bearer '+token},
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
     body:JSON.stringify(snapshot)
   });
   if (!response.ok) throw new Error('Fincase gateway rollup upload failed: HTTP '+response.status);

@@ -21,8 +21,27 @@ const caseControls = {
 
 const caseEvents = new Set(['visit','chart_visible','filter','ftshare_home','ftshare_key','ftshare_docs','page_error']);
 
+const tags = new Set([
+  'ftshare_fincase','ftshare','github','wechat','weixin','feishu','xiaohongshu','zhihu',
+  'xueqiu','google','bing','referral','social','email','qr','cpc','organic',
+  'ftshare-ecosystem','qa-check','qa','other'
+]);
+const fields = ['source', 'medium', 'campaign'];
+
+function attribution(search) {
+  const query = new URLSearchParams(search);
+  const utm = {};
+  for (const key of fields) {
+    const value = query.get('utm_' + key)?.toLowerCase();
+    if (value) utm[key] = tags.has(value) ? value : 'other';
+  }
+  return utm;
+}
+
 export function validCaseBatch(batch) {
-  return batch && typeof batch === 'object' && Object.keys(batch).length === 3 &&
+  return batch && typeof batch === 'object' && Object.keys(batch).every(k => ['id','caseId','events','utm'].includes(k)) &&
+    (!Object.hasOwn(batch, 'utm') || (batch.utm && typeof batch.utm === 'object' && !Array.isArray(batch.utm) &&
+      Object.entries(batch.utm).every(([k,v]) => fields.includes(k) && tags.has(v)))) &&
     typeof batch.id === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(batch.id) &&
     typeof batch.caseId === 'string' && Object.hasOwn(chartRoots, batch.caseId) && Array.isArray(batch.events) && batch.events.length > 0 &&
     new Set(batch.events).size === batch.events.length && batch.events.every(event => caseEvents.has(event));
@@ -48,13 +67,14 @@ export function startCaseMetrics(window, document) {
   if (!Object.hasOwn(chartRoots, caseId) || !window.crypto?.randomUUID) return;
   if (document.documentElement.dataset.dataMode === 'demo') return;
 
+  const utm = attribution(window.location?.search);
   const recorded = new Set(), pending = new Set();
   let timer;
   function flush() {
     window.clearTimeout(timer);
     timer = undefined;
     if (!pending.size) return;
-    const body = JSON.stringify({ id: window.crypto.randomUUID(), caseId, events: [...pending] });
+    const body = JSON.stringify({ id: window.crypto.randomUUID(), caseId, utm, events: [...pending] });
     pending.clear();
     const send = attempt => window.fetch('/api/case-metrics', {
       method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer',
@@ -99,24 +119,32 @@ export function startCaseMetrics(window, document) {
   }
   const root = document.querySelector('.ft-dashboard-content');
   if (root && window.IntersectionObserver && window.MutationObserver) {
-    let intersection;
+    const observed = new Set();
+    const intersection = new window.IntersectionObserver(entries => {
+      if (document.visibilityState !== 'visible' ||
+          !entries.some(entry => entry.isIntersecting && entry.target.isConnected)) return;
+      record('chart_visible');
+      intersection.disconnect();
+      changes.disconnect();
+      observed.clear();
+    });
     const scan = () => {
-      if (intersection) return;
-      const candidate = root.querySelector(chartRoots[caseId]);
-      const element = candidate?.closest('canvas, svg, img, iframe');
-      if (!element) return;
-      intersection = new window.IntersectionObserver(entries => {
-        if (document.visibilityState !== 'visible' || !entries.some(entry => entry.isIntersecting)) return;
-        record('chart_visible');
-        intersection.disconnect();
-        changes.disconnect();
-      });
-      intersection.observe(element);
+      for (const element of observed) {
+        if (element.isConnected) continue;
+        intersection.unobserve(element);
+        observed.delete(element);
+      }
+      for (const candidate of root.querySelectorAll(chartRoots[caseId])) {
+        const element = candidate.closest('canvas, svg, img, iframe');
+        if (!element || observed.has(element)) continue;
+        observed.add(element);
+        intersection.observe(element);
+      }
     };
     const changes = new window.MutationObserver(scan);
     changes.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'aria-busy', 'hidden'] });
     scan();
-    window.addEventListener('pagehide', () => { intersection?.disconnect(); changes.disconnect(); }, { once: true });
+    window.addEventListener('pagehide', () => { intersection.disconnect(); changes.disconnect(); observed.clear(); }, { once: true });
   }
 }
 

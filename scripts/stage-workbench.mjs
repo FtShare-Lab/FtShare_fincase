@@ -74,7 +74,7 @@ export async function stageWorkbench(directory, vix, cases, { divergence = null,
             async fetch(request, env, context) {
               const url = new URL(request.url);
               const path = url.pathname;
-              if (path === '/api/case-metrics') return localDemo ? new Response(null, { status: 404 }) : forwardCaseMetrics(request, env);
+              if (path === '/api/case-metrics') return localDemo || ${JSON.stringify(process.env.FINCASE_METRICS_ENABLED !== '1')} ? new Response(null, { status: 404 }) : forwardCaseMetrics(request, env);
               if (!localDemo && chartFeeds.has(path)) return chipDaily(request,env,context,path);
               if (path === '/api/community/kol-publication') return opinionPublication(request, env);
               if (path === '/cases/kol-opinion-map/') return opinionPage(request, env);
