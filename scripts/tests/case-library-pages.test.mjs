@@ -439,6 +439,7 @@ test('all eight case pages emit only fixed, deduplicated metrics through the sam
     const env = { FINCASE_WRITE:'fixture-token' };
     const upstream = async (url, init) => {
       assert.equal(new URL(url).pathname, '/api/fincase/events');
+      assert.equal(init.redirect, 'manual');
       assert.equal(init.headers['Authorization'], 'Bearer fixture-token');
       assert.deepEqual(JSON.parse(init.body),sent[0]);
       return new Response(null,{ status: 204 });
@@ -540,4 +541,20 @@ test('chart visibility follows a replaced canvas and records only a visible char
   assert.equal(observed.size, 0);
   flush();
   assert.deepEqual(sent[0].events, ['visit','chart_visible']);
+});
+
+test('the metrics proxy rejects upstream redirects without forwarding credentials again', async () => {
+  const request = new Request('https://case.example/api/case-metrics', {
+    method: 'POST', headers: {origin:'https://case.example','content-type':'application/json'},
+    body: JSON.stringify({id:crypto.randomUUID(),caseId:'chips',events:['visit']})
+  });
+  let calls = 0;
+  const response = await forwardCaseMetrics(request,{FINCASE_WRITE:'fixture-token'},async (url, init) => {
+    calls++;
+    assert.equal(init.redirect, 'manual');
+    return Response.redirect('https://other.example/', 307);
+  });
+  assert.equal(calls, 1);
+  assert.equal(response.status, 502);
+  assert.equal(response.headers.get('location'), null);
 });
