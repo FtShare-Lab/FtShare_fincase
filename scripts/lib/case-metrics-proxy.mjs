@@ -33,7 +33,7 @@ export async function forwardCaseMetrics(request, env, fetcher = fetch) {
   try {
     const target = insightsTarget('events');
     const result = await fetcher(target.href, {
-      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(4000),
+      method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(4000),
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.FINCASE_WRITE },
       body: JSON.stringify(batch)
     });
