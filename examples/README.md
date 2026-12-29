@@ -10,6 +10,6 @@
 
 五只 ETF 全天都缩量，午前却同时放量。把时间轴拖到 11:02，比较近 5 分钟和开盘以来的成交额。
 
-[复制提示词与查看复现步骤](./etf-intraday-radar/) · [查看 HTML 源码](./etf-intraday-radar/index.html)
+[复制提示词与查看复现步骤](./etf-intraday-radar/) · [单文件回放](./etf-intraday-radar/index.html)（点击右上角 ↓ 下载 HTML，双击打开）
 
 [![五只宽基 ETF 的分钟成交、量价分布与放量热图](./etf-intraday-radar/preview.jpg)](./etf-intraday-radar/)
