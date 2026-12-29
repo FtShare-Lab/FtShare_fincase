@@ -1,0 +1,1373 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07050d">
+<meta name="description" content="贵州茅台（600519.SH）最近 250 个已收盘交易日的筹码峰回放：紫色筹码热图叠加未复权 K 线，可拖动查看任意交易日的分布、峰值与平均成本。">
+<title>贵州茅台 · 筹码峰回放｜600519.SH</title>
+<style>
+:root{
+  --bg:#07050d;
+  --bg-2:#0d0918;
+  --panel:#110c1e;
+  --panel-2:#0a0714;
+  --line:rgba(196,181,253,.14);
+  --line-soft:rgba(255,255,255,.075);
+  --text:#f4f0ff;
+  --muted:#aca3c4;
+  --dim:#9088aa;
+  --violet:#a66cff;
+  --violet-2:#d8b4fe;
+  --orchid:#e879f9;
+  --gold:#ffc857;
+  --gold-2:#ffe1a1;
+  --cyan:#67e8f9;
+  --up:#ff5c7a;
+  --down:#32d8a6;
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  --mono:"SFMono-Regular","SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  min-width:320px;
+  color:var(--text);
+  font-family:var(--sans);
+  background:
+    radial-gradient(1050px 640px at 90% -8%, rgba(124,58,237,.23), transparent 62%),
+    radial-gradient(850px 560px at 2% 12%, rgba(192,38,211,.10), transparent 60%),
+    radial-gradient(760px 520px at 48% 112%, rgba(45,212,191,.055), transparent 65%),
+    var(--bg);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+button,input{font:inherit}
+button{color:inherit}
+::selection{background:rgba(216,180,254,.28);color:#fff}
+
+.bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.024) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.024) 1px, transparent 1px);
+  background-size:76px 76px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 62% at 52% 16%, #000 10%, transparent 78%);
+  mask-image:radial-gradient(ellipse 80% 62% at 52% 16%, #000 10%, transparent 78%);
+}
+
+.skip{
+  position:fixed;left:12px;top:-80px;z-index:100;padding:10px 14px;border-radius:10px;
+  background:#f4f0ff;color:#140d22;font-size:13px;text-decoration:none;transition:top .2s ease;
+}
+.skip:focus{top:12px}
+:focus-visible{outline:2px solid rgba(216,180,254,.9);outline-offset:3px}
+
+.page{
+  position:relative;z-index:1;
+  width:100%;max-width:1460px;margin:0 auto;
+  padding:clamp(22px,3.2vw,42px) clamp(14px,3.4vw,46px) 36px;
+}
+
+/* ───────────── top ───────────── */
+.top{
+  display:grid;grid-template-columns:minmax(0,1.36fr) minmax(380px,.74fr);
+  align-items:end;gap:clamp(24px,4.4vw,64px);
+  margin-bottom:clamp(22px,2.8vw,32px);
+  animation:rise .65s cubic-bezier(.22,.8,.3,1) both;
+}
+.eyebrow{
+  font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.16em;
+  text-transform:uppercase;color:#b9a9e4;display:flex;align-items:center;gap:9px;line-height:1.5;
+}
+.eyebrow .dot{
+  width:7px;height:7px;border-radius:50%;flex:0 0 auto;
+  background:var(--orchid);box-shadow:0 0 0 4px rgba(232,121,249,.12),0 0 16px rgba(232,121,249,.65);
+  animation:pulse 2.8s ease-in-out infinite;
+}
+.eyebrow i{font-style:normal;color:var(--dim)}
+.eb-main,.eb-code,.eb-long{white-space:nowrap}
+.eb-long{display:inline-flex;align-items:center;gap:9px}
+.title-col{min-width:0}
+h1{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 18px;
+  margin:12px 0 14px;font-weight:700;line-height:1;
+}
+h1 .stock{
+  font-family:var(--serif);font-size:clamp(44px,5.3vw,74px);letter-spacing:.02em;
+  background:linear-gradient(180deg,#fff 15%,#e3d7ff 62%,#bca7ef 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 28px rgba(139,92,246,.24));
+}
+h1 .tool{
+  font-family:var(--sans);font-size:clamp(16px,1.85vw,25px);font-weight:400;
+  letter-spacing:.14em;color:#c9bdea;padding-left:clamp(12px,1.6vw,20px);
+  border-left:1px solid rgba(216,180,254,.26);white-space:nowrap;
+}
+.m-break{display:none}
+.thesis{
+  margin:0 0 10px;font-size:clamp(20px,2.15vw,29px);line-height:1.4;font-weight:600;
+  letter-spacing:.01em;color:#f4efff;
+}
+.thesis strong{
+  color:var(--gold-2);font-weight:700;position:relative;white-space:nowrap;
+  text-shadow:0 0 24px rgba(255,200,87,.32);
+}
+.thesis strong::after{
+  content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--gold),rgba(255,200,87,0));
+}
+.dek{
+  margin:0;max-width:760px;color:#bbb2d1;font-size:clamp(13.5px,1.15vw,15.5px);
+  line-height:1.85;
+}
+.dek b{color:#fff;font-weight:600}
+.dek .gold{color:var(--gold-2);font-weight:600}
+.dek .up{color:var(--up);font-weight:600}
+.meta-line{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:13px;
+  color:var(--dim);font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+}
+.meta-line span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.meta-line span::before{content:"";width:3px;height:3px;border-radius:50%;background:rgba(216,180,254,.45)}
+
+/* migration card */
+.migration{
+  position:relative;overflow:hidden;isolation:isolate;
+  padding:18px 22px 15px;border-radius:22px;
+  border:1px solid rgba(196,181,253,.17);
+  background:linear-gradient(152deg, rgba(45,29,78,.82) 0%, rgba(20,14,38,.92) 56%, rgba(13,9,24,.96) 100%);
+  box-shadow:0 24px 60px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.migration::before{
+  content:"";position:absolute;inset:-40% -20% auto auto;width:260px;height:260px;z-index:-1;
+  background:radial-gradient(circle, rgba(255,200,87,.15), transparent 65%);pointer-events:none;
+}
+.migration::after{
+  content:"";position:absolute;left:-30%;bottom:-70%;width:260px;height:200px;z-index:-1;
+  background:radial-gradient(circle, rgba(139,92,246,.25), transparent 66%);pointer-events:none;
+}
+.mig-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mig-chip{
+  flex:0 0 auto;font-size:11px;font-weight:600;letter-spacing:.06em;padding:3px 9px;border-radius:999px;
+  color:var(--gold-2);background:rgba(255,200,87,.10);border:1px solid rgba(255,200,87,.28);
+}
+.mig-rail{display:grid;grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);align-items:center;gap:4px;margin:13px 0 12px}
+.mig-node{min-width:0}
+.mig-node span{display:block;font-size:10.5px;letter-spacing:.04em;color:var(--dim);white-space:nowrap}
+.mig-node strong{
+  display:block;margin:3px 0 3px;font-family:var(--mono);font-size:clamp(22px,2.25vw,30px);
+  font-weight:600;letter-spacing:-.035em;line-height:1.15;font-variant-numeric:tabular-nums;
+}
+.mig-node small{display:block;font-size:10.5px;color:var(--dim);white-space:nowrap}
+.mig-node.old strong{color:#d7cce9}
+.mig-node.new{text-align:right}
+.mig-node.new strong{color:var(--gold);text-shadow:0 0 22px rgba(255,200,87,.35)}
+.mig-arrow{width:52px;height:30px;display:block;filter:drop-shadow(0 0 6px rgba(255,200,87,.45))}
+.mig-foot{
+  display:flex;flex-wrap:wrap;gap:5px 15px;padding-top:10px;border-top:1px solid var(--line-soft);
+  font-size:11px;color:var(--dim);line-height:1.5;
+}
+.mig-foot b{font-family:var(--mono);font-weight:600;color:#f2ecff;margin-left:3px;font-variant-numeric:tabular-nums}
+.mig-foot span:last-child b{color:var(--up)}
+
+/* ───────────── lab ───────────── */
+.lab{
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr) 352px;
+  border-radius:26px;border:1px solid var(--line);overflow:hidden;
+  background:linear-gradient(180deg, rgba(19,14,34,.94) 0%, rgba(11,8,20,.97) 100%);
+  box-shadow:0 36px 90px rgba(0,0,0,.42), 0 1px 0 rgba(255,255,255,.05) inset;
+  animation:rise .7s .08s cubic-bezier(.22,.8,.3,1) both;
+}
+.lab::before{
+  content:"";position:absolute;left:8%;right:8%;top:0;height:1px;z-index:2;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,200,87,.45) 28%,rgba(216,180,254,.55) 55%,transparent);
+  opacity:.7;
+}
+.chart-pane{min-width:0;padding:22px 18px 17px 24px}
+.pane-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px 18px;margin-bottom:13px}
+.pane-head h2{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px;margin:6px 0 0;
+  font-size:20px;font-weight:600;letter-spacing:.01em;line-height:1.35;
+}
+.pane-head h2 span{font-size:12px;font-weight:400;color:var(--dim);letter-spacing:.03em}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding-bottom:2px;font-size:11px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{display:inline-block;flex:0 0 auto;font-style:normal}
+.sw-heat{width:24px;height:8px;border-radius:2px;background:linear-gradient(90deg,#2a1052,#6d28d9 45%,#c084fc 75%,#fbe8ff)}
+.sw-up,.sw-down{width:8px;height:8px;border-radius:2px}
+.sw-up{background:var(--up)}
+.sw-down{background:var(--down)}
+.sw-peak{width:20px;height:2px;border-radius:2px;background:var(--gold);box-shadow:0 0 6px rgba(255,200,87,.6)}
+.sw-cost{width:20px;height:0;border-top:2px dashed var(--cyan);opacity:.9}
+
+.chart-wrap{
+  position:relative;width:100%;height:clamp(370px,44vw,552px);
+  border-radius:16px;overflow:hidden;background:#0a0614;
+  border:1px solid rgba(255,255,255,.065);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35), inset 0 24px 50px rgba(0,0,0,.25);
+}
+#chart{display:block;width:100%;height:100%;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.chart-note{
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;
+  margin-top:9px;padding:0 3px;font-size:11px;color:var(--dim);line-height:1.55;
+}
+.chart-note span:last-child{color:rgba(255,214,133,.76)}
+
+.transport{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"btns timeline speed";
+  align-items:center;gap:14px;margin-top:12px;padding:11px 14px;
+  border-radius:18px;border:1px solid var(--line-soft);
+  background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.022));
+}
+.btns{grid-area:btns;display:flex;align-items:center;gap:7px}
+.icon-btn,.play-btn{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;border-radius:50%;
+  cursor:pointer;transition:transform .16s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.icon-btn{width:36px;height:36px;border:1px solid rgba(216,180,254,.18);background:rgba(255,255,255,.035);color:#d9cff1}
+.icon-btn:hover{background:rgba(216,180,254,.11);border-color:rgba(216,180,254,.36);transform:translateY(-1px)}
+.icon-btn:active,.play-btn:active{transform:scale(.95)}
+.play-btn{
+  width:46px;height:46px;border:1px solid rgba(255,255,255,.28);color:#fff;
+  background:linear-gradient(140deg,#8b5cf6 0%,#c05df5 55%,#e879f9 100%);
+  box-shadow:0 8px 26px rgba(168,85,247,.42), inset 0 1px 0 rgba(255,255,255,.32);
+}
+.play-btn:hover{transform:translateY(-1px);box-shadow:0 11px 30px rgba(192,93,245,.52), inset 0 1px 0 rgba(255,255,255,.34)}
+.icon-btn svg,.play-btn svg{display:block;width:16px;height:16px;fill:currentColor}
+.play-btn svg{width:18px;height:18px}
+.play-btn .ico-pause{display:none}
+.play-btn.is-playing .ico-pause{display:block}
+.play-btn.is-playing .ico-play{display:none}
+
+.timeline{grid-area:timeline;min-width:0}
+.tl-meta{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:1px;line-height:1.3}
+.tl-date{font-family:var(--mono);font-size:12.5px;font-weight:600;color:#f5f1ff;letter-spacing:.02em}
+.tl-pos{font-family:var(--mono);font-size:10.5px;color:var(--dim);white-space:nowrap}
+.tl-pos b{color:#e7ddff;font-weight:600}
+
+input[type="range"]{
+  -webkit-appearance:none;appearance:none;display:block;width:100%;height:26px;margin:0;
+  background:transparent;cursor:pointer;--pct:100%;-webkit-tap-highlight-color:transparent;
+}
+input[type="range"]::-webkit-slider-runnable-track{
+  width:100%;height:6px;border-radius:999px;
+  background:
+    linear-gradient(90deg,#7c3aed 0%,#c05df5 52%,#f0abfc 100%) 0 0 / var(--pct) 100% no-repeat,
+    rgba(255,255,255,.11);
+  box-shadow:0 0 18px rgba(168,85,247,.18);
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,#fff 0%,#f1e6ff 40%,#b779ff 78%,#8b5cf6 100%);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 0 0 4px rgba(216,180,254,.15),0 0 20px rgba(232,121,249,.7),0 2px 6px rgba(0,0,0,.4);
+  transition:box-shadow .2s ease, transform .2s ease;
+}
+input[type="range"]:hover::-webkit-slider-thumb{transform:scale(1.06);box-shadow:0 0 0 5px rgba(216,180,254,.2),0 0 24px rgba(232,121,249,.85),0 2px 6px rgba(0,0,0,.4)}
+input[type="range"]::-moz-range-track{width:100%;height:6px;border-radius:999px;background:rgba(255,255,255,.11)}
+input[type="range"]::-moz-range-progress{height:6px;border-radius:999px;background:linear-gradient(90deg,#7c3aed,#c05df5 60%,#f0abfc)}
+input[type="range"]::-moz-range-thumb{
+  width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.9);
+  background:radial-gradient(circle at 36% 30%,#fff 0%,#f1e6ff 40%,#b779ff 78%,#8b5cf6 100%);
+  box-shadow:0 0 0 4px rgba(216,180,254,.15),0 0 20px rgba(232,121,249,.7);
+}
+.speed{
+  grid-area:speed;min-width:44px;height:34px;padding:0 10px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(216,180,254,.18);background:rgba(255,255,255,.035);
+  color:#e4d9fc;font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.02em;
+  transition:background .2s ease,border-color .2s ease;
+}
+.speed:hover{background:rgba(216,180,254,.11);border-color:rgba(216,180,254,.36)}
+
+/* ───────────── side pane ───────────── */
+.side-pane{
+  min-width:0;padding:22px 22px 20px;border-left:1px solid var(--line);
+  background:
+    radial-gradient(360px 260px at 100% 0%, rgba(139,92,246,.13), transparent 68%),
+    linear-gradient(180deg, rgba(35,23,60,.48) 0%, rgba(11,8,20,.12) 55%);
+}
+.side-top{min-width:0}
+.side-date-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:7px 0 5px}
+.side-date-row strong{
+  font-family:var(--mono);font-size:29px;font-weight:600;letter-spacing:-.025em;line-height:1.15;
+  color:#fbf9ff;font-variant-numeric:tabular-nums;
+}
+.badge{
+  display:inline-flex;align-items:center;height:23px;padding:0 9px;border-radius:999px;
+  font-size:11px;font-weight:600;letter-spacing:.04em;white-space:nowrap;
+  color:#e2d5ff;background:rgba(168,85,247,.14);border:1px solid rgba(196,181,253,.24);
+}
+.badge.live{color:#231607;background:linear-gradient(180deg,#ffd67c,#ffbb45);border-color:rgba(255,255,255,.35);box-shadow:0 0 20px rgba(255,200,87,.25)}
+.badge.prior{color:var(--cyan);background:rgba(103,232,249,.08);border-color:rgba(103,232,249,.28)}
+.quote-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px;min-height:30px}
+.q-label{font-size:12px;color:var(--dim)}
+.quote-row strong{font-family:var(--mono);font-size:21px;font-weight:600;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
+.chg{font-family:var(--mono);font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:7px;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.chg.up,.up{color:var(--up)}
+.chg.down,.down{color:var(--down)}
+.chg.up{background:rgba(255,92,122,.10)}
+.chg.down{background:rgba(50,216,166,.10)}
+.chg.flat{background:rgba(255,255,255,.06);color:var(--dim)}
+.vol{margin-left:auto;font-size:11px;color:var(--dim);white-space:nowrap;font-family:var(--mono)}
+
+.dist-block{margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.dist-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:2px}
+.dist-head span:first-child{font-size:13px;font-weight:600;color:#eee8fb;letter-spacing:.02em}
+.dist-head span:last-child{font-size:10.5px;color:var(--dim);font-family:var(--mono);letter-spacing:.02em}
+.dist-wrap{position:relative;width:100%;height:292px;margin:0 -2px;width:calc(100% + 4px)}
+#dist{display:block;width:100%;height:100%}
+.dist-meta{margin-top:1px;font-size:10.5px;line-height:1.5;color:var(--dim);font-family:var(--mono);letter-spacing:.01em}
+
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.metric{
+  position:relative;min-width:0;padding:12px 13px 11px;border-radius:16px;
+  border:1px solid rgba(255,255,255,.075);
+  background:linear-gradient(170deg, rgba(255,255,255,.052), rgba(255,255,255,.022));
+}
+.metric.peak-metric{
+  border-color:rgba(255,200,87,.24);
+  background:linear-gradient(165deg, rgba(255,200,87,.13), rgba(255,200,87,.028) 72%);
+}
+.m-label{display:block;margin-bottom:6px;font-size:11px;font-weight:500;letter-spacing:.04em;color:#b6accd}
+.metric strong{display:block;font-family:var(--mono);font-size:22px;font-weight:600;line-height:1.2;letter-spacing:-.03em;color:#fbf9ff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.peak-metric strong{color:var(--gold-2);text-shadow:0 0 20px rgba(255,200,87,.2)}
+.m-sub{display:block;margin-top:5px;font-size:10.5px;line-height:1.55;color:var(--dim);font-variant-numeric:tabular-nums}
+.m-sub.goldish{color:rgba(255,218,143,.9)}
+.metric.wide{
+  grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 12px;
+  padding:11px 13px;
+}
+.metric.wide .m-label{margin:0}
+.wide-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 9px}
+.wide-row strong{display:inline;font-size:21px}
+.wide-row span{font-size:11px;font-weight:500;white-space:nowrap}
+
+/* ───────────── insights ───────────── */
+.insights{display:grid;grid-template-columns:1.18fr 1fr .92fr;gap:13px;margin-top:24px}
+.insight{
+  position:relative;min-width:0;padding:18px 20px 17px;border-radius:20px;
+  border:1px solid rgba(255,255,255,.07);
+  background:linear-gradient(165deg, rgba(20,15,35,.78), rgba(12,9,22,.7));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+}
+.insight .no{
+  display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.12em;color:#c998ff;
+}
+.insight .no::after{content:"";width:26px;height:1px;background:linear-gradient(90deg,rgba(201,152,255,.6),transparent)}
+.insight h3{margin:9px 0 7px;font-size:15.5px;font-weight:600;letter-spacing:.02em;color:#f5f0ff;line-height:1.45}
+.insight p{margin:0;font-size:12.5px;line-height:1.9;color:#b5accb}
+.insight p b{color:#fff;font-weight:600}
+.insight p .gold{color:var(--gold-2);font-weight:600}
+.insight p .up{color:var(--up);font-weight:600}
+.insight.warn{border-color:rgba(255,200,87,.17);background:linear-gradient(165deg, rgba(42,31,24,.55), rgba(14,10,20,.72))}
+.insight.warn .no{color:var(--gold)}
+.insight.warn .no::after{background:linear-gradient(90deg,rgba(255,200,87,.55),transparent)}
+.insight.warn h3{color:#ffe4b3}
+
+.foot{
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:7px 24px;
+  margin-top:20px;padding-top:15px;border-top:1px solid var(--line-soft);
+  color:var(--dim);font-size:10.5px;line-height:1.7;letter-spacing:.02em;
+}
+.foot span:first-child{font-family:var(--mono)}
+.foot b{color:#c8bddc;font-weight:500}
+.foot .nw{white-space:nowrap}
+
+/* ───────────── responsive ───────────── */
+@media (max-width:1180px){
+  .top{grid-template-columns:1fr;align-items:start;gap:22px}
+  .migration{max-width:660px}
+  .lab{grid-template-columns:1fr}
+  .chart-pane{padding:20px 18px 16px 20px}
+  .side-pane{
+    border-left:0;border-top:1px solid var(--line);
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:0 26px;align-items:start;
+    padding:20px 22px 20px;
+  }
+  .side-top{grid-column:1;grid-row:1}
+  .dist-block{grid-column:2;grid-row:1 / span 2;margin-top:0;padding-top:0;border-top:0;align-self:stretch}
+  .dist-wrap{height:296px}
+  .metrics{grid-column:1;grid-row:2;align-content:start;margin-top:15px}
+  .insights{grid-template-columns:1fr 1fr}
+  .insight.lead{grid-column:1/-1}
+}
+@media (max-width:760px){
+  .page{padding:18px 13px 26px}
+  .top{gap:18px;margin-bottom:18px}
+  .eyebrow{font-size:10px;letter-spacing:.12em}
+  .eb-long{display:none}
+  h1{gap:4px 12px;margin:10px 0 12px}
+  h1 .stock{font-size:clamp(40px,12.2vw,54px)}
+  h1 .tool{font-size:15px;padding-left:12px;letter-spacing:.1em}
+  .thesis{font-size:clamp(19px,5.3vw,23px);margin-bottom:8px}
+  .m-break{display:initial}
+  .dek{font-size:13px;line-height:1.8}
+  .meta-line{font-size:9.5px;gap:5px 11px;margin-top:11px}
+  .migration{max-width:none;padding:15px 15px 12px;border-radius:18px}
+  .mig-head .eyebrow{font-size:9.5px}
+  .mig-rail{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:2px;margin:11px 0 10px}
+  .mig-node span,.mig-node small{font-size:9.5px}
+  .mig-node strong{font-size:clamp(21px,6.2vw,26px);letter-spacing:-.04em;margin:3px 0 2px}
+  .mig-arrow{width:34px;height:24px}
+  .mig-foot{font-size:10px;gap:4px 11px;padding-top:9px}
+  .lab{border-radius:20px}
+  .chart-pane{padding:15px 11px 12px}
+  .pane-head{gap:9px;margin-bottom:10px;padding:0 3px}
+  .pane-head h2{font-size:17px;margin-top:4px}
+  .pane-head h2 span{font-size:10.5px}
+  .legend{gap:5px 10px;font-size:10px;padding-bottom:0}
+  .legend span{gap:4px}
+  .sw-heat{width:18px}
+  .chart-wrap{height:clamp(360px,100vw,410px);border-radius:13px}
+  .chart-note{font-size:10px;padding:0 4px;margin-top:8px}
+  .transport{
+    grid-template-columns:auto 1fr;grid-template-areas:"btns speed" "timeline timeline";
+    gap:8px 10px;margin-top:10px;padding:10px 11px 7px;border-radius:15px;
+  }
+  .btns{gap:6px}
+  .icon-btn{width:34px;height:34px}
+  .play-btn{width:42px;height:42px}
+  .speed{justify-self:end;height:32px}
+  input[type="range"]{height:30px}
+  input[type="range"]::-webkit-slider-thumb{width:24px;height:24px;margin-top:-9px}
+  .side-pane{display:block;padding:16px 13px 14px}
+  .side-date-row strong{font-size:26px}
+  .dist-block{margin-top:14px;padding-top:13px;border-top:1px solid var(--line-soft)}
+  .dist-wrap{height:258px}
+  .metrics{margin-top:12px}
+  .metric{padding:11px 12px 10px}
+  .metric strong{font-size:21px}
+  .insights{grid-template-columns:1fr;gap:10px;margin-top:16px}
+  .insight{padding:15px 16px 14px;border-radius:17px}
+  .insight h3{font-size:15px;margin:7px 0 6px}
+  .insight p{font-size:12.5px;line-height:1.85}
+  .foot{margin-top:16px;font-size:10px;gap:5px 14px}
+}
+@media (max-width:380px){
+  .mig-node strong{font-size:21px}
+  .mig-foot span:last-child{display:none}
+  .metric strong{font-size:19px}
+  .wide-row strong{font-size:19px}
+  .vol{margin-left:0}
+  .legend{gap:4px 8px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(232,121,249,.12),0 0 16px rgba(232,121,249,.55)}50%{box-shadow:0 0 0 6px rgba(232,121,249,.06),0 0 24px rgba(232,121,249,.85)}}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#lab">跳到筹码峰回放</a>
+<div class="bg" aria-hidden="true"></div>
+
+<div class="page">
+  <header class="top">
+    <div class="title-col">
+      <div class="eyebrow"><span class="dot" aria-hidden="true"></span><span class="eb-main">CHIP PEAK REPLAY</span><i>/</i><span class="eb-code">600519.SH</span><span class="eb-long"><i>/</i>250 个已收盘交易日</span></div>
+      <h1><span class="stock">贵州茅台</span><span class="tool">筹码峰回放</span></h1>
+      <p class="thesis">近 20 个交易日，成交密集区<strong>上移</strong>。</p>
+      <p class="dek">12 月 29 日收盘 <b>1,532.00 元</b>，比估算筹码峰 <b class="gold">1,523.69 元</b> 高 <b class="up">8.31 元</b>。</p>
+      <div class="meta-line" aria-label="数据范围">
+        <span>未复权日线</span><span>2025.12.18 — 2026.12.29</span><span>250 个已收盘交易日</span><span>数据源 FtShare</span>
+      </div>
+    </div>
+
+    <aside class="migration" aria-label="20 个交易日筹码峰迁移摘要">
+      <div class="mig-head">
+        <span class="eyebrow">20 日筹码峰迁移</span>
+        <span class="mig-chip">↑ 上移</span>
+      </div>
+      <div class="mig-rail">
+        <div class="mig-node old">
+          <span>12.01 · 20 个交易日前</span>
+          <strong>1,450.72</strong>
+          <small>平均成本 1,364.91</small>
+        </div>
+        <svg class="mig-arrow" viewBox="0 0 64 32" aria-hidden="true">
+          <defs>
+            <linearGradient id="migGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#b794f6"/><stop offset="1" stop-color="#ffc857"/>
+            </linearGradient>
+          </defs>
+          <path d="M4 25 C21 25 30 11 53 8" fill="none" stroke="url(#migGrad)" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="M45 3 L54 8 L46 14" fill="none" stroke="#ffc857" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="mig-node new">
+          <span>12.29 · 最新</span>
+          <strong>1,523.69</strong>
+          <small>平均成本 1,408.92</small>
+        </div>
+      </div>
+      <div class="mig-foot">
+        <span>峰值差<b>+72.97</b></span>
+        <span>峰值涨幅<b>+5.03%</b></span>
+        <span>收盘 / 峰值<b>+0.55%</b></span>
+      </div>
+    </aside>
+  </header>
+
+  <main id="lab" class="lab">
+    <section class="chart-pane" aria-label="筹码峰热图与 K 线">
+      <div class="pane-head">
+        <div>
+          <div class="eyebrow">PRICE × CHIP DENSITY</div>
+          <h2>筹码峰热图 <span>叠加未复权 K 线</span></h2>
+        </div>
+        <div class="legend" aria-label="图例">
+          <span><i class="sw-heat"></i>筹码密度</span>
+          <span><i class="sw-up"></i>上涨</span>
+          <span><i class="sw-down"></i>下跌</span>
+          <span><i class="sw-peak"></i>筹码峰轨迹</span>
+          <span><i class="sw-cost"></i>平均成本</span>
+        </div>
+      </div>
+
+      <div class="chart-wrap" id="chartWrap">
+        <canvas id="chart" tabindex="0" role="img" aria-label="贵州茅台最近 250 个交易日筹码分布热图与 K 线，可左右拖动回放"></canvas>
+      </div>
+
+      <div class="chart-note">
+        <span>拖动图表或下方滑杆回放 · 热图按当日峰值归一化</span>
+        <span>日线估算 · 未复权 · 除权日可能使结果失真</span>
+      </div>
+
+      <div class="transport" aria-label="回放控制">
+        <div class="btns">
+          <button class="icon-btn" id="prev" type="button" aria-label="上一个交易日" title="上一个交易日">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5.2 8.7 12l6.8 6.8 1.6-1.6L12 12l5.1-5.2z"/></svg>
+          </button>
+          <button class="play-btn" id="play" type="button" aria-label="播放回放" title="播放 / 暂停（空格）">
+            <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 5.4v13.2c0 .8.9 1.3 1.6.8l9.4-6.6c.6-.4.6-1.2 0-1.6L9.8 4.6c-.7-.5-1.6 0-1.6.8z"/></svg>
+            <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg>
+          </button>
+          <button class="icon-btn" id="next" type="button" aria-label="下一个交易日" title="下一个交易日">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2 7 6.8 12 12l-5 5.2 1.5 1.6L15.3 12z"/></svg>
+          </button>
+        </div>
+
+        <div class="timeline">
+          <div class="tl-meta">
+            <span class="tl-date" id="tlDate">2026-12-29</span>
+            <span class="tl-pos"><b id="tlIdx">250</b> / 250</span>
+          </div>
+          <input id="slider" type="range" min="0" max="249" step="1" value="249" aria-label="回放交易日">
+        </div>
+
+        <button class="speed" id="speed" type="button" aria-label="切换回放速度，当前 1 倍速" title="切换回放速度">1×</button>
+      </div>
+    </section>
+
+    <aside class="side-pane" aria-label="所选交易日筹码详情" aria-live="off">
+      <div class="side-top">
+        <div class="eyebrow">SELECTED SESSION</div>
+        <div class="side-date-row">
+          <strong id="sideDate">2026-12-29</strong>
+          <span class="badge live" id="dayTag">最新</span>
+        </div>
+        <div class="quote-row">
+          <span class="q-label">收盘</span>
+          <strong id="sideClose">1,532.00</strong>
+          <span class="chg up" id="sideChg">+0.26%</span>
+          <span class="vol" id="sideVol">成交 231.0 万股</span>
+        </div>
+      </div>
+
+      <div class="dist-block">
+        <div class="dist-head"><span>所选日筹码分布</span><span>相对密度 · 80 档</span></div>
+        <div class="dist-wrap" id="distWrap"><canvas id="dist" role="img" aria-label="所选交易日的 80 档筹码分布横条图"></canvas></div>
+        <div class="dist-meta" id="distMeta">峰值档权重  3.1%</div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric peak-metric">
+          <span class="m-label">筹码峰</span>
+          <strong id="mPeak">1,523.69</strong>
+          <span class="m-sub goldish" id="mPeakSub">较 20 日前 +72.97 · +5.03%</span>
+        </div>
+        <div class="metric">
+          <span class="m-label">平均成本</span>
+          <strong id="mAvg">1,408.92</strong>
+          <span class="m-sub" id="mAvgSub">收盘高出 +8.74%</span>
+        </div>
+        <div class="metric wide">
+          <span class="m-label">收盘价 vs 筹码峰</span>
+          <div class="wide-row"><strong id="mRel" class="up">+0.55%</strong><span id="mRelSub" class="up">峰值上方 8.31 元</span></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <section class="insights" aria-label="解读与口径">
+    <article class="insight lead">
+      <span class="no">01 / 读数</span>
+      <h3>12 月 25 日，筹码峰换了位置</h3>
+      <p>从 12 月 24 日回放到次日，最密集的价档从 <b>1,461.15 元</b> 切换到 <b>1,523.69 元</b>。同期估算平均成本只上移了 <b>1.37 元</b>。切换这两天，对比右侧分布中的两个峰。</p>
+    </article>
+    <article class="insight">
+      <span class="no">02 / 口径</span>
+      <h3>这张图是怎么算出来的</h3>
+      <p>把 250 个交易日的价格范围分成 <b>80 档</b>。按高斯分布分配每天的成交量，中心取最高、最低与收盘价的均值，标准差取半个日内价差与档宽的较大值。每天保留前一日各档权重的 <b>98%</b>。</p>
+    </article>
+    <article class="insight warn">
+      <span class="no">03 / 边界</span>
+      <h3>如何读这张热图</h3>
+      <p>每天最亮的一档对应筹码峰，虚线标出估算平均成本。颜色只比较同一天的相对密度。模型使用未复权日线，除权除息可能影响峰值位置，结果不代表实际持仓。</p>
+    </article>
+  </section>
+
+  <footer class="foot">
+    <span>DATA · FtShare MCP · ft_v1_stock_candlesticks · 600519.SH · day · adjust=none</span>
+    <span>2025-12-18 → 2026-12-29 · 250 个已收盘交易日 · <b class="nw">离线单文件，无外部请求</b></span>
+  </footer>
+</div>
+
+<script>
+const DATA = {"symbol":"600519.SH","name":"贵州茅台","adjust":"未复权","source":"FtShare · ft_v1_stock_candlesticks","start":"2025-12-18","end":"2026-12-29","priceLow":1151.01,"priceHigh":1568.0,"step":5.212375,"bins":80,"decay":0.98,"t20":{"i":229,"date":"2026-12-01","close":1481.06,"peak":1450.72,"avg":1364.91,"rel":2.09},"latest":{"i":249,"date":"2026-12-29","close":1532.0,"peak":1523.69,"avg":1408.92,"rel":0.55},"dates":["2025-12-18","2025-12-19","2025-12-22","2025-12-23","2025-12-24","2025-12-25","2025-12-26","2025-12-29","2025-12-30","2025-12-31","2026-01-05","2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-12","2026-01-13","2026-01-14","2026-01-15","2026-01-16","2026-01-19","2026-01-20","2026-01-21","2026-01-22","2026-01-23","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20","2026-03-23","2026-03-24","2026-03-25","2026-03-26","2026-03-27","2026-03-30","2026-03-31","2026-04-01","2026-04-02","2026-04-03","2026-04-07","2026-04-08","2026-04-09","2026-04-10","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-04-20","2026-04-21","2026-04-22","2026-04-23","2026-04-24","2026-04-27","2026-04-28","2026-04-29","2026-04-30","2026-05-06","2026-05-07","2026-05-08","2026-05-11","2026-05-12","2026-05-13","2026-05-14","2026-05-15","2026-05-18","2026-05-19","2026-05-20","2026-05-21","2026-05-22","2026-05-25","2026-05-26","2026-05-27","2026-05-28","2026-05-29","2026-06-01","2026-06-02","2026-06-03","2026-06-04","2026-06-05","2026-06-08","2026-06-09","2026-06-10","2026-06-11","2026-06-12","2026-06-15","2026-06-16","2026-06-17","2026-06-18","2026-06-22","2026-06-23","2026-06-24","2026-06-25","2026-06-26","2026-06-29","2026-06-30","2026-07-01","2026-07-02","2026-07-03","2026-07-06","2026-07-07","2026-07-08","2026-07-09","2026-07-10","2026-07-13","2026-07-14","2026-07-15","2026-07-16","2026-07-17","2026-07-20","2026-07-21","2026-07-22","2026-07-23","2026-07-24","2026-07-27","2026-07-28","2026-07-29","2026-07-30","2026-07-31","2026-08-03","2026-08-04","2026-08-05","2026-08-06","2026-08-07","2026-08-10","2026-08-11","2026-08-12","2026-08-13","2026-08-14","2026-08-17","2026-08-18","2026-08-19","2026-08-20","2026-08-21","2026-08-24","2026-08-25","2026-08-26","2026-08-27","2026-08-28","2026-08-31","2026-09-01","2026-09-02","2026-09-03","2026-09-04","2026-09-07","2026-09-08","2026-09-09","2026-09-10","2026-09-11","2026-09-14","2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-28","2026-09-29","2026-09-30","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-19","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-10-30","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-28","2026-12-29"],"close":[1431.0,1410.0,1408.26,1407.86,1400.9,1414.17,1414.13,1402.0,1389.72,1377.18,1426.0,1428.01,1423.36,1412.3,1419.1,1423.23,1411.0,1398.01,1388.89,1382.0,1376.0,1373.55,1351.06,1340.06,1337.0,1342.0,1343.01,1323.69,1437.72,1401.0,1427.0,1474.92,1525.0,1555.0,1515.01,1524.96,1504.8,1504.33,1486.6,1485.3,1466.8,1491.66,1466.21,1455.02,1440.11,1426.19,1401.18,1399.04,1402.0,1397.0,1401.88,1400.0,1392.0,1413.64,1460.18,1485.0,1468.8,1452.87,1445.0,1408.07,1407.33,1410.27,1401.18,1416.02,1420.0,1450.0,1459.44,1459.88,1460.0,1440.02,1465.02,1460.49,1453.96,1443.31,1446.9,1467.5,1462.84,1407.24,1410.89,1412.01,1409.5,1419.0,1458.49,1403.2,1405.0,1401.17,1384.79,1375.0,1371.05,1372.99,1361.33,1354.55,1344.09,1342.17,1332.95,1323.0,1324.3,1315.0,1311.0,1290.2,1285.88,1273.38,1303.0,1275.98,1326.0,1309.6,1307.22,1281.91,1268.0,1272.86,1262.98,1256.0,1275.88,1279.0,1291.91,1271.1,1255.67,1240.0,1215.0,1241.41,1222.45,1207.68,1212.1,1168.63,1194.96,1185.49,1193.01,1203.0,1194.45,1206.91,1188.8,1199.3,1182.19,1204.98,1210.99,1214.88,1251.06,1258.99,1253.0,1327.5,1308.0,1305.0,1292.01,1297.41,1289.5,1320.0,1321.0,1361.76,1350.6,1358.98,1328.36,1306.45,1308.55,1309.22,1348.86,1346.5,1343.0,1355.29,1341.99,1293.09,1297.99,1307.88,1291.5,1272.83,1304.66,1304.0,1302.8,1292.3,1297.4,1299.52,1299.56,1297.5,1298.88,1330.0,1316.01,1309.3,1290.88,1285.13,1275.16,1277.96,1272.75,1258.0,1266.98,1257.12,1252.57,1253.8,1251.24,1237.0,1243.88,1235.58,1258.62,1255.79,1263.0,1288.0,1274.89,1286.0,1312.97,1329.0,1324.97,1331.88,1309.69,1318.49,1335.0,1349.98,1355.9,1330.75,1354.0,1392.05,1439.1,1480.0,1446.44,1452.0,1453.0,1444.99,1439.0,1402.3,1410.27,1435.26,1453.9,1457.7,1442.66,1460.21,1485.75,1439.0,1460.0,1474.84,1469.0,1472.36,1465.5,1481.06,1481.78,1485.0,1513.0,1532.88,1502.0,1523.0,1525.52,1542.0,1539.8,1525.0,1514.02,1512.0,1516.44,1500.93,1530.0,1535.84,1526.75,1531.49,1528.0,1532.0],"peak":[1429.87,1409.02,1409.02,1409.02,1403.81,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1414.23,1414.23,1414.23,1414.23,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1341.26,1341.26,1409.02,1414.23,1414.23,1414.23,1414.23,1414.23,1414.23,1414.23,1414.23,1414.23,1414.23,1414.23,1414.23,1414.23,1414.23,1414.23,1414.23,1414.23,1409.02,1409.02,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1403.81,1461.15,1403.81,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1409.02,1190.1,1190.1,1190.1,1195.32,1195.32,1195.32,1195.32,1195.32,1195.32,1195.32,1289.14,1294.35,1294.35,1294.35,1294.35,1294.35,1294.35,1294.35,1294.35,1299.56,1304.78,1309.99,1309.99,1309.99,1309.99,1309.99,1341.26,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1294.35,1294.35,1294.35,1294.35,1294.35,1294.35,1294.35,1294.35,1294.35,1294.35,1294.35,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1299.56,1445.51,1445.51,1445.51,1445.51,1445.51,1445.51,1450.72,1450.72,1455.93,1461.15,1461.15,1461.15,1461.15,1461.15,1461.15,1461.15,1461.15,1461.15,1461.15,1461.15,1461.15,1461.15,1461.15,1461.15,1461.15,1523.69,1523.69,1523.69],"avg":[1432.0,1417.42,1414.93,1412.4,1410.12,1410.4,1410.89,1410.09,1407.13,1403.46,1406.05,1408.57,1410.05,1410.4,1411.21,1412.28,1412.64,1411.9,1410.47,1408.18,1406.18,1404.41,1400.07,1395.72,1391.2,1386.38,1384.08,1379.71,1383.81,1386.1,1389.31,1394.35,1403.4,1411.87,1417.75,1421.44,1423.71,1425.35,1427.22,1428.85,1430.34,1431.74,1432.61,1433.22,1433.47,1433.48,1432.64,1432.07,1431.47,1430.62,1430.19,1429.75,1429.16,1428.71,1429.45,1431.02,1432.0,1432.47,1432.73,1432.2,1431.79,1431.44,1431.06,1430.72,1430.5,1431.58,1432.1,1432.45,1432.81,1433.04,1433.65,1433.96,1434.28,1434.39,1434.53,1435.09,1435.58,1434.03,1433.46,1433.2,1432.84,1432.42,1432.79,1431.75,1431.21,1430.64,1429.35,1427.75,1426.55,1425.57,1423.6,1421.67,1419.3,1417.15,1414.49,1412.17,1410.12,1407.84,1405.91,1403.08,1400.28,1397.31,1392.77,1390.2,1387.04,1385.4,1384.05,1381.51,1379.71,1378.05,1376.32,1374.63,1372.52,1371.27,1369.02,1367.1,1365.17,1362.46,1358.38,1354.73,1351.28,1348.32,1345.09,1341.04,1336.31,1333.42,1330.39,1327.27,1325.11,1322.64,1320.92,1319.29,1317.02,1313.88,1311.65,1309.61,1307.05,1305.91,1304.46,1304.61,1305.03,1304.85,1304.67,1304.56,1304.38,1304.51,1305.1,1306.49,1307.41,1308.19,1308.66,1308.77,1308.76,1308.75,1309.7,1310.15,1310.69,1311.28,1311.77,1311.04,1310.77,1310.62,1310.46,1309.97,1309.66,1309.64,1309.58,1309.41,1309.3,1309.15,1308.98,1308.86,1308.77,1309.06,1309.21,1309.25,1309.02,1308.81,1308.2,1307.94,1307.71,1307.08,1306.66,1306.03,1305.33,1304.67,1303.87,1302.8,1301.8,1300.86,1299.87,1299.19,1298.56,1298.21,1297.9,1297.65,1297.86,1298.34,1299.08,1299.62,1299.9,1300.19,1301.13,1302.05,1303.07,1303.77,1304.78,1307.19,1312.39,1318.23,1322.79,1325.78,1328.45,1329.9,1331.19,1332.94,1334.11,1336.0,1338.23,1340.3,1341.89,1344.33,1348.5,1351.37,1353.45,1356.12,1357.91,1360.14,1362.79,1364.91,1367.2,1368.88,1372.69,1375.97,1378.72,1380.92,1383.0,1386.72,1388.87,1391.56,1393.34,1394.82,1396.77,1398.42,1400.75,1402.82,1404.15,1405.52,1407.38,1408.92],"peakBin":[53,49,49,49,48,49,49,49,49,49,49,49,49,49,49,50,50,50,50,49,49,49,49,49,49,49,49,36,36,49,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,49,49,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,59,48,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,7,7,7,8,8,8,8,8,8,8,26,27,27,27,27,27,27,27,27,28,29,30,30,30,30,30,36,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,27,27,27,27,27,27,27,27,27,27,27,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,56,56,56,56,56,56,57,57,58,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,71,71,71],"dist":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,163,2206,15318,54616,100000,94028,45404,11259,1434,94,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,280,4230,27844,79892,100000,55719,21681,32507,57126,53659,25910,6425,818,54,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,159,2616,19797,67658,100000,61703,19629,18088,30497,28623,13821,3427,436,29,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,45,392,2286,9734,32725,77060,100000,61842,21028,15049,22807,21170,10210,2531,322,21,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,38,361,2790,16372,55624,100000,99920,54344,17690,12537,18993,17630,8502,2108,268,18,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,47,413,2920,15922,52591,95440,100000,61855,26568,16573,18166,15374,7240,1782,226,15,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,41,365,2576,14048,46583,86713,100000,74733,36122,17553,16272,13566,6385,1572,200,13,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,36,350,2686,15005,49492,90611,100000,70196,32015,14781,13439,11186,5265,1296,165,11,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,14,138,891,3763,10524,20718,35564,64021,96092,100000,68982,31298,14425,13109,10912,5135,1264,161,11,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,23,185,1033,3992,10817,21181,31342,37660,44929,67481,96856,100000,68890,31249,14401,13088,10894,5127,1262,160,11,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,11,24,51,106,207,402,835,2032,5282,12158,22399,32744,39963,48090,69391,96321,100000,73330,40330,24767,22207,18584,11761,6668,4182,2801,1835,1148,683,387,209,107,52,24,11,5,2,1,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,10,23,50,102,200,387,806,1961,5096,11730,21610,31592,38567,46469,67289,94179,100000,78396,51717,40427,37878,30554,18814,9839,5232,3027,1838,1118,660,374,201,103,50,23,10,4,2,1,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,10,23,49,101,198,383,796,1937,5034,11588,21349,31211,38101,45909,66494,93226,100000,82277,62842,57353,53134,38818,21475,10308,5242,2996,1816,1105,652,369,199,102,50,23,10,4,2,1,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,4,9,20,43,89,175,338,703,1710,4446,10233,18853,27564,33682,40854,60395,87922,100000,87935,67982,57031,48963,34687,19015,9107,4629,2645,1604,975,576,326,176,90,44,20,9,4,2,1,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,4,9,20,42,86,170,328,683,1661,4319,9940,18314,26776,32719,39687,58697,85815,100000,95538,84075,71599,54892,35366,18663,8858,4497,2570,1558,948,560,317,171,88,43,20,9,4,1,1,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,4,8,19,41,83,163,317,658,1602,4164,9584,17658,25817,31547,38267,56623,83068,98543,100000,97727,89104,66698,39485,19195,8693,4347,2478,1502,914,540,305,165,84,41,19,8,4,1,1,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,7,16,35,72,142,276,573,1395,3627,8349,15391,22550,27772,34378,52207,78508,95968,100000,97806,87250,63756,36960,17619,7815,3837,2167,1309,796,470,266,143,74,36,17,7,3,1,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,7,15,32,65,129,251,528,1305,3436,8026,15154,23117,30202,39121,57927,83117,98465,100000,95063,82738,59526,34195,16201,7141,3482,1956,1179,716,423,239,129,66,32,15,7,3,1,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,7,15,32,65,128,250,527,1302,3449,8257,16760,29362,44264,57590,72056,89330,99903,100000,94838,82522,59370,34105,16159,7123,3472,1950,1176,714,422,238,129,66,32,15,7,3,1,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,15,32,65,128,256,591,1718,5298,13984,29177,48203,64256,72368,79526,91664,100000,99480,94234,81983,58981,33882,16053,7076,3450,1938,1168,709,419,237,128,66,32,15,7,3,1,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,15,32,65,128,257,623,2189,8687,26157,50962,67628,72886,74279,79737,91675,100000,99480,94233,81983,58981,33882,16053,7076,3450,1938,1168,709,419,237,128,66,32,15,7,3,1,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,15,32,65,128,257,658,2977,15203,45972,73129,76751,74267,74355,79738,91675,100000,99480,94234,81983,58981,33882,16053,7076,3450,1938,1168,709,419,237,128,66,32,15,7,3,1,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,7,35,144,496,1427,3427,6864,11474,16030,18926,20604,29375,55463,78424,79211,75219,74661,79818,91690,100000,99477,94230,81980,58979,33881,16052,7076,3450,1938,1168,709,419,237,128,66,32,15,7,3,1,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,10,49,198,666,1882,4473,8998,15413,22645,28753,31765,30843,28110,33306,57176,79044,79398,75266,74671,79820,91690,100000,99477,94230,81980,58979,33881,16052,7076,3450,1938,1168,709,419,237,128,66,32,15,7,3,1,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,10,51,223,914,3452,10812,25299,42125,50541,47317,39637,32970,28476,33346,57179,79044,79398,75266,74671,79820,91690,100000,99477,94230,81980,58979,33881,16052,7076,3450,1938,1168,709,419,237,128,66,32,15,7,3,1,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,15,52,163,458,1152,2621,5539,11347,22744,41266,61044,70388,65752,54798,44009,35593,37408,59231,79962,79761,75393,74710,79831,91693,100000,99477,94230,81979,58978,33880,16052,7076,3450,1938,1168,709,419,237,128,66,32,15,7,3,1,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,15,52,163,458,1152,2623,5557,11526,23885,45944,73376,91306,88585,70835,51257,37701,37803,59279,79966,79762,75393,74710,79831,91693,100000,99477,94230,81979,58978,33880,16052,7076,3450,1938,1168,709,419,237,128,66,32,15,7,3,1,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,30,122,434,1323,3459,7755,15070,26149,42315,64609,88125,100000,91933,70910,49857,35819,35305,54999,74110,73908,69857,69224,73969,84960,92657,92172,87311,75960,54647,31393,14873,6556,3196,1795,1082,657,388,220,118,61,30,14,6,3,1,0,0,0,0,0,0,0,0,0,0],[1,1,2,3,4,6,9,12,17,24,32,44,59,79,104,136,177,229,293,372,468,585,725,892,1092,1342,1691,2283,3455,5836,10283,17600,28483,44171,65633,88266,100000,93046,73943,54802,42215,42274,61235,79595,79782,76287,75916,80501,90853,98027,97440,92663,81721,61366,39123,23141,14803,11080,9170,7894,6885,6031,5288,4632,4046,3520,3045,2617,2233,1891,1589,1325,1096,899,732,591,473,376,296,231],[1,1,2,3,4,5,8,11,15,20,28,38,50,67,89,117,152,196,250,318,400,500,620,762,933,1147,1445,1950,2952,4987,8786,15038,24336,37741,56079,75417,85445,79510,63208,46906,36280,36617,53390,70098,71889,71212,73760,80726,92226,100000,99706,94340,82552,62155,40189,24052,15114,10760,8453,7013,5989,5192,4531,3961,3458,3007,2601,2236,1908,1616,1358,1132,936,768,625,505,404,321,253,198],[1,1,2,2,4,5,7,10,14,19,26,35,47,62,82,108,140,181,232,294,371,463,574,706,865,1062,1339,1807,2735,4620,8140,13932,22548,34967,51958,69876,79171,73679,58590,43516,33730,34147,49864,65631,67725,67722,70924,78440,90347,98913,100000,96236,86222,67809,47449,32000,22801,17552,14053,11357,9162,7367,5920,4775,3878,3178,2627,2186,1825,1524,1271,1054,870,713,580,468,375,297,234,183],[1,1,2,2,4,5,7,10,14,19,26,35,47,62,82,108,140,181,231,294,370,462,573,705,863,1061,1336,1804,2731,4613,8127,13910,22511,34910,51873,69763,79042,73559,58495,43446,33675,34091,49783,65524,67615,67613,70810,78319,90221,98814,100000,96471,86938,69401,50453,37014,30339,27821,26757,25639,23756,20923,17368,13562,10011,7068,4870,3361,2384,1766,1364,1087,880,715,580,467,374,297,234,183],[1,1,2,2,4,5,7,10,14,19,26,35,47,62,82,108,140,181,231,294,370,462,573,705,863,1060,1336,1803,2729,4610,8122,13902,22499,34891,51845,69724,78998,73519,58462,43422,33657,34073,49756,65489,67579,67577,70776,78285,90188,98790,100000,96514,87053,69630,50850,37649,31303,29228,28742,28351,27346,25529,23095,20466,18076,16204,14901,14039,13404,12792,12061,11148,10054,8826,7532,6245,5029,3934,2988,2206],[1,1,2,2,4,5,7,10,14,19,26,35,47,62,82,108,140,181,231,294,370,462,573,705,863,1060,1336,1803,2729,4610,8122,13902,22499,34891,51845,69724,78998,73519,58462,43422,33657,34073,49756,65489,67579,67577,70776,78285,90188,98790,100000,96514,87053,69630,50851,37651,31308,29239,28765,28399,27440,25707,23417,21022,18997,17662,17113,17252,17874,18743,19649,20409,20878,20939,20511,19559,18107,16233,14063,11753],[1,1,2,2,4,5,7,10,14,19,26,35,47,62,82,108,140,181,231,294,370,462,573,705,863,1060,1336,1803,2729,4610,8122,13901,22497,34888,51840,69718,78992,73512,58457,43418,33654,34070,49752,65483,67573,67572,70770,78279,90182,98786,100000,96522,87074,69674,50931,37787,31527,29581,29283,29160,28528,27218,25457,23699,22412,21897,22219,23238,24694,26300,27788,28934,29557,29530,28778,27295,25144,22456,19414,16227],[1,1,2,2,3,5,7,10,14,19,26,35,47,62,82,108,140,181,231,294,370,462,573,705,863,1060,1336,1803,2729,4610,8122,13901,22497,34888,51840,69718,78992,73512,58457,43418,33654,34070,49752,65483,67573,67572,70770,78279,90182,98786,100000,96522,87074,69674,50931,37787,31527,29581,29283,29160,28531,27227,25488,23796,22684,22566,23671,26014,29376,33264,36922,39496,40328,39214,36457,32664,28454,24255,20277,16591],[1,1,2,2,4,5,7,10,14,19,26,35,47,62,82,108,140,181,231,294,370,462,573,705,863,1060,1336,1803,2729,4610,8122,13901,22497,34888,51840,69718,78992,73512,58457,43418,33654,34070,49752,65483,67573,67572,70770,78279,90182,98786,100000,96522,87074,69674,50931,37787,31527,29583,29292,29193,28635,27518,26195,25303,25488,27131,30169,34103,38184,41650,43904,44580,43566,41018,37335,33038,28593,24301,20290,16595],[1,1,2,2,4,5,7,10,14,19,26,35,47,62,82,108,140,181,231,294,370,462,573,705,863,1060,1336,1803,2729,4610,8122,13901,22497,34888,51840,69718,78992,73512,58457,43418,33654,34070,49752,65483,67573,67572,70770,78279,90182,98786,100000,96522,87074,69674,50931,37787,31527,29583,29292,29193,28636,27530,26284,25755,27143,31465,38286,44973,48591,48776,47393,45801,43871,41072,37342,33038,28593,24301,20290,16595],[1,1,2,2,4,5,7,10,14,19,26,35,47,62,82,108,140,181,231,294,370,462,573,705,863,1060,1336,1803,2729,4610,8122,13901,22497,34888,51840,69718,78991,73512,58457,43418,33654,34070,49752,65483,67573,67572,70770,78279,90182,98786,100000,96522,87075,69679,50949,37847,31702,30035,30322,31262,32304,33269,34204,35401,37508,41292,46505,51039,52541,51045,48543,46316,44074,41143,37364,33044,28594,24301,20290,16595],[1,1,2,2,4,5,7,10,14,19,26,35,47,62,82,108,140,181,231,294,370,462,573,705,863,1060,1336,1803,2729,4610,8121,13900,22496,34887,51839,69716,78989,73510,58456,43417,33653,34069,49750,65481,67571,67570,70768,78277,90180,98784,100000,96528,87096,69735,51082,38132,32265,31061,32048,33948,36167,38405,40519,42577,45049,48618,53085,56503,56736,54022,50496,47501,44738,41487,37528,33116,28624,24312,20293,16595],[1,1,2,2,3,5,7,10,14,19,26,35,46,62,82,107,140,180,231,293,369,461,571,702,860,1056,1331,1797,2720,4595,8096,13856,22425,34776,51674,69495,78739,73277,58270,43280,33547,33963,49598,65283,67374,67385,70594,78113,90028,98680,100000,96687,87484,70434,52156,39624,34208,33479,34954,37331,39986,42587,44963,47161,49633,53062,57261,60308,60106,56921,52915,49453,46262,42636,38365,33705,29021,24568,20450,16686],[1,1,2,2,3,5,7,10,14,19,26,35,46,62,82,107,140,180,231,293,369,461,571,702,860,1056,1331,1797,2720,4595,8095,13855,22423,34773,51669,69489,78732,73270,58265,43276,33544,33960,49593,65277,67368,67379,70588,78106,90022,98675,100000,96700,87524,70529,52353,39996,34861,34556,36619,39748,43284,46815,50055,52922,55759,59182,63005,65374,64303,60189,55305,51096,47322,43278,38730,33899,29118,24613,20469,16693],[1,1,2,2,3,5,7,10,14,19,26,35,46,62,82,107,140,180,231,293,369,461,571,702,860,1056,1331,1797,2720,4595,8095,13855,22423,34773,51669,69489,78731,73270,58265,43276,33544,33960,49593,65277,67368,67379,70588,78106,90022,98675,100000,96701,87528,70549,52432,40263,35612,36325,40117,45543,51332,56184,59198,60402,60888,62130,64426,65948,64498,60244,55318,51098,47322,43278,38730,33899,29118,24613,20469,16693],[1,1,2,2,3,5,7,10,14,19,26,35,46,62,82,107,140,180,231,293,369,461,571,702,860,1056,1331,1797,2720,4595,8095,13855,22423,34773,51669,69488,78731,73270,58265,43276,33544,33960,49593,65277,67368,67379,70588,78106,90021,98675,100000,96704,87549,70657,52862,41597,38864,42545,49457,56553,61521,63586,63420,62292,61552,62313,64465,65954,64498,60244,55318,51098,47322,43278,38730,33899,29118,24613,20469,16693],[1,1,2,2,3,5,7,10,14,19,25,35,46,62,82,107,139,180,230,292,368,460,570,701,859,1055,1329,1794,2716,4588,8083,13834,22389,34721,51591,69384,78613,73160,58177,43210,33494,33909,49518,65179,67266,67278,70482,77989,89890,98555,100000,97167,89314,75090,61139,53367,51687,53266,56326,59906,62737,63874,63411,62213,61462,62220,64368,65855,64401,60153,55235,51021,47251,43213,38672,33848,29074,24576,20438,16668],[1,1,2,2,3,5,7,9,13,18,24,33,44,59,78,102,133,171,219,278,350,438,542,668,817,1004,1265,1708,2585,4367,7694,13168,21311,33049,49108,66044,74829,69638,55377,41131,31882,32278,47139,62055,64074,64172,67432,75024,87181,96767,100000,99477,94055,81902,68915,60619,57221,56542,57404,59215,60848,61319,60571,59296,58529,59232,61272,62686,61301,57258,52576,48565,44976,41133,36811,32219,27674,23393,19455,15865],[1,1,1,2,3,4,6,8,12,16,22,30,40,54,71,93,121,156,200,254,319,399,494,608,745,915,1153,1557,2356,3980,7013,12003,19425,30124,44762,60199,68207,63482,50500,37565,29265,29920,44048,58658,62024,64078,69152,77829,89821,98336,100000,97571,90529,77632,64466,56070,52517,51680,52373,53989,55466,55892,55210,54048,53348,53990,55849,57137,55875,52190,47923,44267,40995,37492,33552,29367,25225,21322,17733,14461],[1,1,1,2,3,4,6,8,11,15,21,28,38,50,66,87,113,146,186,237,298,372,462,568,695,854,1076,1453,2199,3715,6545,11203,18130,28117,41779,56187,63662,59251,47135,35062,27315,27931,41157,55005,58949,62935,71145,82588,94534,100000,97842,92833,84989,72557,60184,52335,49017,48236,48883,50391,51770,52168,51531,50446,49793,50392,52127,53330,52152,48712,44729,41317,38263,34994,31316,27410,23544,19902,16551,13497],[1,1,1,2,3,4,5,7,10,14,20,26,35,47,63,82,107,138,176,224,282,352,436,537,657,807,1017,1373,2078,3510,6184,10584,17129,26564,39472,53085,60147,55980,44532,33127,25814,26433,39106,52792,58007,64334,74936,87215,97531,100000,95228,88765,80599,68616,56871,49447,46311,45573,46184,47609,48912,49287,48686,47661,47044,47609,49249,50385,49272,46023,42259,39035,36151,33062,29587,25897,22244,18803,15637,12752],[1,1,1,2,3,4,5,7,10,14,19,25,34,45,59,78,101,131,167,212,267,334,414,509,624,766,965,1303,1973,3332,5870,10047,16261,25217,37470,50392,57096,53141,42277,31468,24607,25487,38321,53006,60604,69494,81304,92538,100000,99408,92546,85081,76757,65195,53998,46940,43962,43261,43841,45194,46431,46787,46216,45243,44657,45194,46751,47829,46773,43688,40116,37055,34317,31384,28087,24583,21116,17849,14844,12105],[1,1,1,2,2,3,4,6,9,12,16,22,30,40,53,69,90,116,148,188,237,296,366,451,552,678,855,1154,1746,2950,5197,8896,14397,22326,33175,44616,50551,47049,37431,27861,21787,22566,33928,46931,53681,61919,74729,90396,100000,94828,83716,75532,67969,57722,47808,41560,38923,38302,38816,40014,41109,41424,40919,40057,39539,40014,41392,42347,41412,38680,35518,32808,30384,27787,24867,21765,18695,15803,13142,10718],[0,1,1,1,2,3,4,6,8,11,15,20,27,36,47,62,80,104,133,169,212,265,329,404,495,608,766,1035,1566,2645,4660,7977,12909,20020,29747,40007,45329,42189,33564,24983,19536,20234,30423,42083,48158,55999,70621,91129,100000,88929,75609,67756,60948,51758,42869,37266,34901,34345,34806,35880,36861,37144,36691,35919,35454,35880,37115,37972,37133,34684,31848,29418,27244,24916,22298,19517,16764,14170,11785,9610],[0,1,1,1,2,3,4,5,7,10,14,19,26,34,45,59,77,99,127,161,202,253,313,386,472,580,731,987,1494,2523,4445,7608,12313,19095,28373,38158,43235,40240,32013,23828,18633,19300,29035,40361,47427,58653,76976,96140,100000,86031,72281,64638,58133,49368,40889,35545,33289,32758,33198,34222,35159,35429,34996,34260,33816,34223,35401,36218,35418,33082,30377,28059,25986,23765,21268,18615,15989,13516,11240,9166],[0,1,1,1,2,3,4,5,7,10,13,18,24,32,42,56,72,93,119,151,191,238,295,363,445,547,689,930,1407,2377,4189,7169,11602,17993,26736,35957,40740,37918,30166,22456,17569,18228,27498,38421,45620,57150,75759,95278,100000,87087,73434,64897,57311,47881,39151,33734,31447,30890,31288,32249,33130,33384,32977,32283,31865,32248,33358,34128,33374,31173,28624,26440,24486,22394,20041,17541,15067,12736,10592,8638],[0,1,1,1,2,3,4,5,7,10,13,18,24,32,42,55,72,92,118,150,189,236,293,360,441,542,683,921,1395,2356,4151,7104,11497,17830,26494,35631,40371,37575,29894,22255,17415,18075,27274,38126,45309,56823,75411,94983,100000,87672,74748,67019,60316,51802,43906,39125,37195,36680,36805,37222,37371,36802,35573,34131,33079,32958,33692,34201,33291,31010,28426,26231,24279,22197,19862,17383,14931,12621,10496,8559],[0,1,1,1,2,3,4,5,7,10,13,18,24,32,42,55,72,92,118,150,189,236,293,360,441,542,683,921,1395,2356,4151,7104,11497,17830,26494,35631,40371,37575,29894,22254,17415,18075,27274,38126,45309,56823,75410,94982,100000,87674,74756,67041,60371,51929,44177,39655,38153,38276,39260,40709,41942,42335,41756,40509,39154,38299,38027,37450,35539,32445,29273,26692,24510,22305,19908,17401,14937,12623,10496,8560],[0,1,1,1,2,3,4,5,7,10,13,18,24,32,42,55,72,92,118,150,189,236,293,360,441,542,683,921,1395,2356,4151,7104,11497,17830,26494,35631,40371,37574,29894,22254,17415,18075,27274,38125,45309,56823,75410,94982,100000,87675,74761,67057,60415,52039,44426,40168,39109,39894,41742,44162,46299,47320,46929,45377,43308,41515,40284,38887,36368,32879,29479,26780,24545,22317,19912,17402,14938,12623,10496,8559],[0,1,1,1,2,3,4,5,7,10,13,18,24,32,42,55,72,92,118,150,189,236,293,360,441,542,683,921,1395,2356,4151,7104,11497,17830,26493,35630,40370,37574,29893,22254,17414,18074,27273,38125,45308,56821,75408,94980,100000,87683,74794,67165,60713,52746,45864,42687,42911,44836,47277,49503,50738,50499,48889,46418,43785,41703,40347,38905,36372,32880,29478,26780,24544,22316,19911,17402,14937,12623,10496,8559],[0,1,1,1,2,3,4,5,7,10,13,18,24,32,42,55,72,92,118,150,189,236,293,360,441,542,683,921,1395,2356,4150,7104,11497,17829,26492,35629,40369,37572,29892,22253,17414,18073,27272,38123,45306,56819,75406,94977,100000,87697,74864,67409,61389,54273,48697,47004,48311,50385,51960,52748,52585,51361,49220,46521,43810,41707,40347,38904,36371,32879,29477,26779,24543,22316,19911,17401,14937,12622,10496,8559],[0,1,1,1,2,2,3,5,7,9,12,17,23,30,40,52,68,87,112,142,179,223,277,340,417,512,645,871,1318,2226,3923,6714,10865,16850,25037,33673,38153,35513,28261,21061,16533,17258,26151,36765,44131,55845,74472,94149,100000,89170,77342,70024,63558,55739,49289,46617,47007,48377,49497,50035,49777,48572,46528,43971,41406,39417,38132,36768,34374,31073,27859,25308,23196,21090,18817,16446,14116,11929,9919,8089],[0,1,1,1,2,2,3,4,6,8,12,16,21,28,37,49,63,81,104,132,167,208,258,318,389,478,602,813,1230,2078,3662,6268,10143,15730,23374,31435,35618,33153,26384,19661,15435,16111,24415,34338,41306,52651,71257,91953,100000,90844,78275,68760,60657,52396,46082,43528,43884,45162,46208,46711,46469,45345,43437,41049,38654,36798,35598,34325,32090,29009,26008,23627,21655,19689,17567,15353,13178,11136,9260,7552],[0,0,1,1,1,2,3,4,6,8,11,15,20,26,35,46,60,77,99,125,158,197,244,300,368,452,570,769,1164,1966,3463,5927,9593,14877,22105,29729,33685,31354,24952,18594,14597,15237,23090,32479,39110,50058,68452,89870,100000,92827,80035,68592,58807,49950,43656,41175,41504,42711,43700,44176,43947,42884,41079,38821,36557,34801,33666,32462,30348,27434,24596,22345,20479,18620,16613,14520,12463,10532,8758,7142],[0,0,1,1,1,2,3,4,5,7,10,14,18,25,33,43,55,72,92,116,147,183,227,279,342,420,529,714,1081,1826,3218,5508,8913,13823,20540,27624,31299,29133,23184,17277,13563,14158,21455,30181,36375,46835,65229,88056,100000,92377,77309,64520,54759,46422,40565,38259,38564,39686,40605,41047,40835,39847,38170,36072,33967,32336,31281,30163,28199,25491,22854,20762,19029,17302,15437,13491,11581,9786,8137,6636],[0,0,1,1,1,2,3,4,5,7,10,13,18,24,31,41,54,69,88,112,141,177,219,269,330,405,510,689,1043,1762,3104,5313,8598,13333,19812,26645,30191,28101,22364,16668,13094,13691,20793,29356,35622,46214,64691,87606,100000,93248,78843,66117,55929,46974,40495,37654,37561,38435,39225,39612,39394,38437,36818,34794,32765,31191,30174,29095,27200,24588,22045,20027,18355,16689,14890,13014,11170,9440,7849,6401],[0,0,1,1,1,2,3,4,5,7,10,13,17,23,31,40,52,67,86,109,138,172,213,262,321,395,497,671,1016,1716,3024,5176,8376,12990,19302,25958,29412,27377,21788,16239,12758,13345,20283,28679,34912,45501,63982,87028,100000,94302,80867,68574,58222,48694,41463,37891,37227,37736,38331,38632,38391,37450,35870,33897,31920,30387,29396,28345,26499,23955,21476,19510,17882,16259,14506,12678,10882,9196,7647,6236],[0,0,1,1,1,2,3,4,5,7,10,13,17,23,31,40,52,67,86,109,138,172,213,262,321,395,497,671,1016,1716,3023,5175,8375,12988,19298,25954,29408,27373,21784,16237,12756,13343,20280,28674,34907,45494,63973,87019,100000,94336,80990,68895,58939,50114,43970,41853,42837,44853,46425,46882,45927,43620,40398,36875,33675,31312,29832,28527,26566,23975,21480,19509,17879,16256,14504,12676,10881,9195,7646,6235],[0,0,1,1,1,2,3,4,5,7,10,13,17,23,31,40,52,67,86,109,138,172,213,262,321,395,497,671,1016,1716,3023,5175,8375,12988,19298,25954,29408,27373,21784,16237,12756,13343,20280,28674,34907,45494,63973,87019,100000,94336,80990,68895,58940,50124,44051,42274,44338,48550,52706,54244,51881,46941,41677,37215,33737,31320,29833,28527,26566,23975,21480,19509,17879,16256,14504,12676,10881,9195,7646,6235],[0,0,1,1,1,2,3,4,5,7,10,13,17,23,31,40,52,67,86,109,138,172,213,262,321,395,497,671,1016,1716,3023,5175,8375,12988,19298,25954,29408,27373,21784,16237,12756,13343,20280,28674,34907,45494,63973,87019,100000,94336,80990,68895,58940,50125,44058,42377,45134,51726,59218,61108,55601,47978,41825,37226,33737,31320,29833,28527,26566,23975,21480,19509,17879,16256,14504,12676,10881,9195,7646,6235],[0,0,1,1,1,2,3,4,5,7,10,13,17,23,31,40,52,67,86,109,138,172,213,262,321,395,497,671,1016,1716,3023,5175,8375,12988,19298,25954,29408,27373,21784,16237,12756,13343,20280,28674,34907,45494,63973,87019,100000,94336,80990,68895,58940,50125,44069,42480,45727,53817,63760,67179,60593,50504,42612,37376,33755,31321,29833,28527,26566,23975,21480,19509,17879,16256,14504,12676,10881,9195,7646,6235],[0,0,1,1,1,2,3,4,5,7,10,13,17,23,31,40,52,67,86,109,138,172,213,262,321,394,497,670,1015,1714,3020,5168,8364,12972,19275,25922,29371,27339,21757,16217,12740,13327,20255,28639,34867,45446,63917,86967,100000,94472,81362,69618,60133,51878,46394,45282,48803,56897,66571,69525,62386,51755,43405,37828,33981,31415,29856,28517,26542,23949,21455,19486,17857,16236,14486,12660,10867,9183,7636,6227],[0,0,1,1,1,2,3,4,5,7,10,13,17,23,31,40,52,67,86,109,138,172,213,262,321,394,497,670,1015,1714,3020,5168,8364,12972,19275,25922,29371,27339,21757,16217,12740,13327,20255,28639,34867,45446,63917,86967,100000,94472,81362,69618,60134,51885,46453,45626,50188,60710,73767,78827,70623,56752,45481,38419,34097,31430,29857,28517,26542,23949,21455,19486,17857,16236,14486,12660,10867,9183,7636,6227],[0,0,1,1,1,2,3,4,5,7,10,13,17,23,31,40,52,67,86,109,138,172,213,262,321,394,497,670,1015,1714,3020,5168,8364,12972,19275,25922,29371,27339,21757,16217,12740,13327,20255,28639,34867,45446,63917,86967,100000,94472,81362,69618,60138,51922,46656,46417,52344,64838,79310,84052,74079,58357,46004,38539,34116,31433,29857,28517,26542,23949,21455,19486,17857,16236,14486,12660,10867,9183,7636,6227],[0,0,1,1,1,2,3,4,5,7,10,13,17,23,31,40,52,67,86,109,138,172,213,262,321,394,497,670,1015,1714,3020,5168,8364,12972,19275,25922,29371,27339,21757,16217,12740,13327,20255,28639,34867,45446,63917,86967,100000,94472,81364,69638,60253,52418,48226,50042,58460,72376,86100,88520,76228,59111,46198,38575,34121,31433,29857,28517,26542,23949,21455,19486,17857,16236,14486,12660,10867,9183,7636,6227],[0,0,1,1,1,2,3,4,5,7,10,13,17,23,31,40,52,67,86,109,138,172,213,262,321,394,497,670,1015,1714,3020,5168,8364,12972,19275,25922,29371,27339,21757,16217,12740,13327,20255,28639,34867,45446,63917,86967,100000,94473,81368,69696,60761,54846,54614,59303,65855,75629,86888,88625,76235,59112,46198,38575,34121,31433,29857,28517,26542,23949,21455,19486,17857,16236,14486,12660,10867,9183,7636,6227],[0,0,1,1,1,2,3,4,5,7,10,13,17,23,31,40,52,67,86,109,138,172,213,262,321,394,497,670,1015,1714,3020,5168,8364,12972,19275,25922,29371,27339,21757,16217,12740,13327,20255,28639,34867,45446,63917,86967,100000,94473,81369,69713,60956,56061,58825,67408,74524,80781,88590,88937,76267,59114,46198,38575,34121,31433,29857,28517,26542,23949,21455,19486,17857,16236,14486,12660,10867,9183,7636,6227],[0,0,1,1,1,2,3,4,5,7,10,13,17,23,31,40,52,67,86,109,138,172,213,262,321,394,497,670,1015,1714,3020,5168,8364,12971,19274,25921,29370,27338,21757,16216,12740,13326,20255,28639,34866,45445,63915,86965,100000,94481,81405,69827,61255,56746,60199,69822,78246,85813,94556,95142,81927,63642,49375,40531,35176,31932,30064,28592,26566,23955,21456,19485,17857,16236,14486,12660,10867,9183,7636,6227],[0,0,1,1,1,2,3,4,5,7,9,13,17,23,30,40,51,66,85,108,136,170,210,259,317,389,491,662,1003,1694,2984,5107,8265,12818,19046,25614,29023,27014,21499,16024,12589,13169,20015,28299,34453,44906,63158,85935,98816,93362,80441,69000,60530,56075,59496,69068,77695,86149,96839,100000,88312,69204,52580,41639,35225,31649,29722,28254,26251,23671,21202,19255,17645,16043,14314,12510,10738,9074,7546,6153],[0,0,1,1,1,2,2,3,4,6,8,11,14,19,25,33,43,55,71,90,113,141,175,216,264,324,409,551,835,1410,2484,4252,6882,10672,15858,21327,24165,22492,17900,13342,10483,10972,16711,23793,29581,40110,59067,83656,100000,98081,85286,70367,57542,49786,50589,57787,64748,71738,80630,83261,73529,57620,43778,34669,29329,26352,24747,23525,21857,19709,17653,16032,14692,13358,11918,10416,8941,7555,6283,5123],[0,0,0,1,1,1,2,3,4,5,7,10,13,17,23,30,39,50,64,82,103,129,159,196,240,295,372,502,760,1283,2261,3870,6264,9714,14434,19411,21994,20472,16293,12144,9541,9986,15210,21657,26939,36676,54863,80257,99806,100000,85113,67034,53055,45404,46052,52598,58933,65295,73389,75783,66925,52445,39846,31555,26695,23985,22524,21412,19894,17939,16067,14592,13372,12158,10848,9481,8138,6877,5718,4663],[0,0,0,1,1,1,2,3,4,5,7,9,12,16,22,28,37,48,61,77,98,122,151,186,227,279,352,475,720,1215,2141,3665,5931,9199,13668,18382,20828,19387,15429,11500,9035,9457,14404,20509,25510,34731,51957,76108,95758,100000,88909,68270,51257,43075,43613,49809,55808,61832,69497,71765,63377,49664,37734,29882,25279,22713,21330,20277,18839,16987,15215,13818,12663,11513,10272,8978,7706,6512,5415,4416],[0,0,0,1,1,1,2,2,3,5,6,9,11,15,20,26,34,44,57,72,91,113,141,173,212,260,328,442,670,1131,1993,3411,5520,8560,12720,17107,19383,18042,14358,10702,8408,8801,13404,19086,23743,32355,48644,72287,93309,100000,89342,67147,48839,40293,40608,46354,51935,57542,64675,66785,58979,46218,35115,27809,23525,21137,19850,18870,17532,15809,14160,12859,11785,10715,9560,8355,7172,6060,5039,4109],[0,0,0,1,1,1,2,2,3,4,6,8,11,14,19,25,32,41,53,67,84,106,131,161,197,242,305,412,623,1053,1855,3174,5137,7967,11838,15920,18039,16790,13363,9960,7825,8190,12475,17762,22097,30125,45407,68114,89953,100000,92420,69938,49045,38539,37973,43159,48335,53552,60190,62154,54889,43013,32680,25880,21894,19671,18473,17561,16316,14713,13178,11968,10967,9972,8897,7776,6674,5640,4690,3824],[0,0,0,1,1,1,2,2,3,4,6,8,10,14,18,24,32,41,52,66,83,104,129,159,194,239,301,406,614,1038,1828,3130,5065,7854,11671,15696,17785,16554,13175,9823,7723,8092,12335,17583,21918,29936,45166,67794,89660,100000,93053,71476,51477,41667,41534,46889,52018,56965,63121,64532,56775,44471,33741,26580,22292,19840,18480,17465,16168,14547,13012,11808,10817,9833,8772,7666,6580,5561,4624,3771],[0,0,0,0,1,1,1,2,3,4,5,7,9,12,16,21,27,35,45,57,72,90,112,138,169,207,261,353,534,902,1589,2720,4402,6826,10143,13641,15456,14387,11450,8537,6712,7033,10724,15315,19264,26991,42374,66012,89361,100000,91503,68246,47243,36939,36245,40772,45210,49507,54857,56082,49342,38648,29323,23100,19373,17242,16060,15179,14051,12642,11309,10262,9401,8545,7623,6662,5719,4832,4018,3277],[0,0,0,0,1,1,1,2,2,3,5,6,8,11,15,20,25,33,42,53,67,84,104,128,157,192,243,327,496,837,1475,2525,4086,6336,9415,12662,14347,13354,10629,7924,6230,6528,9954,14216,17884,25115,40222,66121,92671,100000,86885,63544,43861,34288,33645,37846,41966,45955,50920,52058,45801,35875,27219,21442,17983,16005,14908,14090,13043,11735,10497,9526,8726,7932,7076,6184,5308,4486,3730,3042],[0,0,0,0,1,1,1,2,2,3,4,6,8,11,14,18,24,31,40,50,63,79,98,121,148,181,228,308,467,788,1389,2378,3848,5967,8866,11924,13511,12576,10009,7462,5867,6148,9374,13387,16845,23764,39237,68269,97020,100000,83104,59945,41308,32291,31684,35641,39521,43277,47953,49025,43133,33785,25633,20193,16935,15073,14039,13269,12283,11051,9886,8971,8218,7470,6664,5824,4999,4224,3513,2865],[0,0,0,0,1,1,1,2,2,3,4,6,8,11,14,18,24,31,39,50,63,78,97,119,146,179,226,305,461,779,1373,2350,3803,5898,8764,11787,13356,12434,9911,7458,6116,7041,11568,17550,23001,30821,45426,72202,98535,100000,82542,59361,40855,31922,31320,35231,39065,42778,47401,48460,42636,33396,25338,19960,16740,14899,13878,13116,12142,10924,9772,8867,8123,7384,6587,5757,4941,4176,3472,2832],[0,0,0,0,1,1,1,2,2,3,4,6,8,11,14,18,24,31,39,50,63,78,97,119,146,179,226,305,461,779,1373,2350,3803,5898,8765,11794,13404,12675,10790,9827,10828,13967,19090,23584,26579,32388,45932,72322,98554,100000,82540,59359,40854,31921,31319,35230,39064,42777,47400,48459,42634,33395,25337,19960,16740,14899,13877,13115,12141,10924,9771,8867,8123,7384,6587,5757,4941,4176,3472,2831],[0,0,0,0,1,1,1,2,2,3,4,6,8,11,14,18,24,31,39,50,63,78,97,119,146,179,226,305,461,779,1373,2350,3803,5898,8764,11793,13406,12702,10950,10491,12796,18132,25390,30395,31841,35293,47076,72639,98610,100000,82533,59354,40850,31918,31316,35226,39061,42773,47395,48454,42630,33392,25335,19958,16738,14897,13876,13114,12140,10923,9771,8866,8122,7383,6587,5756,4941,4175,3472,2831],[0,0,0,0,1,1,1,2,2,3,4,6,8,11,14,18,24,31,39,50,63,78,97,119,146,179,226,305,461,779,1373,2350,3803,5898,8764,11793,13406,12702,10959,10622,13779,21912,32857,37970,35787,36349,47221,72649,98610,100000,82533,59354,40850,31918,31316,35226,39061,42773,47395,48454,42630,33392,25335,19958,16738,14897,13876,13114,12140,10923,9771,8866,8122,7383,6587,5756,4941,4175,3472,2831],[0,0,0,0,1,1,1,2,2,3,4,6,8,11,14,18,24,31,39,50,63,78,97,119,146,179,226,305,461,779,1373,2350,3803,5898,8764,11793,13412,12817,12174,16583,27329,36192,39834,39550,35953,36357,47221,72649,98610,100000,82533,59354,40850,31918,31316,35226,39061,42773,47395,48454,42630,33392,25335,19958,16738,14897,13876,13114,12140,10923,9771,8866,8122,7383,6587,5756,4941,4175,3472,2831],[0,0,0,0,1,1,1,2,2,3,4,6,8,11,14,18,24,31,39,50,63,78,97,119,146,179,226,305,461,779,1373,2350,3803,5898,8771,11903,14341,16998,22142,29174,35756,39181,40396,39606,35956,36357,47221,72649,98610,100000,82533,59354,40850,31918,31316,35226,39061,42773,47395,48454,42630,33392,25335,19958,16738,14897,13876,13114,12140,10923,9771,8866,8122,7383,6587,5756,4941,4175,3472,2831],[0,0,0,0,1,1,1,2,2,3,4,6,8,11,14,18,24,31,39,50,63,78,97,119,146,179,226,305,462,781,1388,2431,4140,6987,11497,17182,22255,26182,30392,34910,38843,40467,40811,39710,35976,36360,47221,72649,98610,100000,82533,59354,40850,31918,31316,35226,39061,42773,47395,48454,42630,33392,25335,19958,16738,14897,13876,13114,12140,10923,9771,8866,8122,7383,6587,5756,4941,4175,3472,2831],[0,0,0,0,1,1,1,2,2,3,4,6,8,11,14,18,24,31,39,50,63,78,97,119,147,183,237,336,542,970,1788,3203,5497,9155,14647,21346,27262,31658,35840,39840,42901,43505,42879,40990,36696,36728,47390,72715,98629,100000,82528,59349,40846,31915,31313,35223,39057,42769,47390,48450,42626,33388,25332,19956,16737,14896,13874,13113,12139,10922,9770,8865,8121,7382,6586,5756,4940,4175,3471,2831],[0,0,0,0,1,1,1,2,2,3,4,6,8,11,14,18,24,31,39,50,63,78,97,119,147,183,237,336,542,970,1800,3421,7371,16914,30074,36073,34012,33143,35997,39848,42902,43505,42879,40990,36696,36728,47390,72716,98629,100000,82528,59349,40846,31915,31313,35223,39057,42769,47390,48450,42626,33388,25332,19956,16737,14896,13874,13113,12139,10922,9770,8865,8121,7382,6586,5756,4940,4175,3471,2831],[0,0,0,0,1,1,1,2,2,3,4,6,8,11,14,18,24,31,39,50,63,78,97,119,148,187,260,433,874,1899,3918,7358,13341,24294,37512,42185,38106,35380,36993,40210,43009,43531,42884,40991,36696,36728,47390,72716,98629,100000,82528,59349,40846,31915,31313,35223,39057,42769,47390,48450,42626,33388,25332,19956,16737,14896,13874,13113,12139,10922,9770,8865,8121,7382,6586,5756,4940,4175,3471,2831],[0,0,0,0,1,1,1,2,2,3,4,6,8,11,14,18,24,31,39,50,63,78,97,119,148,187,260,433,877,1971,4733,11680,24103,36879,44422,43967,38322,35392,36993,40210,43009,43531,42884,40991,36696,36728,47390,72716,98629,100000,82528,59349,40846,31915,31313,35223,39057,42769,47390,48450,42626,33388,25332,19956,16737,14896,13874,13113,12139,10922,9770,8865,8121,7382,6586,5756,4940,4175,3471,2831],[0,0,0,0,1,1,1,2,2,3,4,6,8,11,14,18,24,31,39,50,63,78,97,120,148,192,297,631,1656,4238,9620,19473,33295,44900,49601,46440,39196,35620,37037,40216,43009,43531,42884,40991,36696,36728,47390,72715,98629,100000,82528,59349,40846,31915,31313,35223,39057,42769,47390,48450,42626,33388,25332,19956,16737,14896,13874,13113,12139,10922,9770,8865,8121,7382,6586,5756,4940,4175,3471,2831],[0,0,0,0,1,1,1,2,2,3,4,6,8,11,14,18,24,31,39,50,63,78,97,120,148,192,299,677,2175,7170,17885,31121,41502,47791,50110,46485,39198,35620,37037,40216,43009,43531,42884,40991,36696,36728,47390,72715,98629,100000,82528,59349,40846,31915,31313,35223,39057,42769,47390,48450,42626,33388,25332,19956,16737,14896,13874,13113,12139,10922,9770,8865,8121,7382,6586,5756,4940,4175,3471,2831],[0,0,0,0,1,1,1,2,2,3,4,6,8,11,14,18,24,31,39,52,74,138,340,897,2129,4208,6773,8980,10646,14043,22320,33398,42432,48093,50188,46501,39200,35621,37037,40216,43009,43531,42884,40991,36696,36728,47390,72716,98629,100000,82528,59349,40846,31915,31313,35223,39057,42769,47390,48450,42626,33388,25332,19956,16737,14896,13874,13113,12139,10922,9770,8865,8121,7382,6586,5756,4940,4175,3471,2831],[0,0,0,0,1,1,1,2,2,3,4,6,8,11,14,19,29,52,110,256,585,1248,2434,4332,7024,10267,13290,15068,15586,17526,24454,34533,42957,48304,50261,46523,39206,35622,37038,40216,43009,43531,42884,40991,36696,36728,47390,72716,98629,100000,82528,59349,40846,31915,31313,35223,39057,42769,47390,48450,42626,33388,25332,19956,16737,14896,13874,13113,12139,10922,9770,8865,8121,7382,6586,5756,4940,4175,3471,2831],[0,0,0,0,1,1,1,2,2,3,4,6,8,11,14,20,31,67,198,635,1827,4341,8284,12735,16193,17866,18073,17355,16417,17755,24502,34541,42958,48304,50261,46523,39206,35622,37038,40216,43009,43531,42884,40991,36696,36728,47390,72715,98629,100000,82528,59349,40846,31915,31313,35223,39057,42769,47390,48450,42626,33388,25332,19956,16737,14896,13874,13113,12139,10922,9770,8865,8121,7382,6586,5756,4940,4175,3471,2831],[2,3,6,10,17,28,45,70,108,162,238,341,478,655,879,1152,1481,1882,2418,3288,4928,7881,12235,17045,20787,22654,22950,22209,21140,22246,28674,38329,46319,51219,52732,48571,40864,36934,38052,40982,43573,43937,43169,41186,36827,36812,47441,72742,98638,100000,82525,59345,40843,31912,31309,35218,39052,42763,47384,48443,42621,33384,25329,19953,16734,14894,13873,13111,12137,10920,9768,8864,8120,7381,6585,5755,4940,4174,3471,2830],[2,3,6,10,17,28,45,70,108,162,238,341,479,660,893,1194,1588,2129,2936,4275,6628,10532,15974,21820,26305,28425,28412,26888,24767,24791,30290,39257,46802,51446,52829,48608,40877,36938,38053,40982,43573,43937,43169,41186,36827,36812,47441,72742,98638,100000,82525,59345,40843,31912,31309,35218,39052,42763,47384,48443,42621,33384,25329,19953,16734,14894,13873,13111,12137,10920,9768,8864,8120,7381,6585,5755,4940,4174,3471,2831],[2,3,6,10,17,28,46,72,112,169,251,365,521,731,1011,1383,1883,2574,3588,5199,7897,12222,18156,24550,29616,32318,32848,31789,30014,30235,35765,44593,51841,56060,56923,52130,43815,39312,39911,42391,44608,44673,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[2,3,6,10,17,28,46,72,112,169,251,365,521,731,1011,1383,1883,2574,3588,5199,7898,12226,18175,24621,29842,32924,34232,34466,34407,36350,42984,51822,57981,60483,59626,53531,44430,39541,39984,42410,44613,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[2,3,6,10,17,28,46,72,112,169,251,365,521,731,1011,1383,1883,2574,3588,5199,7899,12231,18194,24691,30064,33516,35562,36991,38458,41836,49259,57884,62926,63890,61608,54505,44835,39683,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[2,3,6,10,17,28,46,72,112,169,251,365,521,731,1012,1386,1896,2621,3734,5593,8823,14117,21546,29877,37049,41705,43921,44420,44204,45706,51528,59042,63441,64089,61675,54525,44840,39684,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[2,3,6,10,17,28,46,72,112,169,251,365,521,731,1012,1391,1920,2724,4092,6594,11071,18175,27435,36744,43484,46553,46856,45847,44762,45882,51572,59051,63442,64089,61675,54525,44840,39684,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[2,3,6,10,17,28,46,72,112,169,251,365,521,731,1012,1391,1920,2726,4110,6751,11954,21288,34309,46266,51755,51057,48394,46177,44807,45885,51573,59051,63442,64089,61675,54525,44840,39684,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[2,3,6,10,17,28,46,72,112,169,251,365,521,731,1013,1395,1952,2911,4883,9051,16848,28734,42411,52569,55261,52452,48791,46258,44818,45887,51573,59051,63442,64089,61675,54525,44840,39684,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[2,3,6,10,17,28,46,72,112,169,251,365,521,731,1013,1395,1959,3127,7167,17978,29742,35619,43770,52668,55264,52452,48791,46258,44818,45887,51573,59051,63442,64089,61675,54525,44840,39684,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[2,3,6,10,17,28,46,72,112,169,253,372,544,796,1177,1771,2734,4558,9540,21513,34472,41301,49900,58608,60432,56490,51625,48044,45829,46400,51807,59147,63478,64101,61679,54525,44840,39684,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[2,3,6,10,17,28,46,72,112,169,253,372,544,796,1177,1771,2734,4559,9552,21615,35039,43362,54796,66202,68123,61578,53822,48663,45943,46414,51808,59147,63478,64101,61679,54525,44840,39684,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[2,3,6,10,17,28,46,72,112,169,253,372,544,797,1183,1792,2799,4740,10001,22600,36955,46666,59845,73039,76328,70304,62046,55531,51026,49748,53746,60145,63933,64285,61745,54546,44846,39686,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[2,3,6,10,17,28,46,72,112,169,253,372,544,797,1183,1794,2812,4805,10254,23391,38954,50750,66588,82038,86037,78771,68015,58932,52593,50331,53921,60187,63942,64287,61745,54546,44846,39686,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[2,3,6,10,17,28,46,72,112,169,253,372,544,797,1183,1795,2845,5204,12778,31691,53130,63325,72382,83425,86210,78782,68015,58932,52593,50331,53921,60187,63942,64287,61745,54546,44846,39686,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[2,3,6,10,17,28,46,72,112,171,261,420,760,1564,3321,6476,10896,16081,24318,41307,59423,66560,73688,83839,86313,78802,68018,58933,52593,50331,53921,60187,63942,64287,61745,54546,44846,39686,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[2,4,8,19,51,144,383,930,2003,3787,6260,9054,11540,13239,14290,15417,17218,19958,26381,42259,59804,66692,73728,83849,86315,78803,68018,58933,52593,50331,53921,60187,63942,64287,61745,54546,44846,39686,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[30,60,116,217,397,720,1299,2318,4009,6552,9895,13608,16982,19439,21026,22396,24112,26452,32214,47255,63885,69870,76088,85520,87443,79529,68464,59194,52738,50408,53961,60206,63950,64290,61747,54547,44846,39686,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[49,100,197,370,674,1196,2078,3532,5810,9095,13313,17982,22311,25620,27851,29570,31291,33292,38417,52611,68287,73315,78654,87340,88672,80319,68947,59475,52894,50491,54002,60226,63960,64294,61748,54548,44846,39686,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[55,117,244,489,947,1768,3173,5443,8850,13508,19155,25037,30079,33423,34999,35542,35843,36455,40422,53770,68898,73609,78783,87392,88691,80325,68949,59476,52895,50491,54002,60226,63960,64294,61748,54548,44846,39686,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[55,121,259,546,1131,2285,4418,8026,13470,20625,28601,35837,40719,42453,41601,39701,38099,37510,40847,53918,68942,73620,78785,87392,88691,80325,68949,59476,52895,50491,54002,60226,63960,64294,61748,54548,44846,39686,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[2890,4739,6973,9258,11221,12711,14033,15939,19282,24434,30829,37001,41261,42678,41685,39728,38107,37512,40848,53918,68942,73620,78785,87392,88691,80325,68949,59476,52895,50491,54002,60226,63960,64294,61748,54548,44846,39686,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[7313,9912,12865,15793,18279,20135,21637,23524,26649,31402,37247,42758,46289,46955,45228,42586,40352,39229,42127,54846,69597,74071,79087,87589,88816,80402,68996,59503,52910,50500,54007,60229,63961,64295,61749,54548,44846,39686,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[7376,10222,14013,19002,25051,30928,34625,35326,34747,35598,38889,43243,46398,46973,45230,42586,40352,39229,42127,54846,69597,74071,79087,87589,88816,80402,68996,59503,52910,50500,54007,60229,63961,64295,61749,54548,44846,39686,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[8436,12262,17506,24322,32258,39612,43935,44204,42277,41280,42703,45520,47607,47545,45470,42676,40382,39238,42129,54846,69598,74071,79087,87589,88816,80402,68996,59503,52910,50500,54007,60229,63961,64295,61749,54548,44846,39686,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[8442,12289,17613,24680,33271,42017,48732,52250,53620,54720,56087,56723,55489,52206,47787,43644,40721,39338,42154,54851,69598,74071,79087,87589,88816,80402,68996,59503,52910,50500,54007,60229,63961,64295,61749,54548,44846,39686,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[8469,12393,17945,25570,35279,45833,54838,60475,62951,63632,63254,61577,58257,53535,48324,43827,40774,39351,42156,54852,69599,74071,79087,87589,88816,80402,68996,59503,52910,50500,54007,60229,63961,64295,61749,54548,44846,39686,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[8692,12868,18869,27219,37970,49851,60330,67343,70810,71863,71143,68495,63810,57613,51065,45513,41723,39839,42387,54951,69638,74085,79092,87590,88816,80402,68996,59503,52910,50500,54007,60229,63961,64295,61749,54548,44846,39686,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[8692,12868,18872,27260,38375,52110,67499,80297,84135,79666,73745,68989,63863,57616,51065,45513,41723,39839,42387,54951,69638,74085,79092,87590,88816,80402,68996,59503,52910,50500,54007,60229,63961,64295,61749,54548,44846,39686,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[8734,13023,19348,28474,40933,56574,73947,88006,91765,85918,77986,71370,64970,58042,51201,45548,41731,39841,42387,54951,69638,74085,79092,87590,88816,80402,68996,59503,52910,50500,54007,60229,63961,64295,61749,54548,44846,39686,40026,42421,44615,44674,43676,41524,37045,36947,47519,72781,98651,100000,82521,59340,40839,31908,31305,35213,39045,42756,47377,48435,42614,33378,25325,19950,16732,14891,13870,13109,12135,10919,9767,8863,8119,7380,6584,5754,4939,4174,3470,2830],[8690,12983,19550,30251,47779,71139,91516,100000,96247,86608,77733,71015,64636,57744,50938,45314,41516,39636,42169,54669,69280,73705,78686,87140,88360,79989,68641,59197,52638,50240,53729,59919,63632,63965,61431,54268,44616,39482,39820,42203,44386,44445,43452,41311,36854,36757,47275,72407,98144,99486,82096,59035,40629,31744,31144,35032,38845,42537,47133,48186,42395,33207,25195,19847,16646,14815,13799,13042,12073,10862,9717,8817,8077,7342,6550,5724,4914,4152,3453,2816],[8553,13082,20030,31099,48621,71473,91389,100000,96751,87319,77874,70011,62457,54711,47438,41619,37752,35821,37982,49165,62278,66247,70722,78320,79416,71893,61693,53205,47310,45155,48291,53854,57191,57490,55213,48775,40100,35486,35790,37931,39893,39946,39054,37129,33124,33036,42490,65078,88210,89416,73787,53060,36516,28531,27992,31486,34913,38231,42362,43309,38103,29846,22644,17838,14961,13315,12402,11722,10851,9763,8733,7925,7259,6599,5887,5145,4416,3732,3103,2531],[8109,12411,19030,29639,46586,69049,89470,100000,99716,93080,84947,76434,66840,56716,47553,40606,36218,34091,36039,46613,59035,62797,67038,74241,75280,68148,58480,50434,44846,42803,45776,51049,54212,54496,52337,46234,38011,33637,33926,35955,37815,37865,37020,35195,31399,31316,40277,61688,83615,84759,69943,50296,34615,27045,26534,29846,33094,36240,40156,41053,36119,28291,21465,16909,14182,12622,11756,11111,10286,9254,8278,7512,6881,6255,5581,4877,4186,3537,2942,2399],[7941,12154,18636,29027,45633,67679,87872,98796,100000,96225,91915,86815,78524,66914,54454,44122,37386,34058,35481,45689,57821,61498,65651,72704,73722,66737,57269,49390,43918,41917,44828,49992,53090,53368,51254,45277,37224,32941,33223,35211,37032,37082,36253,34467,30749,30667,39443,60411,81885,83004,68496,49255,33898,26485,25984,29228,32409,35490,39325,40203,35371,27705,21021,16559,13888,12360,11513,10881,10073,9063,8107,7357,6739,6126,5465,4776,4099,3464,2881,2349],[7845,12022,18447,28722,45101,66850,86914,98111,100000,97155,93848,89782,82571,72028,60485,50777,44302,40870,41803,51052,62022,64723,67868,73863,74087,66662,56946,48883,43255,41079,43734,48626,51555,51777,49702,43893,36081,31926,32196,34121,35885,35933,35130,33399,29796,29717,38221,58539,79347,80432,66373,47729,32848,25665,25179,28323,31405,34390,38106,38958,34275,26847,20369,16046,13458,11977,11156,10544,9761,8782,7856,7129,6530,5936,5296,4628,3972,3357,2791,2276],[7845,12022,18447,28722,45101,66850,86914,98111,100000,97155,93848,89786,82593,72128,60861,51929,47162,46647,51293,63727,75788,76879,76597,78959,76507,67596,57239,48957,43270,41082,43734,48626,51555,51777,49702,43893,36081,31926,32196,34121,35885,35933,35130,33399,29796,29717,38221,58539,79347,80432,66373,47729,32848,25665,25179,28323,31405,34390,38106,38958,34275,26847,20369,16046,13458,11977,11156,10544,9761,8782,7856,7129,6530,5936,5296,4628,3972,3357,2791,2276],[7845,12021,18445,28720,45098,66845,86907,98106,100000,97175,93928,90022,83191,73457,63476,56493,54240,56399,63231,76714,88344,87667,84834,84547,79875,69400,58096,49318,43404,41124,43745,48626,51551,51774,49698,43890,36078,31923,32194,34119,35883,35930,35127,33396,29793,29715,38218,58535,79341,80426,66368,47725,32845,25663,25177,28320,31403,34387,38103,38955,34272,26845,20368,16045,13457,11976,11155,10543,9760,8781,7855,7128,6530,5935,5295,4628,3972,3357,2791,2276],[7843,12019,18442,28715,45090,66835,86896,98097,100000,97191,93972,90110,83348,73719,63893,57130,55180,57747,65108,79254,91688,91954,90178,91028,87522,78179,67901,59972,54667,52707,55334,59908,62238,61623,58530,51597,42622,37328,36537,37514,38464,37839,36501,34357,30447,30147,38493,58700,79433,80474,66392,47736,32850,25663,25175,28316,31397,34381,38095,38947,34265,26839,20363,16042,13454,11974,11153,10541,9758,8780,7853,7127,6528,5934,5294,4627,3971,3356,2791,2276],[7843,12019,18442,28715,45090,66835,86896,98097,100000,97191,93972,90110,83349,73723,63902,57151,55226,57838,65283,79575,92249,92889,91665,93281,90778,82667,73801,67367,63505,62781,66283,71256,73454,72194,68031,59741,49278,42516,40393,40247,40311,39030,37233,34786,30687,30274,38558,58732,79448,80480,66394,47737,32850,25664,25175,28316,31397,34381,38095,38947,34265,26839,20363,16042,13454,11974,11153,10541,9758,8780,7853,7127,6528,5934,5294,4627,3971,3356,2791,2276],[7843,12019,18442,28715,45090,66835,86896,98097,100000,97191,93972,90110,83349,73723,63902,57151,55226,57838,65286,79593,92330,93187,92583,95648,95889,91912,87806,85138,82391,79592,78816,79082,77547,73987,68689,59943,49330,42527,40395,40247,40311,39030,37233,34786,30687,30274,38558,58732,79448,80480,66394,47737,32850,25664,25175,28316,31397,34381,38095,38947,34265,26839,20363,16042,13454,11974,11153,10541,9758,8780,7853,7127,6528,5934,5294,4627,3971,3356,2791,2276],[7816,11978,18379,28617,44937,66608,86601,97764,99661,96862,93653,89804,83066,73473,63685,56957,55038,57642,65065,79323,92021,92906,92500,96386,99000,99413,100000,98895,93218,85498,80964,79478,77412,73753,68458,59739,49163,42383,40258,40110,40174,38897,37106,34668,30583,30172,38427,58533,79178,80207,66169,47575,32739,25577,25090,28220,31290,34264,37966,38814,34149,26748,20294,15987,13408,11933,11115,10505,9725,8750,7827,7102,6506,5914,5276,4611,3958,3345,2781,2268],[7105,10888,16706,26012,40846,60544,78717,88864,90588,88044,85127,81629,75504,66784,57888,51772,50028,52395,59142,72107,83670,84565,84488,88783,92720,95551,98921,100000,95102,86380,79490,75511,71840,67581,62388,54341,44695,38526,36593,36459,36517,35356,33728,31512,27799,27425,34929,53204,71970,72905,60145,43244,29758,23248,22806,25651,28442,31145,34510,35281,31040,24313,18447,14532,12188,10847,10103,9549,8839,7953,7114,6456,5914,5376,4796,4191,3598,3040,2528,2061],[6596,10108,15510,24149,37921,56208,73080,82500,84101,81739,79031,75783,70097,62002,53742,48066,46449,48657,54956,67089,78058,79374,80160,85423,90640,94772,98885,100000,94652,85131,77148,72091,67726,63209,58105,50513,41514,35772,33974,33848,33902,32824,31313,29255,25808,25461,32427,49394,66816,67685,55838,40147,27627,21583,21173,23814,26405,28914,32038,32754,28817,22572,17126,13491,11315,10070,9380,8865,8206,7384,6605,5993,5490,4991,4452,3891,3340,2822,2347,1914],[6175,9463,14520,22608,35501,52621,68415,77234,78733,76521,73986,70946,65623,58044,50312,44998,43484,45552,51451,62816,73108,74404,75304,80594,86183,91243,96826,100000,97133,89822,82922,77547,71814,65432,58538,49727,40141,34084,32052,31779,31768,30738,29316,27388,24161,23836,30358,46241,62551,63364,52274,37585,25864,20206,19821,22294,24720,27069,29993,30664,26978,21131,16033,12630,10593,9427,8781,8299,7683,6912,6183,5611,5140,4672,4168,3643,3127,2642,2197,1792],[6070,9301,14272,22222,34895,51722,67247,75916,77388,75215,72723,69735,64503,57053,49453,44229,42742,44774,50572,61744,71861,73138,74034,79268,84856,90053,96010,100000,98596,93397,89000,86067,82172,76525,69068,58630,46844,38516,34553,32896,32035,30567,28954,26969,23764,23433,29840,45452,61483,62283,51382,36943,25422,19861,19483,21913,24298,26607,29481,30140,26517,20771,15759,12414,10412,9266,8631,8157,7551,6794,6078,5515,5052,4592,4097,3581,3073,2597,2160,1761],[6052,9275,14231,22158,34795,51575,67056,75699,77168,75001,72516,69536,64319,56891,49312,44103,42620,44647,50428,61568,71657,72931,73827,79053,84640,89857,95872,100000,98873,94153,90494,88615,86110,82130,76462,67710,57235,49598,45574,43125,40898,37736,34367,30780,26266,24954,30671,45816,61557,62222,51287,36859,25358,19807,19428,21851,24229,26531,29397,30054,26442,20711,15714,12379,10382,9240,8607,8134,7530,6775,6060,5499,5038,4579,4085,3570,3065,2590,2153,1756],[6049,9270,14225,22148,34779,51550,67024,75663,77131,74965,72481,69503,64288,56864,49289,44082,42600,44625,50404,61539,71622,72896,73791,79015,84600,89818,95840,100000,98969,94487,91338,90416,89459,87615,84402,77879,68766,61177,55870,51233,46551,41225,36271,31697,26654,25094,30708,45810,61532,62193,51262,36841,25346,19798,19419,21841,24217,26518,29383,30040,26429,20701,15707,12373,10377,9236,8602,8130,7526,6772,6057,5497,5035,4577,4083,3569,3063,2588,2152,1755],[6049,9270,14225,22148,34779,51550,67024,75663,77131,74965,72481,69503,64288,56864,49289,44082,42600,44625,50404,61539,71622,72896,73791,79015,84600,89818,95840,100000,98969,94487,91338,90416,89462,87643,84597,78816,71905,68505,67795,64757,57241,47115,38532,32302,26767,25109,30709,45810,61532,62193,51262,36841,25346,19798,19419,21841,24217,26518,29383,30040,26429,20701,15707,12373,10377,9236,8602,8130,7526,6772,6057,5497,5035,4577,4083,3569,3063,2588,2152,1755],[6049,9269,14223,22145,34774,51544,67015,75654,77121,74955,72472,69494,64280,56857,49282,44077,42594,44619,50398,61531,71613,72887,73782,79005,84589,89806,95830,100000,99018,94722,92121,92463,93763,94930,94567,89835,81745,75603,71930,66701,57977,47338,38584,32310,26765,25106,30705,45804,61524,62186,51256,36837,25343,19795,19417,21838,24214,26515,29380,30036,26426,20699,15705,12372,10376,9234,8601,8129,7525,6771,6057,5496,5035,4577,4083,3568,3063,2588,2152,1755],[5768,8839,13563,21117,33160,49152,63905,72142,73542,71477,69109,66269,61297,54218,46995,42031,40617,42549,48059,58678,68298,69532,70443,75569,81216,86815,93608,99096,100000,97720,96553,97281,97878,97515,95306,89007,79885,73089,69046,63789,55353,45162,36800,30812,25523,23941,29280,43678,58669,59299,48877,35127,24166,18876,18515,20825,23090,25284,28016,28642,25199,19738,14976,11797,9894,8806,8202,7752,7176,6457,5776,5241,4801,4364,3893,3403,2921,2468,2052,1674],[5316,8146,12499,19462,30561,45298,58895,66487,67777,65873,63691,61074,56492,49967,43311,38736,37433,39213,44292,54078,62944,64082,64921,69645,74853,80056,86662,93277,97883,100000,99201,95868,92440,90346,87894,82034,73623,67359,63633,58789,51013,41622,33915,28396,23522,22064,26985,40254,54069,54651,45045,32373,22272,17397,17064,19192,21280,23302,25820,26397,23224,18191,13802,10873,9119,8116,7559,7144,6614,5950,5323,4830,4425,4022,3588,3136,2692,2275,1891,1542],[4840,7417,11381,17720,27826,41245,53624,60537,61711,59978,57991,55608,51436,45496,39435,35270,34083,35704,40328,49238,57311,58347,59111,63412,68156,72918,79157,86317,93642,99682,100000,93656,86626,82818,80102,74699,67034,61331,57938,53528,46448,37897,30880,25855,21417,20089,24570,36652,49231,49760,41014,29476,20279,15840,15537,17475,19376,21217,23509,24034,21146,16563,12567,9900,8303,7389,6883,6505,6022,5418,4846,4398,4029,3662,3267,2855,2451,2071,1722,1404],[4716,7227,11090,17267,27114,40189,52252,58988,60132,58443,56507,54185,50120,44332,38426,34367,33211,34790,39296,47979,55847,56860,57615,61828,66496,71225,77467,84721,92294,98821,100000,94902,89282,86826,85295,80834,73722,68009,64066,58757,50639,41049,33058,27203,22148,20340,24371,35941,48084,48539,39988,28732,19764,15436,15140,17028,18880,20674,22908,23420,20605,16139,12245,9646,8090,7200,6707,6338,5868,5279,4722,4285,3926,3568,3183,2782,2388,2018,1678,1368],[4716,7227,11090,17267,27114,40189,52252,58988,60132,58443,56507,54185,50120,44332,38426,34367,33211,34790,39296,47979,55847,56860,57615,61828,66496,71225,77467,84721,92294,98821,100000,94903,89309,87073,86642,85271,82533,78554,71671,62064,51505,41185,33071,27204,22148,20340,24371,35941,48084,48539,39988,28731,19764,15436,15140,17028,18880,20674,22908,23419,20605,16139,12245,9646,8090,7200,6707,6338,5868,5279,4722,4285,3926,3568,3183,2782,2388,2018,1678,1368],[4708,7215,11071,17238,27069,40123,52166,58890,60033,58346,56414,54095,50037,44258,38362,34310,33156,34733,39231,47900,55754,56766,57519,61725,66385,71107,77339,84582,92152,98703,100000,95248,90426,89582,91135,91878,90574,86677,78489,66816,54250,42491,33571,27345,22164,20319,24333,35882,48004,48459,39922,28684,19731,15410,15115,16999,18848,20640,22870,23381,20570,16112,12225,9630,8077,7188,6695,6328,5858,5271,4715,4278,3919,3562,3178,2778,2384,2015,1675,1366],[4708,7214,11070,17236,27065,40117,52159,58882,60025,58339,56406,54088,50030,44252,38357,34305,33152,34728,39226,47893,55747,56759,57512,61717,66377,71098,77329,84571,92140,98692,100000,95298,90653,90308,92964,95578,96615,94644,86977,74126,59337,45352,34871,27821,22303,20350,24337,35878,47998,48452,39916,28680,19728,15408,15113,16997,18846,20637,22867,23378,20568,16110,12223,9629,8076,7187,6695,6327,5857,5270,4714,4278,3919,3562,3178,2777,2384,2014,1675,1366],[4512,6914,10610,16519,25940,38450,49991,56435,57530,55914,54062,51840,47951,42413,36763,32880,31774,33285,37596,45903,53430,54400,55121,59152,63618,68143,74115,81056,88311,94593,95863,91433,87262,87707,91851,96718,100000,99055,90694,76062,59546,44578,33781,26755,21394,19507,23325,34387,46003,46439,38257,27488,18908,14768,14485,16291,18063,19779,21916,22406,19713,15441,11715,9229,7740,6889,6416,6064,5614,5051,4518,4100,3756,3414,3046,2662,2285,1931,1605,1309],[4300,6589,10110,15742,24719,36640,47638,53779,54822,53283,51517,49400,45694,40417,35033,31332,30278,31719,35829,43761,51023,52331,54260,61104,70657,81415,91608,97950,100000,99540,95673,88670,83581,83671,87543,92167,95294,94393,86425,72482,56743,42480,32191,25496,20387,18589,22228,32769,43838,44253,36457,26194,18018,14073,13803,15524,17213,18848,20885,21351,18785,14714,11164,8794,7376,6564,6114,5779,5349,4813,4305,3907,3579,3253,2902,2536,2177,1840,1530,1248],[3864,5921,9085,14145,22212,32923,42805,48323,49261,47877,46291,44389,41059,36317,31479,28154,27207,28501,32194,39321,45849,47037,48863,55450,65440,78103,91195,99296,100000,95898,88875,80602,75311,75216,78666,82818,85627,84818,77658,65129,50987,38170,28925,22910,18319,16703,19973,29444,39391,39764,32758,23537,16190,12645,12403,13949,15466,16936,18766,19185,16879,13221,10031,7902,6627,5898,5494,5193,4807,4325,3869,3511,3216,2923,2608,2279,1956,1653,1375,1121],[3502,5366,8234,12821,20133,29842,38799,43800,44650,43396,41958,40234,37216,32918,28533,25519,24660,25833,29181,35641,41557,42636,44300,50329,59667,72089,86116,96683,100000,96428,87555,76793,69707,68581,71385,75078,77613,76879,70389,59033,46214,34598,26218,20765,16604,15140,18103,26688,35704,36042,29692,21334,14675,11461,11242,12643,14019,15351,17010,17390,15300,11984,9092,7163,6007,5346,4980,4706,4357,3920,3507,3182,2915,2650,2364,2066,1773,1498,1246,1016],[3265,5004,7678,11954,18772,27824,36176,40839,41631,40462,39121,37514,34699,30692,26603,23793,22993,24086,27208,33231,38748,39754,41318,47038,56233,69314,85064,97191,100000,94125,83344,72051,65071,63953,66559,70002,72365,71681,65630,55041,43090,32258,24445,19361,15481,14116,16879,24884,33290,33605,27685,19891,13683,10687,10482,11789,13071,14313,15859,16214,14265,11173,8478,6678,5601,4985,4643,4388,4062,3655,3269,2967,2718,2470,2204,1926,1653,1397,1162,947],[3238,4963,7615,11856,18618,27596,35880,40505,41290,40131,38801,37207,34415,30441,26386,23599,22806,23896,27030,33178,39225,41599,45434,53519,63725,75664,88888,98614,100000,93582,82710,71469,64539,63430,66015,69429,71773,71094,65093,54591,42737,31994,24245,19203,15355,14001,16741,24680,33017,33330,27458,19729,13571,10599,10396,11692,12964,14196,15730,16081,14148,11082,8408,6624,5555,4944,4605,4352,4029,3625,3243,2943,2696,2450,2186,1910,1640,1386,1152,940],[3078,4717,7238,11270,17697,26231,34105,38501,39248,38146,36883,35368,32718,28948,25110,22493,21799,22942,26094,32205,38335,41101,45372,53764,64185,76181,89233,98721,100000,93587,82718,71357,64046,62301,64161,66931,68810,67924,62066,51993,40674,30435,23056,18257,14597,13309,15913,23459,31384,31681,26100,18753,12900,10075,9882,11114,12323,13494,14952,15286,13448,10534,7992,6296,5280,4700,4377,4137,3830,3446,3082,2797,2562,2329,2078,1816,1559,1317,1095,893],[2967,4546,6976,10862,17056,25281,32870,37107,37827,36765,35547,34088,31534,27900,24201,21678,21010,22111,25150,31039,36947,39613,43729,51818,61869,73498,86424,96679,100000,95762,85281,72384,63252,60464,61913,64517,66319,65465,59819,50110,39201,29333,22222,17596,14068,12827,15337,22610,30248,30534,25155,18074,12432,9710,9524,10711,11876,13005,14410,14732,12961,10152,7703,6068,5089,4529,4219,3987,3691,3321,2971,2696,2469,2245,2003,1750,1502,1269,1056,861],[2838,4350,6674,10392,16319,24188,31448,35502,36191,35175,34010,32614,30170,26693,23154,20741,20101,21155,24062,29697,35350,37901,41844,49611,59354,70882,84166,95418,100000,96426,85600,71761,61694,58264,59345,61749,63454,62634,57232,47943,37506,28065,21261,16835,13460,12272,14674,21632,28940,29214,24067,17292,11895,9290,9112,10248,11363,12443,13787,14095,12401,9713,7370,5806,4869,4333,4036,3815,3531,3177,2842,2579,2363,2148,1916,1674,1437,1215,1010,824],[2688,4120,6321,9842,15455,22909,29785,33624,34277,33314,32211,30889,28574,25281,21929,19644,19038,20036,22789,28126,33480,35901,39672,47228,57161,69691,84461,96418,100000,94502,82382,68336,58502,55192,56207,58482,60098,59321,54205,45407,35522,26580,20136,15945,12748,11623,13898,20488,27409,27668,22794,16378,11266,8799,8630,9706,10762,11785,13058,13350,11745,9200,6980,5499,4612,4104,3823,3613,3345,3009,2692,2443,2238,2034,1815,1586,1361,1150,957,780],[2584,3959,6075,9459,14854,22017,28625,32315,32942,32017,30957,29686,27462,24297,21076,18879,18297,19256,21902,27031,32177,34503,38128,45391,55003,67808,84949,98986,100000,91705,79248,65678,56225,53043,54019,56206,57758,57012,52095,43640,34139,25546,19352,15324,12252,11170,13357,19690,26342,26591,21907,15740,10827,8456,8294,9328,10343,11326,12549,12830,11288,8841,6708,5284,4432,3944,3674,3472,3214,2892,2587,2348,2151,1955,1744,1524,1308,1106,919,750],[2463,3774,5792,9018,14160,20989,27289,30807,31404,30523,29512,28300,26180,23163,20092,17998,17443,18357,20880,25769,30676,32901,36401,43510,53223,66573,84485,99065,100000,90856,77415,63363,53824,50616,51505,53583,55062,54350,49663,41602,32545,24353,18449,14609,11680,10649,12733,18771,25112,25350,20884,15005,10322,8061,7907,8893,9860,10797,11964,12231,10761,8429,6395,5038,4225,3760,3503,3310,3064,2757,2466,2238,2050,1864,1663,1453,1247,1054,876,715],[2324,3561,5465,8509,13361,19804,25749,29068,29632,28800,27846,26703,24702,21855,18958,16982,16458,17321,19701,24316,28951,31080,34494,41532,51451,65348,83866,98894,100000,90412,76144,61420,51473,47989,48659,50571,51956,51283,46860,39254,30708,22978,17407,13784,11021,10048,12014,17712,23695,23919,19705,14158,9739,7606,7460,8391,9304,10188,11288,11541,10153,7953,6034,4753,3987,3548,3305,3123,2891,2602,2327,2112,1934,1758,1569,1371,1177,994,827,674],[2188,3353,5145,8011,12579,18645,24241,27366,27897,27114,26216,25140,23256,20576,17848,15988,15495,16307,18548,22892,27257,29261,32475,39102,48485,62020,81426,98721,100000,87915,72298,57886,48462,45180,45811,47611,48915,48281,44117,36956,28911,21633,16388,12977,10375,9460,11311,16675,22307,22519,18551,13329,9169,7161,7024,7900,8759,9591,10627,10865,9559,7487,5681,4475,3753,3340,3111,2941,2722,2449,2191,1988,1821,1655,1477,1291,1108,936,778,635],[2073,3177,4875,7591,11920,17668,22971,25932,26435,25693,24842,23822,22037,19498,16912,15150,14683,15452,17576,21692,25828,27727,30773,37053,45961,58994,78529,97461,100000,86598,69479,54986,45931,42812,43410,45115,46351,45750,41804,35019,27395,20499,15529,12297,9832,8964,10718,15801,21138,21339,17579,12631,8688,6786,6656,7486,8300,9088,10070,10296,9058,7095,5383,4241,3557,3165,2948,2786,2579,2321,2076,1884,1726,1569,1400,1223,1050,887,738,602],[2027,3106,4767,7422,11654,17274,22459,25354,25846,25120,24288,23291,21546,19063,16536,14813,14357,15112,17195,21233,25302,27207,30268,36546,45464,58504,77996,96985,100000,87432,71164,57331,48627,45515,45834,47079,47770,46642,42278,35214,27423,20437,15413,12150,9678,8796,10494,15455,20670,20864,17188,12349,8495,6635,6507,7319,8115,8886,9846,10066,8856,6937,5263,4146,3477,3095,2883,2724,2522,2269,2030,1842,1687,1534,1368,1196,1026,867,721,588],[2016,3089,4740,7380,11589,17177,22333,25212,25701,24980,24153,23161,21426,18957,16443,14730,14277,15028,17099,21114,25160,27055,30099,36342,45211,58186,77605,96623,100000,88297,73323,60780,52693,49156,48308,48309,48141,46593,42097,35028,27272,20323,15327,12082,9624,8747,10436,15369,20554,20747,17092,12280,8447,6597,6471,7278,8069,8836,9791,10010,8807,6898,5234,4123,3458,3077,2866,2709,2508,2256,2018,1832,1678,1525,1361,1189,1021,863,717,585],[2004,3071,4713,7338,11522,17079,22205,25067,25554,24836,24014,23028,21303,18848,16349,14645,14195,14942,17000,20993,25016,26899,29926,36133,44951,57852,77168,96162,100000,89783,76860,64927,55312,49960,48262,48060,47866,46326,41855,34827,27115,20206,15239,12012,9569,8697,10376,15281,20436,20628,16994,12210,8399,6560,6434,7236,8023,8786,9735,9952,8756,6858,5204,4099,3438,3060,2850,2694,2494,2243,2007,1821,1668,1516,1353,1182,1015,858,713,582],[1909,2925,4488,6989,10974,16266,21149,23875,24338,23655,22871,21932,20289,17951,15571,13949,13520,14231,16192,19997,23845,25700,28775,35160,44467,58062,77787,96611,100000,89155,75459,62968,53138,47732,46005,45782,45590,44122,39864,33170,25825,19245,14514,11441,9114,8283,9882,14553,19464,19647,16185,11629,7999,6247,6128,6892,7641,8368,9272,9479,8339,6532,4956,3904,3274,2914,2714,2565,2375,2137,1911,1734,1589,1444,1288,1126,967,817,679,554],[1892,2899,4448,6926,10876,16120,20959,23660,24120,23442,22666,21736,20107,17790,15431,13823,13398,14103,16047,19818,23631,25474,28586,35379,46214,62076,82121,98677,100000,88499,74794,62403,52661,47304,45592,45371,45181,43726,39506,32872,25593,19072,14384,11338,9032,8209,9793,14423,19289,19470,16040,11525,7927,6191,6073,6830,7573,8292,9188,9394,8265,6474,4912,3869,3245,2888,2690,2542,2354,2118,1894,1719,1575,1431,1277,1116,958,809,673,549],[1881,2883,4424,6888,10816,16031,20843,23530,23986,23313,22541,21616,19996,17692,15347,13753,13351,14130,16294,20589,25383,28619,33110,40628,51128,65740,84203,99441,100000,88201,74435,62071,52373,47043,45341,45121,44932,43485,39288,32691,25452,18967,14304,11275,8982,8163,9739,14343,19183,19363,15951,11461,7884,6157,6039,6792,7531,8247,9138,9342,8219,6438,4884,3848,3227,2872,2675,2528,2341,2106,1884,1709,1566,1423,1270,1110,953,805,669,546],[1880,2881,4420,6883,10808,16020,20829,23513,23970,23297,22525,21600,19982,17680,15336,13743,13342,14120,16284,20590,25487,29192,34889,44015,55129,68668,85511,99763,100000,88147,74383,62028,52336,47010,45309,45089,44900,43454,39260,32668,25434,18954,14294,11268,8976,8158,9732,14333,19169,19349,15940,11453,7878,6153,6035,6787,7526,8241,9131,9335,8213,6433,4881,3845,3225,2870,2673,2527,2339,2104,1882,1708,1565,1422,1269,1109,952,804,669,545],[1880,2881,4420,6882,10807,16019,20827,23512,23968,23295,22524,21599,19980,17678,15335,13742,13341,14119,16283,20596,25570,29743,36821,47645,58789,70647,86081,99846,100000,88140,74378,62023,52332,47007,45306,45086,44897,43451,39257,32665,25432,18952,14293,11267,8975,8157,9732,14332,19168,19348,15939,11452,7878,6152,6034,6787,7525,8240,9131,9335,8213,6433,4881,3845,3225,2870,2673,2526,2339,2104,1882,1708,1565,1422,1269,1109,952,804,669,545],[1880,2880,4420,6882,10806,16017,20825,23510,23966,23293,22522,21597,19979,17679,15348,13808,13595,14875,18031,23746,29995,34587,40953,50390,60208,71216,86255,99882,100000,88134,74371,62018,52328,47003,45302,45082,44893,43447,39254,32663,25430,18951,14292,11266,8974,8156,9731,14331,19166,19346,15938,11451,7877,6152,6034,6786,7525,8240,9130,9334,8212,6432,4880,3845,3224,2870,2673,2526,2339,2104,1882,1708,1565,1422,1269,1109,952,804,669,545],[1880,2880,4420,6882,10806,16017,20825,23510,23966,23293,22522,21597,19979,17679,15348,13808,13598,14926,18420,25396,33883,39676,44655,51887,60544,71258,86258,99882,100000,88134,74371,62018,52328,47003,45302,45082,44893,43447,39254,32663,25430,18951,14292,11266,8974,8156,9731,14331,19166,19346,15938,11451,7877,6152,6034,6786,7525,8240,9130,9334,8212,6432,4880,3845,3224,2870,2673,2526,2339,2104,1882,1708,1565,1422,1269,1109,952,804,669,545],[1880,2880,4420,6882,10806,16017,20825,23510,23966,23293,22522,21597,19979,17679,15348,13808,13599,14960,19025,29248,42916,47469,47128,52176,60557,71258,86258,99882,100000,88134,74371,62018,52328,47003,45302,45082,44893,43447,39254,32663,25430,18951,14292,11266,8974,8156,9731,14331,19166,19346,15938,11451,7877,6152,6034,6786,7525,8240,9130,9334,8212,6432,4880,3845,3224,2870,2673,2526,2339,2104,1882,1708,1565,1422,1269,1109,952,804,669,545],[1880,2880,4420,6882,10806,16017,20825,23510,23966,23293,22522,21597,19979,17679,15348,13809,13636,15594,23024,38542,50861,49968,47417,52188,60557,71258,86258,99882,100000,88134,74371,62018,52328,47003,45302,45082,44893,43447,39254,32663,25430,18951,14292,11266,8974,8156,9731,14331,19166,19346,15938,11451,7877,6152,6034,6786,7525,8240,9130,9334,8212,6432,4880,3845,3224,2870,2673,2526,2339,2104,1882,1708,1565,1422,1269,1109,952,804,669,545],[1880,2880,4420,6882,10806,16017,20825,23510,23966,23293,22522,21597,19979,17682,15373,13955,14239,17360,26697,43955,56518,54160,49620,53009,60774,71299,86263,99882,100000,88134,74371,62018,52327,47003,45302,45082,44893,43447,39254,32663,25430,18951,14292,11266,8974,8156,9731,14331,19166,19346,15938,11451,7877,6152,6034,6786,7525,8240,9130,9334,8212,6432,4880,3845,3224,2870,2673,2526,2339,2104,1882,1708,1565,1422,1269,1109,952,804,669,545],[1880,2880,4420,6882,10806,16017,20825,23509,23965,23292,22521,21597,19981,17694,15436,14216,15067,19389,30545,49608,62946,59820,53479,55045,61605,71561,86326,99893,100000,88133,74370,62017,52327,47002,45301,45081,44892,43446,39253,32662,25430,18950,14292,11266,8974,8156,9731,14331,19166,19346,15937,11451,7877,6152,6034,6786,7524,8239,9130,9334,8212,6432,4880,3844,3224,2870,2673,2526,2339,2104,1882,1708,1565,1422,1269,1109,952,804,669,545],[1880,2880,4420,6882,10806,16017,20825,23511,23972,23319,22617,21882,20699,19214,18144,18273,20181,24813,35385,53241,65240,61039,54024,55250,61670,71578,86330,99893,100000,88133,74370,62017,52326,47002,45301,45081,44892,43446,39253,32662,25430,18950,14292,11266,8974,8156,9731,14331,19166,19346,15937,11451,7877,6152,6034,6786,7524,8239,9130,9334,8212,6432,4880,3844,3224,2870,2673,2526,2339,2104,1882,1708,1565,1422,1269,1109,952,804,669,545],[1880,2880,4420,6882,10806,16017,20825,23510,23972,23319,22618,21901,20844,19959,20641,23718,27912,31958,39683,54924,65669,61110,54031,55250,61670,71578,86330,99893,100000,88133,74370,62017,52326,47002,45301,45081,44892,43446,39253,32662,25430,18950,14292,11266,8974,8156,9731,14331,19166,19346,15937,11451,7877,6152,6034,6786,7524,8239,9130,9334,8212,6432,4880,3844,3224,2870,2673,2526,2339,2104,1882,1708,1565,1422,1269,1109,952,804,669,545],[1880,2880,4420,6882,10806,16017,20825,23510,23972,23319,22619,21916,20986,20763,23442,29739,35891,38478,42968,55944,65865,61133,54033,55250,61670,71578,86330,99893,100000,88133,74370,62017,52326,47002,45301,45081,44892,43446,39253,32662,25430,18950,14292,11266,8974,8156,9731,14331,19166,19346,15937,11451,7877,6152,6034,6786,7524,8239,9130,9334,8212,6432,4880,3844,3224,2870,2673,2526,2339,2104,1882,1708,1565,1422,1269,1109,952,804,669,545],[1877,2877,4414,6873,10792,15996,20798,23482,23947,23309,22645,22029,21284,21407,24656,31775,38955,42619,47989,61400,71192,65818,57733,57861,63305,72471,86727,100000,99969,88055,74286,61940,52259,46941,45242,45022,44834,43390,39202,32619,25396,18925,14273,11251,8962,8146,9718,14312,19141,19321,15916,11436,7866,6144,6026,6777,7515,8229,9118,9322,8201,6424,4874,3839,3220,2866,2669,2523,2335,2101,1880,1706,1562,1420,1267,1107,951,803,668,545],[1877,2877,4414,6873,10792,15996,20798,23482,23947,23309,22645,22029,21284,21412,24705,32089,40262,46181,54338,68803,76838,68634,58652,58057,63333,72474,86727,100000,99969,88055,74286,61940,52259,46941,45242,45022,44834,43390,39202,32619,25396,18925,14273,11251,8962,8146,9718,14312,19141,19321,15916,11436,7866,6144,6026,6777,7515,8229,9118,9322,8201,6424,4874,3839,3220,2866,2669,2523,2335,2101,1880,1706,1562,1420,1267,1107,951,803,668,545],[1863,2855,4381,6822,10712,15878,20645,23308,23770,23137,22478,21868,21132,21272,24587,32049,40477,46983,56123,71880,81312,74206,64502,63197,67098,74697,87628,100000,99534,87512,73769,61491,51875,46595,44908,44690,44503,43069,38913,32379,25209,18786,14168,11168,8896,8086,9646,14206,19000,19178,15799,11352,7808,6098,5981,6727,7459,8168,9050,9253,8141,6376,4838,3811,3196,2845,2650,2504,2318,2086,1866,1693,1551,1410,1258,1099,943,797,663,541],[1809,2772,4254,6624,10401,15417,20045,22631,23080,22465,21826,21233,20518,20655,23877,31131,39346,45754,54854,70618,80578,74815,66675,66463,70690,77713,89264,100000,98381,85866,72025,59857,50419,45256,43607,43393,43211,41819,37783,31439,24477,18240,13756,10843,8638,7851,9366,13794,18448,18621,15340,11022,7582,5921,5808,6532,7243,7931,8788,8984,7904,6191,4697,3700,3103,2762,2573,2432,2251,2025,1812,1644,1506,1369,1221,1067,916,774,644,525],[1782,2731,4190,6525,10246,15187,19745,22293,22734,22129,21499,20915,20211,20346,23519,30665,38759,45087,54121,69905,80405,76086,69932,71298,75778,81537,91042,100000,97462,84739,70982,58967,49666,44579,42955,42744,42564,41193,37217,30968,24111,17967,13551,10681,8509,7733,9226,13587,18172,18343,15111,10857,7468,5833,5721,6434,7134,7812,8656,8850,7786,6099,4627,3645,3057,2721,2534,2395,2217,1995,1784,1619,1483,1348,1203,1051,902,763,634,517],[1747,2677,4107,6395,10042,14885,19354,21851,22283,21690,21073,20500,19810,19942,23053,30057,37992,44201,53092,68707,79421,76117,71565,74483,79718,84924,92811,100000,96384,83344,69649,57813,48683,43695,42103,41896,41720,40376,36479,30354,23632,17611,13282,10469,8340,7580,9043,13318,17812,17979,14811,10642,7320,5717,5607,6307,6993,7657,8484,8674,7631,5978,4535,3573,2996,2667,2484,2348,2173,1955,1749,1587,1454,1322,1179,1030,884,747,622,507],[1637,2508,3848,5992,9409,13946,18133,20472,20878,20322,19743,19207,18561,18685,21599,28163,35602,41431,49791,64487,74665,71835,68024,71462,77342,83421,92101,100000,97408,85435,72237,60259,50496,44535,41879,40764,39950,38281,34396,28535,22181,16515,12449,9811,7814,7102,8473,12478,16688,16845,13877,9970,6858,5356,5254,5909,6552,7174,7949,8127,7150,5601,4249,3347,2807,2499,2327,2200,2036,1832,1639,1487,1362,1238,1105,965,829,700,582,475],[1617,2479,3803,5922,9299,13783,17921,20233,20633,20084,19512,18982,18343,18466,21346,27834,35185,40946,49208,63732,73792,70995,67234,70651,76519,82674,91578,100000,98421,87888,76222,65448,56179,49839,46107,43619,41536,38936,34510,28413,21997,16345,12310,9697,7723,7019,8373,12332,16493,16648,13714,9854,6778,5294,5192,5840,6475,7090,7856,8032,7066,5535,4199,3308,2775,2469,2300,2174,2012,1811,1620,1470,1346,1224,1092,954,819,692,575,469],[1615,2474,3796,5911,9282,13758,17889,20196,20596,20048,19477,18948,18310,18433,21308,27784,35122,40872,49120,63618,73659,70868,67114,70525,76387,82544,91474,100000,98706,88760,78079,68679,60952,55901,52755,49927,46715,42614,36766,29605,22535,16548,12369,9704,7716,7008,8359,12310,16463,16618,13690,9836,6766,5284,5183,5829,6463,7077,7842,8017,7054,5525,4192,3302,2770,2465,2296,2170,2009,1807,1617,1467,1344,1222,1090,952,818,691,574,468],[1614,2474,3796,5910,9281,13756,17886,20193,20593,20044,19474,18945,18307,18430,21304,27779,35116,40865,49111,63607,73647,70856,67103,70513,76374,82530,91461,100000,98791,89199,79555,72272,67369,64335,60918,55746,49769,43792,37098,29671,22542,16547,12367,9703,7714,7007,8357,12308,16460,16615,13687,9834,6765,5283,5182,5828,6462,7076,7841,8016,7053,5524,4191,3302,2769,2464,2296,2170,2008,1807,1616,1467,1344,1221,1090,952,817,691,574,468],[1580,2422,3716,5786,9085,13467,17509,19768,20159,19622,19064,18546,17922,18042,20856,27194,34377,40005,48078,62269,72100,69377,65730,69142,75049,81418,90756,100000,99918,91639,83015,76146,70959,67088,62613,56478,49799,43409,36555,29139,22100,16208,12109,9499,7552,6859,8181,12049,16114,16265,13399,9627,6622,5172,5073,5706,6326,6927,7676,7847,6904,5408,4103,3232,2711,2413,2247,2124,1966,1769,1582,1436,1315,1196,1067,932,800,676,562,459],[1507,2309,3543,5516,8661,12838,16692,18846,19219,18707,18175,17681,17086,17200,19883,25926,32773,38139,45835,59365,68738,66147,62690,66008,71826,78337,88104,98302,100000,93819,86623,79976,73852,68397,62396,55247,48096,41617,34924,27800,21074,15453,11545,9056,7200,6539,7800,11487,15362,15507,12774,9178,6313,4931,4836,5439,6031,6604,7318,7481,6582,5156,3912,3081,2584,2300,2142,2025,1874,1686,1509,1369,1254,1140,1017,889,763,645,536,437],[1482,2271,3484,5425,8519,12628,16418,18536,18904,18400,17876,17391,16805,16918,19557,25500,32235,37513,45083,58390,67611,65065,61672,64957,70733,77259,87113,97595,100000,94982,89251,84181,79480,74987,69283,61721,53571,45771,37748,29514,21989,15866,11676,9048,7137,6452,7678,11300,15110,15252,12565,9028,6210,4850,4757,5350,5932,6496,7198,7358,6474,5071,3847,3031,2542,2262,2107,1992,1844,1659,1484,1346,1233,1121,1000,874,750,634,527,430],[1481,2270,3483,5424,8517,12624,16413,18531,18898,18394,17871,17386,16800,16913,19551,25492,32225,37502,45069,58373,67590,65045,61653,64938,70711,77236,87088,97573,100000,95063,89563,85032,81368,78480,74711,68822,61394,53031,43426,33256,24066,16837,12057,9173,7171,6458,7678,11297,15106,15247,12561,9025,6208,4848,4755,5348,5930,6494,7195,7356,6472,5069,3846,3030,2541,2262,2107,1991,1843,1658,1483,1346,1233,1121,1000,874,750,634,527,430],[1481,2270,3483,5424,8517,12624,16413,18531,18898,18394,17871,17386,16800,16913,19551,25492,32225,37502,45069,58373,67590,65045,61653,64938,70711,77236,87088,97573,100000,95064,89564,85043,81438,78817,75919,72022,67669,62134,53196,41013,28623,18818,12694,9325,7198,6462,7678,11297,15106,15247,12561,9025,6208,4848,4755,5348,5930,6494,7195,7356,6472,5069,3846,3030,2541,2262,2107,1991,1843,1658,1483,1346,1233,1121,1000,874,750,634,527,430],[1475,2260,3467,5399,8477,12565,16337,18445,18811,18309,17788,17305,16723,16834,19460,25375,32076,37328,44861,58103,67278,64745,61369,64641,70396,76912,86773,97334,100000,95532,90756,87213,84750,83239,81166,77592,72967,66656,56666,43412,30116,19651,13105,9498,7254,6466,7654,11248,15037,15177,12503,8983,6179,4826,4734,5324,5903,6464,7162,7322,6442,5046,3828,3016,2529,2251,2097,1982,1835,1651,1476,1340,1227,1116,995,870,747,631,525,428],[1474,2259,3467,5398,8476,12564,16336,18443,18808,18307,17786,17303,16721,16833,19458,25372,32073,37324,44856,58096,67270,64737,61362,64633,70388,76903,86764,97325,100000,95566,90900,87646,85820,85469,85113,83535,80582,74960,64376,49505,34216,22000,14250,9973,7422,6516,7666,11250,15036,15176,12501,8982,6178,4825,4733,5323,5902,6463,7161,7321,6441,5045,3828,3016,2529,2251,2097,1982,1834,1650,1476,1340,1227,1116,995,870,747,631,525,428],[1474,2259,3467,5398,8476,12564,16335,18443,18808,18307,17786,17303,16720,16832,19458,25371,32072,37323,44854,58094,67268,64735,61360,64631,70385,76901,86761,97323,100000,95572,90918,87691,85923,85684,85530,84287,81850,76961,67327,53578,39474,28349,21423,17553,14916,13448,13665,16107,18715,17782,14229,10054,6800,5163,4904,5404,5938,6478,7167,7323,6442,5045,3828,3016,2529,2251,2097,1981,1834,1650,1476,1340,1227,1116,995,870,747,631,525,428],[1474,2259,3467,5398,8476,12564,16335,18443,18808,18307,17786,17303,16720,16832,19458,25371,32072,37323,44854,58094,67268,64735,61360,64631,70385,76901,86761,97323,100000,95572,90918,87692,85925,85688,85538,84305,81886,77029,67452,53797,39841,28943,22346,18931,16892,16169,17264,20680,24297,24328,21602,18030,15089,13437,12839,12713,12404,11974,11654,10842,9092,6963,5161,3906,3100,2603,2305,2100,1899,1684,1493,1348,1231,1117,996,870,747,631,525,428],[1474,2259,3467,5398,8476,12564,16335,18442,18808,18307,17786,17303,16720,16832,19458,25371,32072,37323,44854,58094,67268,64735,61360,64631,70385,76901,86761,97323,100000,95572,90918,87692,85925,85688,85538,84305,81886,77029,67452,53797,39842,28944,22348,18935,16903,16194,17318,20791,24511,24720,22283,19151,16838,16023,16459,17516,18443,19166,19772,19524,17891,15411,12846,10531,8511,6790,5376,4234,3304,2561,2011,1638,1385,1195,1033,887,754,634,526,428],[1474,2259,3467,5398,8476,12564,16335,18442,18808,18307,17786,17303,16720,16832,19458,25371,32072,37323,44854,58094,67268,64735,61360,64631,70385,76901,86761,97323,100000,95572,90918,87692,85925,85688,85538,84305,81886,77029,67452,53797,39842,28945,22351,18944,16923,16240,17420,20998,24909,25438,23498,21084,19724,20070,21791,24112,26105,27527,28338,27767,25339,21733,17885,14302,11162,8541,6461,4865,3649,2738,2097,1677,1401,1201,1035,888,754,634,526,428],[1474,2259,3467,5398,8476,12564,16335,18442,18808,18307,17786,17303,16720,16832,19458,25371,32072,37323,44854,58094,67268,64735,61360,64631,70385,76901,86761,97323,100000,95572,90918,87692,85925,85688,85538,84305,81886,77029,67452,53797,39842,28945,22352,18946,16931,16263,17477,21134,25204,26025,24576,22901,22544,24091,27064,30471,33158,34718,35082,33583,29951,25096,20140,15692,11951,8952,6658,4952,3684,2751,2101,1678,1402,1201,1035,888,754,634,526,428],[1474,2259,3467,5398,8476,12564,16335,18442,18808,18307,17786,17303,16720,16832,19458,25371,32072,37323,44854,58094,67268,64735,61360,64631,70385,76901,86761,97323,100000,95572,90918,87692,85925,85688,85538,84305,81886,77029,67452,53797,39842,28945,22352,18946,16931,16263,17477,21134,25206,26038,24644,23184,23469,26500,32042,38643,43814,45754,44159,39512,33028,26363,20555,15800,11973,8955,6658,4952,3684,2751,2101,1678,1402,1201,1035,888,754,634,526,428],[1474,2259,3467,5398,8476,12564,16335,18443,18808,18307,17786,17303,16720,16832,19458,25371,32072,37323,44854,58094,67268,64735,61360,64631,70385,76901,86761,97323,100000,95572,90918,87692,85925,85688,85538,84305,81886,77029,67452,53797,39842,28945,22352,18946,16931,16263,17477,21134,25206,26039,24649,23240,23884,28377,37247,47496,53048,51662,46477,40070,33110,26371,20555,15800,11973,8955,6658,4952,3684,2751,2101,1678,1402,1201,1035,888,754,634,526,428],[1474,2259,3467,5398,8476,12564,16335,18442,18808,18307,17786,17303,16720,16832,19458,25371,32072,37323,44854,58094,67268,64735,61360,64631,70385,76901,86761,97323,100000,95572,90918,87692,85925,85688,85538,84305,81886,77029,67452,53797,39842,28945,22352,18946,16931,16263,17478,21134,25206,26039,24663,23422,25132,32988,46412,57295,58684,53406,46768,40096,33111,26371,20555,15800,11973,8955,6658,4952,3684,2751,2101,1678,1402,1201,1035,888,754,634,526,428],[1474,2259,3467,5398,8476,12564,16335,18442,18808,18307,17786,17303,16720,16832,19458,25371,32072,37323,44854,58094,67268,64735,61360,64631,70385,76901,86761,97323,100000,95572,90918,87692,85925,85689,85541,84311,81900,77060,67517,53926,40084,29372,23064,20069,18602,18612,20596,25044,29837,31219,30136,28882,30278,37568,50262,60352,60977,55030,47854,40783,33521,26602,20678,15862,12002,8968,6664,4955,3685,2751,2101,1678,1402,1201,1035,888,754,634,526,428],[1474,2259,3467,5398,8476,12564,16335,18442,18808,18307,17786,17303,16720,16832,19458,25371,32072,37323,44854,58094,67268,64735,61360,64631,70385,76901,86761,97323,100000,95572,90918,87692,85925,85689,85541,84311,81900,77060,67517,53929,40098,29437,23309,20813,20444,22316,26651,33087,38519,38836,35566,32029,31760,38135,50438,60397,60986,55031,47854,40783,33521,26602,20678,15862,12002,8968,6664,4955,3685,2751,2101,1678,1402,1201,1035,888,754,634,526,428],[1474,2259,3467,5398,8476,12564,16335,18442,18808,18307,17786,17303,16720,16832,19458,25371,32072,37323,44854,58094,67268,64735,61360,64631,70385,76901,86761,97323,100000,95572,90918,87692,85925,85690,85542,84313,81906,77075,67550,53996,40233,29690,23756,21562,21628,24086,29148,36416,42711,43823,41171,37979,37727,43788,55497,64674,64402,57608,49691,42019,34307,27074,20946,16006,12075,9003,6680,4961,3688,2752,2102,1678,1402,1201,1035,888,754,634,526,428],[1474,2259,3467,5398,8476,12564,16335,18442,18808,18307,17786,17303,16720,16832,19458,25371,32072,37323,44854,58094,67268,64735,61360,64631,70385,76901,86761,97323,100000,95572,90918,87692,85925,85690,85542,84313,81906,77075,67550,53996,40233,29690,23756,21562,21630,24092,29172,36491,42919,44329,42260,40059,41243,49053,62480,72877,72938,65475,56113,46663,37282,28762,21794,16383,12224,9055,6696,4966,3689,2753,2102,1678,1402,1201,1035,888,754,634,526,428],[1474,2259,3467,5398,8476,12564,16335,18443,18808,18307,17786,17303,16720,16832,19458,25371,32072,37323,44854,58094,67268,64735,61360,64631,70385,76901,86761,97323,100000,95572,90918,87692,85925,85690,85542,84313,81906,77075,67550,53996,40233,29690,23756,21563,21630,24093,29172,36492,42921,44342,42320,40276,41899,50692,65865,78656,81095,74993,65292,53981,42104,31388,22977,16823,12359,9090,6703,4967,3689,2753,2102,1678,1402,1201,1035,888,754,634,526,428],[1474,2259,3467,5398,8476,12564,16335,18443,18808,18307,17786,17303,16720,16832,19458,25371,32072,37323,44854,58094,67268,64735,61360,64631,70385,76901,86761,97323,100000,95572,90918,87692,85925,85690,85542,84313,81906,77075,67550,53996,40233,29690,23756,21562,21630,24093,29174,36501,42961,44490,42774,41439,44375,55076,72325,86574,89168,81841,70124,56817,43489,31951,23167,16877,12372,9092,6703,4967,3689,2753,2102,1678,1402,1201,1035,888,754,634,526,428],[1474,2259,3467,5398,8476,12564,16335,18442,18808,18307,17786,17303,16720,16832,19458,25371,32072,37323,44854,58094,67268,64735,61360,64631,70385,76901,86761,97323,100000,95572,90918,87692,85925,85690,85542,84313,81906,77075,67550,53996,40233,29690,23756,21563,21631,24097,29188,36542,43073,44761,43369,42620,46496,58522,77388,93300,97251,90624,78758,64492,49660,36438,26118,18632,13316,9551,6905,5047,3718,2762,2105,1679,1402,1201,1035,888,754,634,526,428],[1430,2191,3362,5235,8221,12185,15843,17887,18242,17756,17250,16782,16217,16325,18872,24607,31106,36199,43504,56346,65243,62787,59513,62686,68267,74586,84149,94394,96990,92695,88182,85053,83339,83111,82968,81778,79445,74763,65531,52396,39064,28865,23152,21088,21246,23766,28881,36249,42886,44902,44009,43816,48176,60490,79459,95554,100000,94101,82998,69417,55115,42200,31928,24256,18567,14299,11069,8596,6659,5134,3966,3099,2455,1960,1567,1249,992,786,619,483],[1327,2033,3120,4857,7627,11306,14700,16596,16925,16474,16005,15570,15046,15147,17510,22831,28861,33586,40364,52278,60534,58254,55217,58161,63339,69202,78075,87580,89989,86004,81816,78913,77323,77112,76979,75875,73711,69368,60805,48623,36263,26820,21554,19701,19950,22452,27445,34637,41278,43771,43698,44380,49339,61654,80036,95556,100000,94540,83943,70776,56739,43870,33426,25439,19395,14801,11310,8650,6597,5012,3821,2953,2318,1839,1463,1163,923,730,575,449],[1247,1910,2931,4564,7167,10624,13813,15595,15904,15480,15040,14631,14139,14233,16453,21454,27120,31560,37929,49125,56882,54740,51886,54652,59518,65028,73365,82297,84560,80815,76881,74153,72659,72460,72335,71298,69264,65183,57137,45690,34078,25208,20268,18544,18815,21234,26047,33006,39558,42351,42888,44279,49792,62245,80317,95506,100000,94845,84526,71514,57505,44531,33873,25637,19374,14627,11052,8364,6324,4772,3620,2787,2184,1730,1376,1093,867,686,540,422],[1202,1842,2827,4402,6912,10245,13321,15039,15337,14929,14504,14110,13635,13726,15867,20689,26154,30436,36577,47374,54855,52790,50038,52705,57397,62711,70752,79365,81547,77936,74142,71511,70070,69878,69758,68757,66797,62861,55101,44063,32864,24310,19546,17884,18145,20478,25119,31831,38154,40859,41408,42829,48321,60678,78723,94338,100000,96608,88231,76906,63951,51169,39874,30440,22787,16771,12225,8900,6500,4777,3560,2713,2114,1671,1327,1055,836,661,521,407],[1195,1831,2809,4374,6868,10180,13236,14944,15240,14834,14412,14020,13548,13639,15766,20558,25987,30242,36345,47073,54506,52454,49719,52370,57032,62312,70301,78860,81029,77440,73670,71056,69624,69434,69314,68320,66372,62461,54751,43782,32655,24155,19422,17770,18029,20348,24959,31629,37911,40599,41145,42556,48014,60294,78238,93858,100000,98305,93437,86294,75161,60224,44820,32225,23159,16757,12159,8844,6458,4746,3537,2695,2100,1660,1319,1048,831,657,518,404],[1168,1790,2747,4278,6717,9957,12946,14616,14905,14508,14095,13712,13251,13339,15420,20107,25417,29579,35547,46040,53310,51303,48628,51221,55781,60944,68759,77129,79250,75741,72053,69497,68096,67910,67793,66821,64915,61090,53549,42822,31938,23625,18996,17380,17634,19901,24412,30935,37079,39709,40247,41642,47027,59166,77022,92919,100000,99903,97001,91742,81900,67281,51152,37101,26375,18561,12999,9143,6509,4708,3479,2641,2055,1624,1290,1025,813,643,506,395],[1120,1717,2635,4102,6441,9548,12414,14016,14293,13912,13517,13149,12707,12792,14787,19281,24373,28364,34088,44150,51121,49196,46631,49117,53490,58442,65935,73962,75996,72631,69095,66643,65300,65121,65010,64077,62250,58582,51350,41063,30626,22655,18216,16666,16909,19084,23410,29665,35560,38089,38625,40015,45298,57186,74767,90769,98668,100000,98794,95189,86725,72960,56958,42304,30491,21449,14794,10117,6952,4854,3484,2591,1992,1564,1239,983,779,617,485,379],[1086,1665,2554,3977,6245,9257,12036,13589,13858,13489,13105,12749,12320,12403,14337,18694,23632,27501,33051,42806,49566,47700,45213,47623,51863,56664,63929,71712,73684,70421,66993,64616,63314,63140,63032,62128,60356,56800,49788,39814,29695,21966,17662,16159,16395,18504,22698,28764,34483,36944,37486,38885,44114,55843,73239,89303,97735,100000,99908,97433,89990,76986,61310,46477,34076,24231,16751,11363,7664,5212,3633,2631,1982,1536,1209,956,756,598,471,367],[1060,1624,2492,3880,6093,9031,11743,13257,13520,13160,12785,12438,12019,12100,13987,18238,23055,26830,32244,41761,48356,46535,44109,46461,50597,55281,62369,69961,71886,68702,65357,63038,61768,61599,61493,60611,58883,55413,48573,38842,28970,21430,17230,15765,15995,18052,22144,28062,33641,36043,36574,37944,43063,54552,71631,87528,96175,99080,100000,98859,92962,81451,66852,52397,39633,28868,20207,13669,9036,5935,3963,2753,2009,1526,1188,935,739,584,459,358],[1054,1615,2478,3858,6058,8980,11675,13182,13443,13085,12712,12367,11951,12031,13907,18134,22923,26676,32059,41523,48080,46269,43857,46195,50308,54965,62012,69561,71475,68310,64984,62678,61415,61247,61142,60265,58546,55096,48295,38620,28804,21307,17132,15675,15903,17949,22017,27902,33449,35837,36365,37728,42817,54240,71222,87030,95646,98637,99962,100000,96469,88057,75633,60886,45644,31979,21366,13957,9062,5914,3942,2738,1997,1518,1181,930,734,580,457,356],[1037,1589,2438,3797,5962,8837,11489,12972,13229,12876,12510,12170,11760,11839,13686,17845,22558,26252,31549,40861,47314,45532,43158,45459,49506,54089,61025,68454,70336,67222,63949,61680,60437,60271,60168,59305,57613,54219,47526,38005,28345,20968,16859,15425,15650,17663,21667,27458,32917,35268,35791,37139,42162,53432,70199,85855,94500,97708,99408,100000,97252,89862,78639,65163,51123,38439,28455,21253,16142,12408,9583,7382,5624,4203,3068,2187,1529,1056,726,501],[1037,1589,2438,3797,5962,8837,11489,12972,13229,12876,12510,12170,11760,11839,13686,17845,22558,26252,31549,40861,47314,45532,43158,45459,49506,54089,61025,68454,70336,67221,63949,61680,60437,60271,60168,59305,57613,54219,47526,38005,28345,20968,16859,15425,15650,17663,21667,27458,32917,35268,35791,37139,42162,53432,70199,85855,94500,97708,99408,100000,97252,89863,78648,65202,51264,38872,29574,23702,20667,19471,18896,17756,15384,11961,8277,5142,2945,1629,922,557],[1036,1588,2437,3794,5958,8832,11483,12965,13221,12869,12503,12163,11754,11833,13678,17835,22546,26237,31532,40839,47288,45508,43135,45434,49479,54060,60991,68416,70298,67185,63914,61646,60404,60238,60135,59272,57582,54189,47500,37984,28330,20956,16850,15417,15642,17653,21655,27443,32899,35249,35771,37118,42139,53403,70161,85808,94451,97661,99373,100000,97339,90140,79289,66468,53478,42344,34487,29982,27927,27064,26082,23910,20154,15307,10401,6362,3579,1927,1049,606],[1036,1588,2437,3794,5958,8832,11483,12965,13221,12869,12503,12163,11754,11832,13678,17835,22546,26237,31531,40839,47288,45507,43135,45434,49479,54060,60991,68416,70297,67184,63913,61646,60404,60238,60135,59272,57582,54189,47500,37984,28330,20956,16850,15417,15642,17653,21655,27443,32899,35249,35771,37118,42139,53403,70160,85808,94450,97660,99372,100000,97342,90153,79339,66631,53929,43411,36642,33707,33435,34034,33630,30902,25696,19066,12582,7445,4039,2095,1101,620],[1036,1588,2437,3794,5958,8832,11483,12965,13221,12869,12503,12163,11754,11832,13678,17835,22546,26237,31531,40839,47288,45507,43135,45434,49479,54060,60991,68416,70297,67184,63913,61646,60404,60238,60135,59272,57582,54189,47500,37984,28330,20956,16850,15417,15642,17653,21655,27443,32899,35249,35771,37118,42139,53403,70160,85808,94450,97660,99372,100000,97342,90153,79340,66640,53974,43596,37249,35304,36807,39742,41380,39343,33070,24233,15487,8754,4513,2232,1133,626],[1036,1588,2437,3794,5958,8831,11482,12963,13220,12868,12502,12162,11753,11831,13677,17834,22544,26235,31529,40835,47283,45503,43131,45430,49475,54055,60985,68410,70291,67178,63908,61640,60398,60233,60129,59267,57577,54184,47495,37981,28327,20954,16848,15415,15640,17651,21653,27440,32896,35246,35768,37115,42135,53398,70154,85800,94442,97653,99367,100000,97356,90200,79458,66894,54476,44510,38800,37754,40412,44688,47707,46889,41462,32934,23898,16336,10884,7224,4781,3110],[1036,1588,2437,3794,5958,8831,11482,12963,13220,12868,12502,12162,11753,11831,13677,17834,22544,26235,31529,40835,47283,45503,43131,45430,49475,54055,60985,68410,70291,67178,63908,61640,60398,60233,60129,59267,57577,54184,47495,37981,28327,20954,16848,15415,15640,17651,21653,27440,32896,35246,35768,37115,42135,53398,70154,85800,94442,97653,99367,100000,97356,90200,79458,66894,54476,44510,38800,37754,40417,44740,48031,48270,45482,40924,34743,26387,17246,9974,5592,3274],[1036,1588,2437,3794,5958,8831,11482,12963,13220,12867,12501,12162,11752,11831,13677,17833,22543,26234,31527,40834,47282,45502,43129,45429,49473,54053,60983,68407,70289,67176,63905,61638,60396,60231,60127,59265,57575,54182,47494,37979,28326,20954,16848,15415,15640,17651,21652,27439,32895,35244,35767,37114,42133,53396,70152,85797,94439,97650,99364,100000,97362,90223,79518,67032,54765,45071,39804,39418,42972,48376,52826,54133,52125,47901,41534,32515,22371,13947,8446,5174],[1036,1588,2437,3794,5958,8831,11482,12963,13220,12867,12501,12162,11752,11831,13676,17833,22543,26234,31527,40834,47282,45501,43129,45428,49473,54052,60983,68407,70288,67176,63905,61637,60396,60230,60127,59264,57574,54182,47493,37979,28326,20953,16848,15415,15639,17651,21652,27439,32895,35244,35766,37113,42133,53396,70151,85797,94438,97649,99364,100000,97365,90238,79580,67244,55364,46489,42625,44130,49585,56171,60546,60554,56612,50535,42833,33053,22558,14001,8459,5177],[1036,1588,2437,3794,5958,8831,11482,12963,13220,12867,12501,12162,11752,11831,13676,17833,22543,26234,31527,40834,47282,45501,43129,45428,49473,54052,60983,68407,70288,67176,63905,61638,60396,60230,60127,59264,57574,54182,47493,37979,28326,20953,16848,15415,15639,17651,21652,27439,32895,35244,35766,37113,42133,53396,70151,85797,94438,97649,99364,100000,97365,90238,79582,67261,55478,47025,44435,48517,57197,65629,68961,65916,59059,51335,43020,33085,22562,14002,8460,5177],[1034,1585,2432,3786,5946,8813,11459,12937,13194,12842,12477,12138,11729,11808,13649,17798,22498,26182,31465,40753,47188,45412,43044,45339,49375,53946,60863,68272,70150,67043,63779,61516,60277,60111,60008,59147,57461,54075,47400,37904,28270,20912,16814,15384,15609,17616,21609,27385,32830,35175,35696,37040,42050,53291,70014,85632,94265,97491,99254,100000,97587,90857,80833,69406,58750,51535,50092,54996,63983,72138,74682,70524,62457,53624,44426,33872,22964,14189,8538,5205],[1032,1582,2427,3779,5934,8796,11437,12912,13168,12817,12452,12114,11706,11785,13623,17763,22454,26131,31404,40674,47097,45323,42960,45251,49279,53841,60744,68139,70013,66913,63655,61396,60159,59995,59892,59032,57349,53970,47308,37830,28215,20871,16782,15354,15578,17582,21567,27332,32766,35106,35626,36968,41968,53187,69879,85469,94093,97334,99145,100000,97811,91481,82091,71554,61993,55940,55511,61049,70135,77831,79482,74212,65035,55257,45360,34352,23187,14280,8569,5213],[1031,1580,2425,3776,5929,8788,11426,12901,13156,12806,12441,12103,11696,11774,13611,17747,22434,26108,31376,40637,47054,45283,42922,45210,49235,53793,60690,68078,69950,66853,63598,61341,60105,59941,59838,58979,57297,53921,47265,37796,28190,20853,16767,15341,15564,17566,21548,27307,32737,35075,35594,36935,41931,53140,69817,85394,94014,97263,99095,100000,97914,91779,82720,72699,63876,58782,59479,66191,76329,84775,86732,81260,71413,60629,49572,37427,25277,15604,9349,5641],[1031,1580,2425,3776,5929,8788,11426,12901,13156,12806,12441,12103,11696,11774,13611,17747,22434,26108,31376,40637,47054,45283,42922,45210,49235,53793,60690,68078,69950,66853,63598,61341,60105,59941,59838,58979,57297,53921,47265,37796,28190,20853,16767,15341,15564,17566,21548,27307,32737,35075,35594,36935,41931,53140,69817,85394,94014,97263,99095,100000,97914,91779,82720,72700,63877,58791,59530,66428,77180,87145,91839,89789,82449,71694,58168,42601,27690,16476,9593,5693],[1031,1580,2425,3776,5929,8788,11426,12901,13156,12806,12441,12103,11696,11774,13611,17747,22434,26108,31376,40637,47054,45283,42922,45210,49235,53793,60690,68078,69950,66853,63598,61341,60105,59941,59838,58979,57297,53921,47265,37796,28190,20853,16767,15341,15564,17566,21548,27307,32737,35075,35594,36935,41931,53140,69817,85394,94014,97263,99095,100000,97914,91779,82720,72700,63880,58808,59621,66804,78374,90028,97146,97234,90409,78179,62195,44507,28377,16665,9633,5700],[987,1512,2320,3613,5673,8409,10933,12343,12588,12252,11904,11580,11191,11265,13023,16980,21465,24979,30020,38881,45021,43326,41067,43256,47107,51468,58067,65136,66928,63964,60850,58691,57508,57351,57252,56431,54822,51592,45223,36163,26972,19952,16042,14678,14892,16807,20617,26127,31322,33559,34056,35339,40119,50844,66800,81705,89952,93060,94813,95679,93683,87814,79146,69559,61120,56275,57094,64152,75819,88373,97488,100000,94584,81887,64202,44934,28041,16199,9272,5463],[928,1422,2181,3396,5333,7905,10278,11604,11834,11519,11191,10887,10521,10591,12243,15964,20180,23484,28223,36553,42326,40732,38608,40667,44287,48387,54591,61237,62921,60134,57207,55177,54065,53917,53824,53052,51539,48503,42515,33998,25357,18757,15082,13799,14000,15801,19382,24563,29447,31550,32017,33223,37717,47800,62801,76813,84567,87488,89136,89951,88075,82558,74414,65418,57534,53105,54155,61329,73190,86247,96283,100000,95757,83876,66495,47071,29715,17286,9831,5669],[875,1340,2057,3202,5028,7453,9691,10941,11158,10860,10551,10265,9919,9986,11543,15051,19026,22142,26610,34464,39907,38404,36402,38342,41756,45621,51471,57737,59325,56698,53937,52023,50975,50836,50748,50020,48594,45731,40085,32055,23908,17685,14220,13010,13200,14898,18275,23159,27764,29747,30188,31325,35561,45068,59212,72423,79734,82488,84042,84810,83041,77840,70161,61679,54246,50071,51071,57894,69337,82472,93766,100000,98381,87572,69282,48164,29624,16804,9387,5365]],"candles":[[677,690,660,0],[621,627,600,1],[621,631,613,0],[617,628,590,0],[609,612,597,0],[609,644,600,1],[631,643,621,0],[631,631,600,0],[600,602,564,0],[573,583,542,0],[561,674,561,1],[675,686,637,0],[676,681,646,0],[653,653,617,0],[638,666,636,1],[643,671,638,1],[661,668,619,0],[623,650,588,0],[588,604,570,0],[585,591,549,0],[554,567,537,0],[548,553,530,0],[534,536,477,0],[482,505,447,0],[453,472,435,0],[454,489,418,1],[465,486,448,0],[461,469,410,0],[441,705,427,1],[681,681,600,0],[657,738,625,1],[705,781,700,1],[801,917,775,1],[885,993,873,1],[969,1000,851,0],[880,940,869,1],[897,897,829,0],[848,871,827,0],[837,844,773,0],[805,856,766,0],[887,895,750,0],[765,860,760,1],[805,812,752,0],[758,780,729,0],[717,734,685,0],[693,724,650,0],[633,652,578,0],[612,628,585,0],[585,615,568,1],[573,609,557,1],[609,620,592,0],[604,611,592,0],[585,607,576,0],[579,639,578,1],[645,755,645,1],[760,832,744,1],[811,829,749,0],[772,772,707,0],[724,747,691,0],[677,681,597,0],[635,639,598,0],[621,640,600,1],[619,630,598,0],[597,659,589,1],[614,671,603,1],[760,789,713,0],[752,765,724,0],[740,753,722,1],[740,765,729,1],[741,765,681,0],[741,763,722,1],[753,753,711,0],[739,740,696,0],[703,709,676,0],[699,714,681,1],[705,767,698,1],[759,783,741,0],[597,647,597,1],[604,631,597,1],[623,645,621,1],[633,643,609,0],[616,644,609,1],[629,738,629,1],[645,645,602,0],[602,620,597,1],[609,620,598,0],[597,600,549,0],[513,547,501,1],[537,568,525,0],[529,556,525,1],[532,532,504,0],[506,510,478,0],[488,498,448,0],[448,523,442,1],[442,451,422,0],[444,460,404,0],[410,429,400,1],[408,436,391,0],[388,414,384,0],[384,386,334,0],[326,369,302,0],[322,333,285,0],[281,403,238,1],[333,367,288,0],[287,427,285,1],[422,422,360,0],[372,421,360,1],[367,367,300,0],[307,331,277,0],[305,317,280,0],[290,305,261,0],[269,269,244,0],[242,314,238,1],[290,316,278,1],[288,345,273,1],[340,340,286,0],[278,280,249,0],[257,261,210,0],[201,211,144,0],[152,244,129,1],[211,271,158,0],[172,218,135,0],[134,182,117,1],[115,115,41,0],[43,153,0,1],[86,107,60,0],[70,110,37,1],[101,155,95,1],[130,142,82,0],[84,153,70,1],[117,122,89,0],[91,120,62,1],[96,98,65,0],[75,129,46,1],[111,153,94,1],[139,182,129,1],[126,253,114,1],[242,280,226,1],[283,284,211,0],[285,427,276,1],[451,464,350,0],[357,376,317,1],[357,364,322,0],[369,379,324,0],[376,376,308,0],[355,405,332,1],[438,462,386,0],[412,506,410,1],[429,491,419,1],[479,509,468,1],[477,479,425,0],[425,438,366,0],[381,392,357,0],[378,394,360,1],[417,501,401,1],[472,484,448,0],[469,494,435,0],[448,500,446,1],[489,499,449,0],[345,360,310,0],[336,364,322,1],[357,379,335,1],[357,374,336,0],[337,337,290,0],[288,390,286,1],[386,398,360,0],[357,392,345,1],[367,369,329,0],[331,352,329,1],[352,369,324,1],[345,376,324,1],[364,364,336,0],[351,369,341,1],[347,450,347,1],[415,438,388,0],[400,412,379,0],[369,380,325,0],[336,345,314,0],[322,324,269,0],[303,323,286,1],[312,320,288,0],[295,297,247,0],[257,280,247,1],[269,275,252,0],[259,261,239,0],[243,275,233,1],[249,289,240,0],[237,252,192,0],[204,223,185,1],[224,227,192,0],[212,281,204,1],[244,257,218,1],[250,314,250,1],[268,329,264,1],[326,330,281,0],[286,326,276,1],[324,400,314,1],[385,429,361,1],[411,474,408,1],[408,441,396,1],[434,434,363,0],[365,410,348,1],[386,463,381,1],[418,477,417,1],[463,494,448,1],[489,489,411,0],[477,492,429,1],[508,581,484,1],[621,710,585,1],[717,789,681,1],[765,790,691,0],[709,755,669,1],[717,736,683,1],[693,717,681,1],[689,704,672,1],[705,707,602,0],[585,623,569,1],[607,687,583,1],[660,729,657,1],[738,745,688,0],[717,731,673,0],[698,753,674,1],[719,811,654,1],[778,784,664,0],[657,749,645,1],[736,789,710,1],[765,772,731,0],[765,792,724,1],[753,813,732,1],[751,804,717,1],[766,824,746,1],[782,801,755,1],[813,881,772,1],[880,916,855,1],[921,921,842,0],[861,908,844,1],[885,916,863,1],[930,957,862,1],[921,957,916,1],[923,978,887,0],[888,906,846,0],[856,895,851,1],[813,890,805,1],[878,900,818,0],[837,916,823,1],[902,932,883,1],[908,928,880,0],[882,927,880,1],[911,953,882,0],[904,938,892,1]],"volumeWan":[178.3,265.1,204.3,245.1,251.9,233.9,178.0,263.1,337.9,347.7,709.5,395.9,296.8,291.3,298.5,360.8,391.7,517.6,409.1,551.2,422.9,364.8,645.2,590.1,619.5,801.7,484.2,762.2,1895.3,944.8,857.2,863.2,1091.2,916.2,789.7,511.7,395.8,309.3,462.5,416.8,419.1,368.8,329.6,321.6,354.5,458.9,480.1,305.1,291.5,374.4,246.3,244.6,275.9,336.1,600.9,494.5,355.5,303.2,261.3,472.6,285.6,260.9,230.9,300.9,286.8,616.9,291.3,210.6,201.9,241.5,338.4,207.0,288.7,252.1,242.3,345.5,245.1,968.2,364.5,217.5,269.2,377.0,554.6,728.0,340.0,348.1,527.5,478.1,404.6,333.7,571.4,508.4,569.7,552.4,581.8,496.6,432.5,474.9,388.7,491.6,463.5,459.3,827.3,458.9,764.8,438.4,363.6,524.8,335.1,313.0,308.3,278.6,392.4,253.5,504.9,415.9,349.7,448.0,574.7,582.5,580.0,453.4,484.5,500.7,668.8,396.1,424.7,508.7,342.7,409.7,273.6,257.8,341.0,522.1,419.8,435.3,719.4,476.1,584.2,1061.5,771.5,651.8,339.2,357.0,319.9,531.3,623.3,718.7,551.3,361.5,374.5,426.9,254.6,249.8,626.9,270.7,350.6,323.5,298.5,784.3,387.2,375.5,253.3,334.7,484.4,211.1,217.3,247.7,161.3,232.5,326.6,203.1,177.5,454.2,252.5,175.3,322.3,189.0,348.0,165.7,137.6,262.4,175.5,248.9,250.2,245.7,309.8,312.4,282.2,263.7,383.3,251.7,351.1,315.6,265.7,237.7,576.8,385.0,397.3,341.4,335.1,424.9,576.9,416.0,386.7,388.0,429.9,599.3,826.9,741.2,654.3,467.1,428.5,248.0,230.4,398.5,323.7,417.8,399.7,351.2,298.5,426.9,672.3,569.8,429.2,466.7,324.1,398.1,477.5,385.6,398.3,298.3,575.2,432.3,403.3,313.9,289.8,496.8,276.1,368.9,282.1,239.1,334.7,291.7,374.9,304.6,203.6,206.8,277.3,231.0]};
+</script>
+<script>
+(() => {
+  'use strict';
+
+  const N = DATA.dates.length;
+  const BINS = DATA.bins;
+  const LOW = DATA.priceLow;
+  const HIGH = DATA.priceHigh;
+  const RANGE = HIGH - LOW;
+  const STEP = RANGE / BINS;
+  const T20 = DATA.t20.i;
+  const LAST = N - 1;
+
+  const C = {
+    up: '#ff5c7a',
+    down: '#32d8a6',
+    gold: '#ffc857',
+    gold2: '#ffe1a1',
+    cyan: '#67e8f9',
+    axis: 'rgba(167,159,189,.72)',
+    axisDim: 'rgba(180,171,205,.7)',
+    grid: 'rgba(196,181,253,.085)',
+    gridV: 'rgba(255,255,255,.038)'
+  };
+  const MONO = '"SFMono-Regular","SF Mono",Menlo,Consolas,"Liberation Mono",monospace';
+  const SANS = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif';
+
+  const $ = id => document.getElementById(id);
+  const el = {
+    chart: $('chart'), chartWrap: $('chartWrap'), dist: $('dist'), distWrap: $('distWrap'),
+    slider: $('slider'), play: $('play'), prev: $('prev'), next: $('next'), speed: $('speed'),
+    tlDate: $('tlDate'), tlIdx: $('tlIdx'),
+    sideDate: $('sideDate'), dayTag: $('dayTag'), sideClose: $('sideClose'), sideChg: $('sideChg'), sideVol: $('sideVol'),
+    distMeta: $('distMeta'), mPeak: $('mPeak'), mPeakSub: $('mPeakSub'), mAvg: $('mAvg'), mAvgSub: $('mAvgSub'),
+    mRel: $('mRel'), mRelSub: $('mRelSub')
+  };
+
+  let sel = LAST;
+  let playing = false;
+  let speed = 1;
+  let timer = null;
+  let dragging = false;
+  let chartLayout = null;
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const fmt = (v, d = 2) => Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const sgn = (v, d = 2) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d);
+
+  /* ── colour lookup for the heatmap ───────────────────────────── */
+  const heatLUT = (() => {
+    const stops = [
+      [0.00, 10, 6, 18, 0.00],
+      [0.08, 28, 13, 52, 0.20],
+      [0.22, 50, 21, 98, 0.50],
+      [0.42, 88, 36, 178, 0.74],
+      [0.62, 133, 65, 234, 0.87],
+      [0.80, 192, 118, 255, 0.95],
+      [0.93, 238, 177, 255, 0.98],
+      [1.00, 254, 230, 255, 1.00]
+    ];
+    const arr = new Uint8ClampedArray(256 * 4);
+    for (let i = 0; i < 256; i++) {
+      const t = i / 255;
+      let k = 0;
+      while (k < stops.length - 2 && t > stops[k + 1][0]) k++;
+      const a = stops[k], b = stops[k + 1];
+      const u = clamp((t - a[0]) / (b[0] - a[0]), 0, 1);
+      arr[i * 4] = a[1] + (b[1] - a[1]) * u;
+      arr[i * 4 + 1] = a[2] + (b[2] - a[2]) * u;
+      arr[i * 4 + 2] = a[3] + (b[3] - a[3]) * u;
+      arr[i * 4 + 3] = (a[4] + (b[4] - a[4]) * u) * 255;
+    }
+    return arr;
+  })();
+
+  const heatCanvas = document.createElement('canvas');
+  heatCanvas.width = N;
+  heatCanvas.height = BINS;
+  (() => {
+    const hctx = heatCanvas.getContext('2d');
+    const img = hctx.createImageData(N, BINS);
+    const px = img.data;
+    for (let i = 0; i < N; i++) {
+      const row = DATA.dist[i];
+      let mx = 0;
+      for (let b = 0; b < BINS; b++) if (row[b] > mx) mx = row[b];
+      for (let b = 0; b < BINS; b++) {
+        const t = mx > 0 ? Math.pow(row[b] / mx, 0.62) : 0;
+        const ci = clamp(Math.round(t * 255), 0, 255) * 4;
+        const p = (i + (BINS - 1 - b) * N) * 4;
+        px[p] = heatLUT[ci]; px[p + 1] = heatLUT[ci + 1]; px[p + 2] = heatLUT[ci + 2]; px[p + 3] = heatLUT[ci + 3];
+      }
+    }
+    hctx.putImageData(img, 0, 0);
+  })();
+
+  /* ── canvas helpers ──────────────────────────────────────────── */
+  function setupCanvas(canvas) {
+    const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
+    const w = Math.max(1, canvas.clientWidth);
+    const h = Math.max(1, canvas.clientHeight);
+    const bw = Math.round(w * dpr), bh = Math.round(h * dpr);
+    if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function rrect(ctx, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // Draw a label pill. x is left / center / right depending on opt.align.
+  function pill(ctx, text, x, y, opt) {
+    const font = opt.font || ('600 10.5px ' + MONO);
+    ctx.font = font;
+    const tw = ctx.measureText(text).width;
+    const padX = opt.padX == null ? 8 : opt.padX;
+    const h = opt.h == null ? 21 : opt.h;
+    const w = tw + padX * 2;
+    let left = x;
+    if (opt.align === 'center') left = x - w / 2;
+    else if (opt.align === 'right') left = x - w;
+    rrect(ctx, left, y, w, h, opt.r == null ? 6 : opt.r);
+    ctx.fillStyle = opt.bg;
+    ctx.fill();
+    if (opt.stroke) {
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = opt.stroke;
+      ctx.stroke();
+    }
+    ctx.font = font;
+    ctx.fillStyle = opt.color;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, left + padX, y + h / 2 + 0.5);
+    return { x: left, y, w, h };
+  }
+
+  const toDateObj = s => { const p = s.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2])); };
+
+  const MONTH_TICKS = (() => {
+    const seen = new Set(), out = [];
+    for (let i = 0; i < N; i++) {
+      const ym = DATA.dates[i].slice(0, 7);
+      if (seen.has(ym)) continue;
+      seen.add(ym);
+      const m = Number(ym.slice(5, 7));
+      if (i > 10 && m % 2 === 0) out.push({ i, label: ym.slice(2).replace('-', '.') });
+    }
+    return out;
+  })();
+
+  /* ── main chart ──────────────────────────────────────────────── */
+  function drawChart() {
+    const { ctx, w, h } = setupCanvas(el.chart);
+    const narrow = w < 430;
+    const pad = { l: narrow ? 43 : 52, r: narrow ? 16 : 20, t: 19, b: 34 };
+    const pw = Math.max(10, w - pad.l - pad.r);
+    const ph = Math.max(10, h - pad.t - pad.b);
+    chartLayout = { pad, pw, ph, w, h };
+    const X = i => pad.l + (i + 0.5) / N * pw;
+    const Y = v => pad.t + (HIGH - v) / RANGE * ph;
+    const dayW = pw / N;
+    const right = pad.l + pw;
+    const bottom = pad.t + ph;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // backdrop
+    const bgg = ctx.createLinearGradient(0, 0, w, h);
+    bgg.addColorStop(0, '#0b0716'); bgg.addColorStop(0.55, '#0a0613'); bgg.addColorStop(1, '#0c0717');
+    ctx.fillStyle = bgg; ctx.fillRect(0, 0, w, h);
+    const glow = ctx.createRadialGradient(w * 0.1, h * 0.05, 0, w * 0.1, h * 0.05, w * 0.62);
+    glow.addColorStop(0, 'rgba(124,58,237,.11)'); glow.addColorStop(1, 'rgba(124,58,237,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+
+    // plot field
+    ctx.fillStyle = 'rgba(5,3,11,.46)';
+    ctx.fillRect(pad.l, pad.t, pw, ph);
+
+    // horizontal grid + price axis
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.font = '10.5px ' + MONO;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    [1200, 1300, 1400, 1500].forEach(t => {
+      const y = Math.round(Y(t)) + 0.5;
+      ctx.setLineDash([2, 5]);
+      ctx.strokeStyle = C.grid;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(right, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = C.axisDim;
+      ctx.fillText(fmt(t, 0), pad.l - 8, y);
+    });
+    ctx.fillStyle = 'rgba(167,159,189,.5)';
+    ctx.font = '10px ' + MONO;
+    ctx.fillText('元', pad.l - 8, pad.t - 9);
+    ctx.restore();
+
+    // vertical month grid
+    ctx.save();
+    ctx.strokeStyle = C.gridV; ctx.lineWidth = 1;
+    MONTH_TICKS.forEach(t => {
+      const x = Math.round(X(t.i)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, bottom); ctx.stroke();
+    });
+    ctx.restore();
+
+    // plot frame
+    ctx.strokeStyle = 'rgba(196,181,253,.09)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pad.l + 0.5, pad.t + 0.5, pw - 1, ph - 1);
+
+    // heatmap up to selected day
+    const activeW = pw * (sel + 1) / N;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(pad.l, pad.t, activeW, ph); ctx.clip();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(heatCanvas, 0, 0, sel + 1, BINS, pad.l, pad.t, activeW, ph);
+    ctx.restore();
+
+    // future shade
+    if (sel < LAST) {
+      const fx = pad.l + activeW;
+      const fg = ctx.createLinearGradient(fx, 0, right, 0);
+      fg.addColorStop(0, 'rgba(7,4,13,.28)'); fg.addColorStop(1, 'rgba(7,4,13,.56)');
+      ctx.fillStyle = fg; ctx.fillRect(fx, pad.t, right - fx, ph);
+    }
+
+    // active day column
+    ctx.fillStyle = 'rgba(255,255,255,.042)';
+    ctx.fillRect(X(sel) - dayW / 2, pad.t, dayW, ph);
+
+    // candlesticks
+    const bodyW = clamp(dayW * 0.62, 1.1, 4.2);
+    for (let i = 0; i < N; i++) {
+      const x = X(i);
+      const [yo,yh,yl] = DATA.candles[i].slice(0,3).map(v => Y(LOW + v * RANGE / 1000));
+      const yc = Y(DATA.close[i]);
+      const top = Math.min(yo, yc), bh = Math.max(1, Math.abs(yc - yo));
+      if (i > sel) {
+        ctx.strokeStyle = 'rgba(171,158,205,.19)';
+        ctx.fillStyle = 'rgba(171,158,205,.12)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x, Math.round(yh) + 0.5); ctx.lineTo(x, Math.round(yl) + 0.5); ctx.stroke();
+        ctx.fillRect(x - bodyW * 0.45, top, bodyW * 0.9, bh);
+        continue;
+      }
+      const up = DATA.candles[i][3];
+      const col = up ? C.up : C.down;
+      ctx.strokeStyle = col;
+      ctx.fillStyle = col;
+      ctx.lineWidth = dayW > 3 ? 1.15 : 1;
+      ctx.beginPath(); ctx.moveTo(x, Math.round(yh) + 0.5); ctx.lineTo(x, Math.round(yl) + 0.5); ctx.stroke();
+      const bodyH = Math.max(1.15, bh);
+      if (bodyW >= 1.8) {
+        rrect(ctx, x - bodyW / 2, top, bodyW, bodyH, 0.65);
+        ctx.fill();
+      } else {
+        ctx.fillRect(x - bodyW / 2, top, bodyW, bodyH);
+      }
+    }
+
+    // peak trajectory
+    if (sel > 0) {
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i <= sel; i++) {
+        const x = X(i), y = Y(DATA.peak[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(8,5,15,.42)';
+      ctx.lineWidth = narrow ? 3.2 : 3.8;
+      ctx.stroke();
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = narrow ? 1.45 : 1.7;
+      ctx.shadowColor = 'rgba(255,200,87,.72)'; ctx.shadowBlur = 9;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const pk = DATA.peak[sel], av = DATA.avg[sel];
+    const ypk = Y(pk), yav = Y(av);
+
+    // reference levels for selected day
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = 'rgba(255,200,87,.34)';
+    ctx.beginPath(); ctx.moveTo(pad.l, Math.round(ypk) + 0.5); ctx.lineTo(right, Math.round(ypk) + 0.5); ctx.stroke();
+    ctx.setLineDash([2, 4]);
+    ctx.strokeStyle = 'rgba(103,232,249,.30)';
+    ctx.beginPath(); ctx.moveTo(pad.l, Math.round(yav) + 0.5); ctx.lineTo(right, Math.round(yav) + 0.5); ctx.stroke();
+    ctx.restore();
+
+    // T-20 reference
+    if (sel > T20) {
+      const x20 = X(T20), y20 = Y(DATA.peak[T20]);
+      ctx.save();
+      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = 'rgba(244,240,255,.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x20, pad.t); ctx.lineTo(x20, bottom); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(255,200,87,.18)';
+      ctx.beginPath(); ctx.arc(x20, y20, 7.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = C.gold;
+      ctx.beginPath(); ctx.arc(x20, y20, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 1.2; ctx.strokeStyle = '#1b1226'; ctx.stroke();
+      ctx.restore();
+
+      const t20Text = '20日前峰 ' + fmt(DATA.peak[T20]);
+      const f = '600 10px ' + MONO;
+      ctx.font = f;
+      const tw = ctx.measureText(t20Text).width + 14;
+      const cx = clamp(x20, pad.l + tw / 2 + 3, right - tw / 2 - 3);
+      let top = y20 - 29;
+      if (top < pad.t + 4) top = pad.t + 4;
+      pill(ctx, t20Text, cx, top, {
+        align: 'center', bg: 'rgba(17,12,30,.9)', stroke: 'rgba(255,200,87,.3)',
+        color: C.gold2, font: f, padX: 7, h: 20, r: 6
+      });
+    }
+
+    // playhead
+    const xs = X(sel);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(248,243,255,.72)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(xs, pad.t - 2); ctx.lineTo(xs, bottom + 2); ctx.stroke();
+    ctx.fillStyle = '#fbf8ff';
+    ctx.beginPath(); ctx.arc(xs, pad.t - 7, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // selected close marker
+    ctx.save();
+    const yc = Y(DATA.close[sel]);
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = 'rgba(10,6,20,.9)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(xs, yc, 3.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // average cost marker (diamond)
+    ctx.save();
+    ctx.translate(xs, yav); ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = C.cyan; ctx.strokeStyle = '#0a0614'; ctx.lineWidth = 1.4;
+    ctx.fillRect(-3.2, -3.2, 6.4, 6.4); ctx.strokeRect(-3.2, -3.2, 6.4, 6.4);
+    ctx.restore();
+
+    // peak marker
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,200,87,.2)';
+    ctx.beginPath(); ctx.arc(xs, ypk, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = C.gold;
+    ctx.beginPath(); ctx.arc(xs, ypk, 4.6, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = '#1b1226'; ctx.stroke();
+    ctx.restore();
+
+    // peak / average labels near playhead
+    const pkText = '峰 ' + fmt(pk);
+    const avText = '均 ' + fmt(av);
+    ctx.font = '600 10.5px ' + MONO;
+    const pkW = ctx.measureText(pkText).width + 16;
+    const avW = ctx.measureText(avText).width + 16;
+    const chipPad = 4;
+    const placeLeft = (width, yTop) => {
+      let left = (xs + 10 + width <= right - chipPad) ? xs + 10 : xs - 10 - width;
+      left = clamp(left, pad.l + chipPad, right - width - chipPad);
+      return { left, top: clamp(yTop, pad.t + chipPad, bottom - 21 - chipPad) };
+    };
+    let pkPos = placeLeft(pkW, ypk - 30);
+    let avPos = placeLeft(avW, yav + 9);
+    if (pkPos.top + 21 + 3 > bottom - chipPad) pkPos.top = ypk + 9 > bottom - 25 ? ypk - 30 : ypk + 9;
+    if (avPos.top + 21 + 3 > bottom - chipPad) avPos.top = yav - 30;
+    // avoid overlapping each other
+    if (pkPos.left < avPos.left + avW && avPos.left < pkPos.left + pkW && Math.abs(pkPos.top - avPos.top) < 24) {
+      if (ypk <= yav) { avPos.top = clamp(Math.max(avPos.top, pkPos.top + 25), pad.t + chipPad, bottom - 21 - chipPad); }
+      else { pkPos.top = clamp(Math.max(pkPos.top, avPos.top + 25), pad.t + chipPad, bottom - 21 - chipPad); }
+    }
+    pill(ctx, pkText, pkPos.left, pkPos.top, {
+      bg: 'rgba(255,200,87,.97)', color: '#1b1203', font: '700 10.5px ' + MONO, padX: 8, h: 21, r: 6
+    });
+    pill(ctx, avText, avPos.left, avPos.top, {
+      bg: 'rgba(8,6,16,.9)', stroke: 'rgba(103,232,249,.52)', color: '#a9f2fa',
+      font: '600 10.5px ' + MONO, padX: 8, h: 21, r: 6
+    });
+
+    // future hint
+    if (sel < LAST) {
+      const fx0 = xs + dayW / 2, fw = right - fx0;
+      if (fw > 96) {
+        ctx.save();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '500 11px ' + SANS;
+        ctx.fillStyle = 'rgba(214,204,238,.38)';
+        ctx.fillText('未回放区间', fx0 + fw / 2, pad.t + ph / 2 - 7);
+        ctx.font = '10px ' + MONO;
+        ctx.fillStyle = 'rgba(214,204,238,.27)';
+        ctx.fillText('向右拖动 →', fx0 + fw / 2, pad.t + ph / 2 + 10);
+        ctx.restore();
+      }
+    }
+
+    // selected date pill on x-axis
+    const dateTxt = DATA.dates[sel];
+    ctx.font = '600 10.5px ' + MONO;
+    const dateW = ctx.measureText(dateTxt).width + 16;
+    const dateCx = clamp(xs, pad.l + dateW / 2 + 1, right - dateW / 2 - 1);
+    const dateTop = bottom + 7;
+    rrect(ctx, dateCx - dateW / 2, dateTop, dateW, 20, 6);
+    ctx.fillStyle = '#f4f0ff'; ctx.fill();
+    ctx.fillStyle = '#160e25';
+    ctx.font = '600 10.5px ' + MONO;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(dateTxt, dateCx, dateTop + 10.5);
+
+    // month tick labels (skip if covered by date pill)
+    ctx.save();
+    ctx.font = '10.5px ' + MONO;
+    ctx.fillStyle = 'rgba(167,159,189,.58)';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    MONTH_TICKS.forEach(t => {
+      const x = X(t.i);
+      if (Math.abs(x - dateCx) < dateW / 2 + 25) return;
+      if (x < pad.l + 12 || x > right - 12) return;
+      ctx.fillText(t.label, x, bottom + 17);
+    });
+    ctx.restore();
+  }
+
+  /* ── right side: selected-day distribution ───────────────────── */
+  function drawDist() {
+    const { ctx, w, h } = setupCanvas(el.dist);
+    const narrow = w < 300;
+    const p = { l: narrow ? 39 : 44, r: 8, t: 12, b: 10 };
+    const pw = Math.max(10, w - p.l - p.r);
+    const ph = Math.max(10, h - p.t - p.b);
+    const Y = v => p.t + (HIGH - v) / RANGE * ph;
+    const right = w - p.r;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // grid + price labels
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.font = '10px ' + MONO;
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    [1200, 1300, 1400, 1500].forEach(t => {
+      const y = Math.round(Y(t)) + 0.5;
+      ctx.setLineDash([2, 5]);
+      ctx.strokeStyle = 'rgba(196,181,253,.075)';
+      ctx.beginPath(); ctx.moveTo(p.l, y); ctx.lineTo(right, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = C.axisDim;
+      ctx.fillText(fmt(t, 0), p.l - 7, y);
+    });
+    ctx.restore();
+
+    const row = DATA.dist[sel];
+    let mx = 0, rowSum = 0;
+    for (let b = 0; b < BINS; b++) { if (row[b] > mx) mx = row[b]; rowSum += row[b]; }
+    const rowH = ph / BINS;
+
+    const barGrad = ctx.createLinearGradient(p.l, 0, p.l + pw, 0);
+    barGrad.addColorStop(0, 'rgba(76,29,149,.82)');
+    barGrad.addColorStop(0.42, 'rgba(124,58,237,.96)');
+    barGrad.addColorStop(0.78, '#c084fc');
+    barGrad.addColorStop(1, '#f2c7ff');
+    const peakGrad = ctx.createLinearGradient(p.l, 0, p.l + pw, 0);
+    peakGrad.addColorStop(0, '#ffcf73'); peakGrad.addColorStop(1, '#ff9f68');
+
+    for (let b = 0; b < BINS; b++) {
+      const frac = mx > 0 ? row[b] / mx : 0;
+      if (frac <= 0.0005) continue;
+      const len = Math.max(1.2, frac * pw);
+      const yc = p.t + (1 - (b + 0.5) / BINS) * ph;
+      const bh = Math.max(1.15, rowH - 0.72);
+      const y = yc - rowH / 2 + 0.36;
+      const isPeak = b === DATA.peakBin[sel];
+      ctx.fillStyle = isPeak ? peakGrad : barGrad;
+      if (isPeak) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(255,200,87,.72)'; ctx.shadowBlur = 9;
+        rrect(ctx, p.l, y, Math.max(len, 2.4), bh, Math.min(1.6, bh / 2));
+        ctx.fill();
+        ctx.restore();
+      } else {
+        rrect(ctx, p.l, y, len, bh, Math.min(1.2, bh / 2));
+        ctx.fill();
+      }
+    }
+
+    // baseline
+    ctx.strokeStyle = 'rgba(255,255,255,.09)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(p.l + 0.5, p.t); ctx.lineTo(p.l + 0.5, p.t + ph); ctx.stroke();
+
+    // peak + average levels
+    const ypk = Y(DATA.peak[sel]), yav = Y(DATA.avg[sel]);
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = 'rgba(255,200,87,.46)';
+    ctx.beginPath(); ctx.moveTo(p.l, Math.round(ypk) + 0.5); ctx.lineTo(right, Math.round(ypk) + 0.5); ctx.stroke();
+    ctx.setLineDash([2, 3]);
+    ctx.strokeStyle = 'rgba(103,232,249,.42)';
+    ctx.beginPath(); ctx.moveTo(p.l, Math.round(yav) + 0.5); ctx.lineTo(right, Math.round(yav) + 0.5); ctx.stroke();
+    ctx.restore();
+
+    const chipH = 21, gap = 24;
+    let pkTop = clamp(ypk - 29, p.t, p.t + ph - chipH);
+    let avTop = clamp(yav + 8, p.t, p.t + ph - chipH);
+    if (pkTop < avTop + gap && avTop < pkTop + gap) {
+      const av2 = clamp(yav - 29, p.t, p.t + ph - chipH);
+      const pk2 = clamp(ypk + 8, p.t, p.t + ph - chipH);
+      if (!(pk2 < av2 + gap && av2 < pk2 + gap)) { pkTop = pk2; avTop = av2; }
+    }
+    pill(ctx, '峰 ' + fmt(DATA.peak[sel]), right, pkTop, {
+      align: 'right', bg: 'rgba(255,200,87,.97)', color: '#1b1203',
+      font: '700 10.5px ' + MONO, padX: 7, h: chipH, r: 6
+    });
+    pill(ctx, '均 ' + fmt(DATA.avg[sel]), right, avTop, {
+      align: 'right', bg: 'rgba(8,6,16,.9)', stroke: 'rgba(103,232,249,.5)', color: '#a9f2fa',
+      font: '600 10.5px ' + MONO, padX: 7, h: chipH, r: 6
+    });
+  }
+
+  /* ── DOM text sync ───────────────────────────────────────────── */
+  function updateUI() {
+    const d = DATA.dates[sel];
+    const c = DATA.close[sel], pk = DATA.peak[sel], av = DATA.avg[sel];
+    const rel = (c / pk - 1) * 100;
+
+    el.tlDate.textContent = d;
+    el.tlIdx.textContent = String(sel + 1);
+    el.slider.value = String(sel);
+    el.slider.style.setProperty('--pct', (sel / LAST * 100).toFixed(2) + '%');
+    el.slider.setAttribute('aria-valuetext', d + '，收盘 ' + fmt(c) + ' 元，筹码峰 ' + fmt(pk) + ' 元');
+
+    el.sideDate.textContent = d;
+    if (sel === LAST) {
+      el.dayTag.textContent = '最新'; el.dayTag.className = 'badge live';
+    } else if (sel === T20) {
+      el.dayTag.textContent = '20 日前'; el.dayTag.className = 'badge prior';
+    } else if (sel === 0) {
+      el.dayTag.textContent = '区间起点'; el.dayTag.className = 'badge';
+    } else {
+      el.dayTag.textContent = sel > T20 ? '20 日内' : '回放中'; el.dayTag.className = 'badge';
+    }
+
+    el.sideClose.textContent = fmt(c);
+    if (sel > 0) {
+      const ch = (c / DATA.close[sel - 1] - 1) * 100;
+      el.sideChg.textContent = (ch >= 0 ? '+' : '−') + Math.abs(ch).toFixed(2) + '%';
+      el.sideChg.className = 'chg ' + (ch >= 0 ? 'up' : 'down');
+    } else {
+      el.sideChg.textContent = '—';
+      el.sideChg.className = 'chg flat';
+    }
+    el.sideVol.textContent = '成交 ' + DATA.volumeWan[sel].toFixed(1) + ' 万股';
+
+    el.mPeak.textContent = fmt(pk);
+    if (sel === LAST) {
+      const delta = pk - DATA.peak[T20];
+      const pct = delta / DATA.peak[T20] * 100;
+      el.mPeakSub.textContent = '较 20 日前 +' + fmt(delta) + ' · +' + pct.toFixed(2) + '%';
+      el.mPeakSub.className = 'm-sub goldish';
+    } else if (sel === T20) {
+      el.mPeakSub.textContent = '20 个交易日前基准';
+      el.mPeakSub.className = 'm-sub';
+    } else if (sel === 0) {
+      el.mPeakSub.textContent = '区间首日基准';
+      el.mPeakSub.className = 'm-sub';
+    } else {
+      const dp = pk - DATA.peak[sel - 1];
+      el.mPeakSub.textContent = '较前一日 ' + sgn(dp) + ' 元';
+      el.mPeakSub.className = 'm-sub' + (dp > 0 ? ' goldish' : '');
+    }
+
+    el.mAvg.textContent = fmt(av);
+    const overAvg = (c / av - 1) * 100;
+    el.mAvgSub.textContent = '收盘' + (overAvg >= 0 ? '高出 +' : '低于 ') + Math.abs(overAvg).toFixed(2) + '%';
+
+    el.mRel.textContent = (rel >= 0 ? '+' : '−') + Math.abs(rel).toFixed(2) + '%';
+    el.mRel.className = rel >= 0 ? 'up' : 'down';
+    el.mRelSub.textContent = (rel >= 0 ? '峰值上方 ' : '峰值下方 ') + fmt(Math.abs(c - pk)) + ' 元';
+    el.mRelSub.className = rel >= 0 ? 'up' : 'down';
+
+    const peakShare = peakShareOf(sel);
+    el.distMeta.textContent = '峰值档权重 ' + peakShare + '%';
+    el.chart.setAttribute('aria-label', '贵州茅台最近 250 个交易日筹码分布热图与 K 线，当前回放至 ' + d + '，收盘 ' + fmt(c) + ' 元，筹码峰 ' + fmt(pk) + ' 元');
+  }
+
+  function peakShareOf(i) {
+    const row = DATA.dist[i];
+    let max = 0, sum = 0;
+    for (let b = 0; b < BINS; b++) { sum += row[b]; if (row[b] > max) max = row[b]; }
+    return sum > 0 ? (max / sum * 100).toFixed(1) : '0.0';
+  }
+
+  function render() {
+    drawChart();
+    drawDist();
+    updateUI();
+  }
+
+  /* ── state + playback ────────────────────────────────────────── */
+  function setSel(v) {
+    v = clamp(v, 0, LAST);
+    if (v === sel) return;
+    sel = v;
+    render();
+  }
+
+  function updatePlayButton() {
+    el.play.classList.toggle('is-playing', playing);
+    el.play.setAttribute('aria-label', playing ? '暂停回放' : '播放回放');
+  }
+
+  function tick() {
+    if (sel >= LAST) { stopPlay(); return; }
+    setSel(sel + 1);
+    if (sel >= LAST) stopPlay();
+  }
+
+  function startPlay() {
+    if (playing) return;
+    if (sel >= LAST) setSel(0);
+    playing = true;
+    updatePlayButton();
+    if (timer) clearInterval(timer);
+    timer = setInterval(tick, 180 / speed);
+  }
+
+  function stopPlay() {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (playing || el.play.classList.contains('is-playing')) { playing = false; updatePlayButton(); }
+  }
+
+  function togglePlay() {
+    if (playing) stopPlay(); else startPlay();
+  }
+
+  function step(delta) {
+    stopPlay();
+    setSel(sel + delta);
+  }
+
+  /* ── events ──────────────────────────────────────────────────── */
+  function indexFromEvent(e) {
+    if (!chartLayout) return sel;
+    const r = el.chart.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const { pad, pw } = chartLayout;
+    return clamp(Math.floor((x - pad.l) / pw * N), 0, LAST);
+  }
+
+  el.chart.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    stopPlay();
+    dragging = true;
+    try { el.chart.setPointerCapture(e.pointerId); } catch (_) {}
+    setSel(indexFromEvent(e));
+  });
+  el.chart.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    setSel(indexFromEvent(e));
+  });
+  const endDrag = e => {
+    if (!dragging) return;
+    dragging = false;
+    try { el.chart.releasePointerCapture(e.pointerId); } catch (_) {}
+  };
+  el.chart.addEventListener('pointerup', endDrag);
+  el.chart.addEventListener('pointercancel', endDrag);
+  el.chart.addEventListener('lostpointercapture', () => { dragging = false; });
+
+  el.slider.addEventListener('input', () => {
+    stopPlay();
+    setSel(Number(el.slider.value));
+  });
+  el.play.addEventListener('click', togglePlay);
+  el.prev.addEventListener('click', () => step(-1));
+  el.next.addEventListener('click', () => step(1));
+  el.speed.addEventListener('click', () => {
+    speed = speed === 1 ? 2 : 1;
+    el.speed.textContent = speed + '×';
+    el.speed.setAttribute('aria-label', '切换回放速度，当前 ' + speed + ' 倍速');
+    if (playing) { clearInterval(timer); timer = setInterval(tick, 180 / speed); }
+  });
+
+  window.addEventListener('keydown', e => {
+    const t = e.target;
+    const tag = t && t.tagName;
+    if (tag === 'INPUT' || tag === 'BUTTON' || tag === 'A' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    else if (e.key === 'Home') { e.preventDefault(); stopPlay(); setSel(0); }
+    else if (e.key === 'End') { e.preventDefault(); stopPlay(); setSel(LAST); }
+  });
+
+  if ('ResizeObserver' in window) {
+    let raf = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => { drawChart(); drawDist(); });
+    });
+    ro.observe(el.chartWrap);
+    ro.observe(el.distWrap);
+  } else {
+    window.addEventListener('resize', () => { drawChart(); drawDist(); });
+  }
+
+  el.slider.max = String(LAST);
+  updatePlayButton();
+  render();
+})();
+
+</script>
+</body>
+</html>
