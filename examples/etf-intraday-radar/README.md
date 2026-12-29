@@ -17,7 +17,7 @@
 使用真实分钟行情，非交易日取最近一个交易日。生成后直接打开给我看。
 ```
 
-本次使用 WorkBuddy、DeepSeek-V4.1-Flash 和 FtShare MCP。约 13 分钟生成首版，含调试共约 23 分钟。示例经过人工校对，修正了盘中最高价和涨幅排名。
+本次使用 WorkBuddy、DeepSeek-V4.1-Flash 和 FtShare MCP。实际耗时23分20秒。
 
 ## 体验历史回放
 
