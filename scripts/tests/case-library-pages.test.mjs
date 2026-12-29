@@ -219,7 +219,11 @@ test('the official Pages package keeps case pages, the library catalog and the w
   assert.doesNotMatch(contribution, /工作台|我的草稿|准备提交|复制 PR 模板|href="\/(?:create|workbench|preview)/);
   await assert.rejects(read('library/contribute.js'), { code: 'ENOENT' });
   assert.equal(await read('_redirects'), '/cases/etf-flow /etf/ 302\n/cases/basis-monitor /basis/ 302\n/cases/vix-watch /vix/ 302\n/vix/assets/echarts.min.js /echarts.min.js 301\n');
-  const caseRoutes = ['/etf/', '/cases/berkshire-13f/', '/cases/sector-flow/', '/cases/kol-opinion-map/', '/vix/', '/cases/etf-example/'];
+  for (const name of ['server.mjs','collect.mjs','data.mjs','README.md']) {
+    await assert.rejects(read('cases/kline-radar/' + name), {code:'ENOENT'});
+  }
+  assert.match(await read('cases/kline-radar/app.mjs'), /\/api\/kline-radar\/snapshot/);
+  const caseRoutes = ['/etf/', '/cases/berkshire-13f/', '/cases/sector-flow/', '/cases/kol-opinion-map/', '/vix/', '/cases/kline-radar/', '/cases/etf-example/'];
   const linkPaths = html => [...html.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
   function checkNavigation(html, active) {
     for (const href of linkPaths(html)) checkReferral(href, active);
@@ -250,7 +254,7 @@ test('the official Pages package keeps case pages, the library catalog and the w
   }
   for (const [file, active] of [['index.html', '/etf/'], ['etf/index.html', '/etf/'], ['vix/index.html', '/vix/'],
     ['cases/berkshire-13f/index.html', '/cases/berkshire-13f/'], ['cases/sector-flow/index.html', '/cases/sector-flow/'], ['cases/etf-example/index.html', '/cases/etf-example/'],
-    ['contribute/index.html', '/contribute/']]) checkNavigation(await read(file), active);
+    ['cases/kline-radar/index.html', '/cases/kline-radar/'], ['contribute/index.html', '/contribute/']]) checkNavigation(await read(file), active);
   for (const file of ['etf/index.html', 'vix/index.html']) {
     const chartPage = await read(file);
     assert.doesNotMatch(chartPage, /id="ft-side-(launch|close|backdrop)"/);
@@ -301,7 +305,7 @@ test('the official Pages package keeps case pages, the library catalog and the w
     assert.ok(!home.includes(`src="${entry.preview}"`));
     const image = await readFile(join(directory, entry.preview));
     if (image.toString('utf8', 0, 4) === '<svg') {
-      assert.match(image.toString(), /VIX 波动与资金/);
+      assert.match(image.toString(), entry.id === 'kline-radar' ? /K 线形态雷达/ : /VIX 波动与资金/);
     } else {
       assert.deepEqual([...image.subarray(0, 3)], [255, 216, 255]);
     }

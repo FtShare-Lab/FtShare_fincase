@@ -29,7 +29,7 @@ test('all visitors share the upstream request budget, which resets without leaki
   let calls = 0, time = 0;
   const guarded = createUpstreamGuard(async () => { calls++; return new Response('{"ok":true}'); }, { perMinute: 2, now: () => time });
   assert.equal((await guarded(url)).status, 200);
-  await guarded('https://market.ft.tech/gateway/mcp');
+  await guarded('https://legacy.example.org/gateway/mcp');
   await assert.rejects(guarded(url), { code: 'quota_exceeded' }); assert.equal(calls, 2);
   time = 60001; await guarded(url); assert.equal(calls, 3);
 });
@@ -57,7 +57,7 @@ test('Mac check reports network observations without printing credentials or cla
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(resolve(root, 'scripts'));
   await copyFile(new URL('../scripts/mac-check.mjs', import.meta.url), resolve(root, 'scripts/mac-check.mjs'));
-  const key = 'synthetic-secret-never-display';
+  const key = crypto.randomUUID(), proxyPassword = crypto.randomUUID();
   await writeFile(resolve(root, 'local-secret.txt'), key, { mode: 0o600 });
   const preload = resolve(root, 'mock-network.mjs');
   await writeFile(preload, `globalThis.fetch = async input => {
@@ -65,11 +65,14 @@ test('Mac check reports network observations without printing credentials or cla
     if (input === 'https://api6.ipify.org') return new Response('2001:db8::42');
     throw new Error('No network in test');
   };`);
+  const proxy = new URL('http://example.invalid');
+  proxy.username = 'synthetic-user';
+  proxy.password = proxyPassword;
   const output = execFileSync(process.execPath, ['--import', preload, 'scripts/mac-check.mjs'], {
     cwd: root, encoding: 'utf8', timeout: 15000,
-    env: { ...process.env, FTSHARE_API_KEY: key, FTSHARE_API_KEY_FILE: 'local-secret.txt', HTTPS_PROXY: 'http://synthetic-user:proxy-password@example.invalid' }
+    env: { ...process.env, FTSHARE_API_KEY: key, FTSHARE_API_KEY_FILE: 'local-secret.txt', HTTPS_PROXY: proxy.href }
   });
-  assert(!output.includes(key)); assert(!output.includes('proxy-password')); assert(!output.includes('synthetic-user'));
+  assert(!output.includes(key)); assert(!output.includes(proxyPassword)); assert(!output.includes('synthetic-user'));
   const report = JSON.parse(await readFile(resolve(root, '.local/macmini-check.json'), 'utf8'));
   assert.equal(report.egress_ipv4, '192.0.2.42');
   assert.match(report.public_inbound_access, /Not tested/);

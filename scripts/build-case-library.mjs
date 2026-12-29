@@ -135,6 +135,7 @@ export async function buildCaseLibrary(output, {
   const previews = new Map([
     ['etf-divergence', () => divergencePreview(divergence)],
     ['basis-monitor', () => basisPreview(basis)],
+    ['kline-radar', () => readFile(join(root, 'site/previews/kline-radar.svg'), 'utf8')],
     ['vix-watch', () => readFile(join(root, 'site/previews/vix-watch.svg'), 'utf8')]
   ]);
   const builtIn = entries.filter(item => item.dataKind !== 'sample' &&
@@ -147,7 +148,8 @@ export async function buildCaseLibrary(output, {
   }));
   // The runtime serves approved chip projections separately. Never copy the preview data directory.
   if (includeChips) {
-    cases.push({id:'chips', kind:'local', entry:'/chips/', url:'/chips/', title:'筹码分布热图',
+    const radarIndex = cases.findIndex(item => item.id === 'kline-radar');
+    cases.splice(radarIndex < 0 ? cases.length : radarIndex, 0, {id:'chips', kind:'local', entry:'/chips/', url:'/chips/', title:'筹码分布热图',
       source:repository + '/tree/main/cases/chips'});
     const source = join(root,'cases/chips/frontend');
     const target = join(output,'chips');
@@ -171,6 +173,17 @@ export async function buildCaseLibrary(output, {
       : await readFile(join(root, 'site/previews', item.id + '.jpg')))),
     ...community.map(item => writeCommunityCase(output, catalogEntries.get(item.id), item.board, cases))
   ]);
+  const radar = cases.find(item => item.id === 'kline-radar');
+  if (radar) {
+    const source = join(root, 'cases/kline-radar');
+    const target = join(output, radar.entry);
+    await mkdir(target, { recursive: true });
+    const html = await readFile(join(source, 'index.html'), 'utf8');
+    await writeFile(join(target, 'index.html'), addSiteNavigation(html, radar.id, cases, radar.id));
+    for (const file of ['radar.css', 'app.mjs', 'chart.mjs', 'markers.mjs']) {
+      await copyFile(join(source, file), join(target, file));
+    }
+  }
   const berkshire = cases.find(item => item.id === 'berkshire-13f');
   if (berkshire) {
     const source = join(root, 'cases/berkshire-13f/frontend');

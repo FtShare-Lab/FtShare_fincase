@@ -3,7 +3,7 @@ export function checkReferral(target, location) {
   const url = new URL(target.replaceAll('&amp;', '&'));
   const productRepository = url.hostname === 'github.com' &&
     /^\/ftshare-lab\/ftshare-(python-sdk|mcp|skill)(?:\/|$)/i.test(url.pathname);
-  const productDocs = url.hostname === 'market.ft.tech' && /^\/gateway\/doc(?:\/|$)/.test(url.pathname);
+  const productDocs = /^\/gateway\/doc(?:\/|$)/.test(url.pathname);
   const oldProductPage = url.hostname === 'ftai.chat' && ['/ftshare', '/me/profile'].includes(url.pathname.replace(/\/$/, ''));
   if (productDocs || oldProductPage) {
     throw new Error('Outdated FtShare link in ' + location + ': ' + url.origin + url.pathname);
