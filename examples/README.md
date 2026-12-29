@@ -2,11 +2,15 @@
 
 <a id="cases" name="cases"></a>
 
+<div align="center">
+
 | 案例导航 | 效果图 | HTML |
 | :---: | :---: | :---: |
 | [01 · 宽基 ETF 盘中异动雷达](#etf-intraday-radar) | [查看大图](./etf-intraday-radar/preview.jpg) | [打开 HTML](./etf-intraday-radar/index.html) |
 | [02 · 贵州茅台筹码分布热图](#maotai-chip-density) | [查看大图](./maotai-chip-density/preview.jpg) | [打开 HTML](./maotai-chip-density/index.html) |
 | [03 · A 股行业资金轮动热力图](#sector-rotation) | [查看大图](./sector-rotation/preview.jpg) | [打开 HTML](./sector-rotation/index.html) |
+
+</div>
 
 <a id="etf-intraday-radar" name="etf-intraday-radar"></a>
 
