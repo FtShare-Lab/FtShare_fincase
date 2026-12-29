@@ -11,6 +11,6 @@
 
 本次使用 WorkBuddy、DeepSeek-V4.1-Flash 和 FtShare MCP。实际耗时23分20秒。
 
-**[↓ 下载 HTML](https://etf-radar-download.ftshare-fincase.pages.dev/etf-intraday-radar.download)**
+**[打开单文件 HTML](./index.html)**
 
 [![宽基 ETF 盘中异动雷达 · 11:02 回放](./preview.jpg)](./preview.jpg)
