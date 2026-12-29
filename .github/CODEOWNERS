@@ -1,0 +1,8 @@
+# The three data snapshot files are handled by their respective PR checks.
+/.github/ @jasperyeoh
+/scripts/ @jasperyeoh
+/site/ @jasperyeoh
+/cases/etf/ @jasperyeoh
+/cases/kol-opinion-map/frontend/index.html @jasperyeoh
+/cases/vix/frontend/ @jasperyeoh
+/cases/basis/site/ @jasperyeoh

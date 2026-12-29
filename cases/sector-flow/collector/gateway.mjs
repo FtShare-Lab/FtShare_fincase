@@ -21,7 +21,12 @@ export async function readFtShare(key, path, params, fetcher = fetch) {
   if (!key || !endpoints.has(path)) throw Error('FtShare connection unavailable');
   const query = new URLSearchParams();
   for (const [k,v] of Object.entries(params)) if (v != null) query.set(k,String(v));
-  const r = await requestFtShare(path + (query.size ? '?' + query : ''), key, {}, 14000, fetcher);
+  return requestFtShare(path + (query.size ? '?' + query : ''), key, {}, 14000, fetcher, {
+    read: response => decodeFtShare(response, path, params)
+  });
+}
+
+async function decodeFtShare(r, path, params) {
   if (!r.ok) {
     const e=Error('FtShare '+path.split('/').pop()+' HTTP '+r.status);
     if (r.status===429) {
