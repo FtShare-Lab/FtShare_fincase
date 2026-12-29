@@ -87,7 +87,12 @@ async function run(origin,kind,item,readOnly) {
 const [mode,kind,sha,preview]=process.argv.slice(2);
 if (['readback','preview'].includes(mode)){
   assert(names.includes(kind));
-  if (mode==='preview') assert(/^https:\/\/[a-f0-9]{8}\.ftshare-etf-test-20261111\.pages\.dev$/.test(preview),'Expected an immutable isolated Pages preview');
+  if (mode==='preview') {
+    const project=process.env.FTSHARE_PREVIEW_PROJECT;
+    assert(project && /^[a-z0-9-]+$/.test(project),'Set a Pages preview project');
+    const match=/^https:\/\/[a-f0-9]{8}\.([a-z0-9-]+)\.pages\.dev$/.exec(preview);
+    assert(match && match[1]===project,'Expected an immutable isolated Pages preview');
+  }
   await run(mode==='preview'?preview:production,kind,candidate(sha,kind),mode==='readback');
 } else {
   const event=JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));

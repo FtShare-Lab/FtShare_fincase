@@ -25,6 +25,7 @@ git push origin test
 | 案例导航与贡献流程 | `site/`、根目录 `README.md` 和 `CONTRIBUTING.md` |
 | ETF 看板代码、文档与测试 | `cases/etf/`；同时阅读 [ETF 案例贡献指南](cases/etf/CONTRIBUTING.md) |
 | VIX 可视化 | 在 `cases/vix/frontend/` 改进图表、样式或交互，使用已验收的展示接口 |
+| K 线形态雷达 | [采集、预览与图表说明](cases/kline-radar/) |
 | 新增社区看板 | 在 `cases/<case-name>/` 提交源码或配置，并附 `README.md`，说明作者、研究问题、数据口径和本地运行步骤 |
 
 一次 PR 尽量围绕一个问题。涉及较大功能或计算口径调整时，建议先开 Issue 说明方案，便于讨论范围。
@@ -148,3 +149,7 @@ git push -u origin docs/improve-readme
 提交 PR 时填写 GitHub 的模板，附上本地验证结果。请勿附带原始行情、数据表、私有快照、运行归档、API Key 或账号信息。案例的代码许可不自动包含行情数据的再分发授权。
 
 普通问题可通过 [Issues](https://github.com/FTShare-Lab/FtShare_fincase/issues) 反馈；涉及凭据或安全问题，按 [安全说明](SECURITY.md) 处理，不在公开 Issue 或 PR 中粘贴敏感内容。
+
+## 发布配置
+
+自动发布只在相应的展示快照变更时触发。仅修改脚本时由 CI 检查代码。通知服务的 HTTPS 地址和凭据分别使用 GitHub Actions Secrets 中的 `PR_NOTICE_URL` 和 `PR_NOTICE_KEY`，不写入仓库。运行独立 Pages 预览校验或筹码预览发布前，设置环境变量 `FTSHARE_PREVIEW_PROJECT`，指向隔离的预览项目。

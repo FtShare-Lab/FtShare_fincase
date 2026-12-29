@@ -7,8 +7,6 @@ import {promisify} from 'node:util';
 import {setTimeout as sleep} from 'node:timers/promises';
 
 const run=promisify(execFile);
-const project='ftshare-etf-test-20261111', branch='chips-review';
-const origin='https://'+branch+'.'+project+'.pages.dev';
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const etfs=['510300.SH','510050.SH','510500.SH','159915.SZ','588000.SH'];
 const stocks=['600519.SH','688981.SH'];
@@ -65,13 +63,16 @@ export async function readArchivedProjections(root){
   return projected;
 }
 
-async function cloudFile(name){
+async function cloudFile(origin,name){
   const response=await fetch(origin+'/'+name+'?verify='+Date.now(),{signal:AbortSignal.timeout(15000),cache:'no-store'});
   assert(response.ok,name+' HTTP '+response.status);
   return Buffer.from(await response.arrayBuffer());
 }
 
 export async function publishReview(root,config){
+  const project=process.env.FTSHARE_PREVIEW_PROJECT, branch='chips-review';
+  assert(project && /^[a-z0-9-]+$/.test(project),'Set a Pages preview project');
+  const origin='https://'+branch+'.'+project+'.pages.dev';
   const stage=await fs.mkdtemp(path.join(root,'review-'));
   try{
     await fs.mkdir(path.join(stage,'chips'));await fs.mkdir(path.join(stage,'library'));
@@ -81,7 +82,7 @@ export async function publishReview(root,config){
     for(const [file,symbols,source] of feeds){
       const snap=projections.get(file);
       const name='chips/'+file;
-      const previous=JSON.parse(await cloudFile(name));
+      const previous=JSON.parse(await cloudFile(origin,name));
       for(const symbol of symbols){
         const old=previous.funds[symbol];
         const next=snap.funds[symbol];
@@ -93,7 +94,7 @@ export async function publishReview(root,config){
     }
     const visible=[...files.keys()].filter(f=>!f.startsWith('_'));
     async function matches(){
-      const checks=await Promise.all(visible.map(async f=>hash(await cloudFile(f))===hash(files.get(f))));
+      const checks=await Promise.all(visible.map(async f=>hash(await cloudFile(origin,f))===hash(files.get(f))));
       return checks.every(Boolean);
     }
     if(await matches()){console.log('筹码测试站读回一致，跳过发布');return;}
@@ -103,7 +104,7 @@ export async function publishReview(root,config){
     });
     for(let attempt=0;attempt<8;attempt++){
       await sleep(attempt===0?2000:5000);
-      if(await matches()){console.log('筹码测试站发布及读回通过',origin);return;}
+      if(await matches()){console.log('筹码测试站发布及读回通过');return;}
     }
     throw Error('筹码测试站发布后读回不一致');
   }finally{await fs.rm(stage,{recursive:true,force:true});}

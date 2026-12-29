@@ -4,8 +4,6 @@ on:
     branches: [test, main]
     paths:
       - cases/kol-opinion-map/frontend/board-data.js
-      - scripts/publish-opinion-snapshot.py
-      - scripts/check-opinion-render.cjs
   workflow_dispatch:
 permissions:
   contents: read
@@ -46,6 +44,7 @@ jobs:
         run: node scripts/notify-snapshot-publication.mjs kol
         env:
           GH_TOKEN: ${{ github.token }}
+          PR_NOTICE_URL: ${{ secrets.PR_NOTICE_URL }}
           PR_NOTICE_KEY: ${{ secrets.PR_NOTICE_KEY }}
           PUBLICATION_RESULT: ${{ job.status }}
           PUBLICATION_REASON: ${{ steps.opinion_readback.outcome == 'failure' && 'readback' || 'publish' }}

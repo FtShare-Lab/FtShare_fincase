@@ -82,5 +82,17 @@
     "entry": "/vix/",
     "source": "cases/vix/",
     "tags": ["VIX", "宽基指数"]
+  },
+  {
+    "id": "kline-radar",
+    "title": "K 线形态雷达",
+    "navTitle": "K 线形态雷达",
+    "description": "对照 15 分钟 K 线与原图，按股票代码或简称查找近三个交易日的形态标注。",
+    "author": "FtShare",
+    "data": "FtShare · A 股形态标注与 15 分钟行情",
+    "dataKind": "market",
+    "entry": "/cases/kline-radar/",
+    "source": "cases/kline-radar/",
+    "tags": ["A 股", "K 线形态"]
   }
 ]

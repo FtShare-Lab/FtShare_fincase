@@ -152,7 +152,7 @@ async function checkSwipe(page, frame) {
         snapshot: JSON.stringify(window.BOARD, (key, value) =>
           typeof value === 'string' && value.startsWith('data:image/') ? '' : value)
       }));
-      assert.doesNotMatch(JSON.stringify(publicReport), /抖\s*音|douyin/i, 'Platform name in published report');
+      require('./lib/public-text.cjs').checkPublicText(JSON.stringify(publicReport), 'opinion report');
       if (candidate) assert.deepEqual(board,expected);
       assert.equal(board.meta.date, expectedDate);
       assert.equal(await frame.locator('#vsList article.vs').count(),board.topics.length);
