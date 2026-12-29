@@ -61,6 +61,13 @@ jobs:
           node-version: 24
       - run: node scripts/check-release.mjs
       - run: node --test scripts/tests/public-snapshot.test.mjs scripts/tests/market-snapshot-publication.test.mjs
+      - name: Check radar and publication scripts offline
+        run: |
+          node --test cases/kline-radar/radar.test.mjs
+          node --check scripts/check-opinion-render.cjs
+          node --check scripts/notify-snapshot-publication.mjs
+          node --check scripts/publish-market-snapshot.mjs
+          python3 -c "import ast,pathlib; ast.parse(pathlib.Path('scripts/publish-opinion-snapshot.py').read_text())"
       - run: node scripts/check-docs.mjs
       - run: node scripts/build-case-library.mjs
       - run: npm --prefix cases/etf ci

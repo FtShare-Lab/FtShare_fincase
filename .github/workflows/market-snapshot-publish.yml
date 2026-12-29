@@ -5,7 +5,6 @@ on:
     paths:
       - data/public-snapshots/vix.json
       - data/public-snapshots/basis.json
-      - scripts/publish-market-snapshot.mjs
 permissions:
   contents: read
   pull-requests: read
@@ -35,5 +34,6 @@ jobs:
         run: node scripts/notify-snapshot-publication.mjs markets
         env:
           GH_TOKEN: ${{ github.token }}
+          PR_NOTICE_URL: ${{ secrets.PR_NOTICE_URL }}
           PR_NOTICE_KEY: ${{ secrets.PR_NOTICE_KEY }}
           PUBLICATION_RESULT: ${{ job.status }}

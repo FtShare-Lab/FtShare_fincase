@@ -4,7 +4,6 @@ import {readFileSync} from 'node:fs';
 import {setTimeout as delay} from 'node:timers/promises';
 
 const repo='FtShare-Lab/FtShare_fincase';
-const relay='https://ftshare-pr-notice.jpryeoh.workers.dev/pr-result';
 const types={
   vix:{file:'data/public-snapshots/vix.json',author:'jasperyeoh'},
   basis:{file:'data/public-snapshots/basis.json',author:'jasperyeoh'},
@@ -41,6 +40,10 @@ function notifications(event,kinds){
 }
 
 async function deliver(payload){
+  const relay=process.env.PR_NOTICE_URL;
+  assert(relay && URL.canParse(relay),'Missing or invalid notice destination');
+  const url=new URL(relay);
+  assert(url.protocol==='https:'&&!url.username&&!url.password&&!url.search&&!url.hash,'Invalid notice destination');
   const key=process.env.PR_NOTICE_KEY;
   assert(key,'Missing notification relay credential');
   for(let attempt=0;attempt<3;attempt++){

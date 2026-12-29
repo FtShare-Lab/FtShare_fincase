@@ -18,6 +18,7 @@ const characters = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'":
 export const escapeHtml = value => value.replace(/[&<>"']/g, character => characters[character]);
 
 const caseIcons = {
+  "/cases/kline-radar/": '<path d="M5 5v4m0 7v3M12 2v4m0 7v4m7-10v4m0 7v4"/><rect x="3" y="9" width="4" height="7"/><rect x="10" y="6" width="4" height="7"/><rect x="17" y="11" width="4" height="7"/>',
   "/cases/kol-opinion-map/": "<path d=\"M4 4h16v11H9l-5 4zM8 8h8m-8 3h5\"/>",
   "/etf/": "<path d=\"M4 19V9m5 10V5m5 14v-7m5 7V8\"/>",
   "/vix/": "<path d=\"M2.5 13H7l3-8 4 14 3-8 1.5 2h3\"/>",

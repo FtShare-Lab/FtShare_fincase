@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 420" width="840" height="420" role="img" aria-labelledby="title">
+  <title id="title">K 线形态雷达 · W 底示意</title>
+  <rect width="840" height="420" rx="18" fill="#10242e"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="42" y="60" font-size="30" font-weight="bold" fill="#e8f4f4">K 线形态雷达</text>
+    <text x="800" y="58" text-anchor="end" font-size="20" fill="#69d8c3">FtShare</text>
+    <text x="42" y="96" font-size="18" fill="#bbd3da">15 分钟 K 线 · W 底示意</text>
+  </g>
+  <path d="M40 140H800M40 210H800M40 280H800M40 350H800" stroke="#28414b" stroke-dasharray="5 5"/>
+  <rect x="144" y="122" width="565" height="247" fill="#47ceb3" opacity=".08"/>
+  <g stroke="#47c89d" fill="#47c89d" stroke-width="2">
+    <path d="M60 134v79m40-76v85m80-51v112m40-53v83m40-38v64m160-155v91m40-63v108m40-56v84m160-164v74m80-119v95"/>
+    <path d="M51 155h18v30H51zM91 172h18v34H91zM171 189h18v67h-18zM211 250h18v41h-18zM251 292h18v26h-18zM411 198h18v43h-18zM451 237h18v62h-18zM491 281h18v40h-18zM651 199h18v32h-18zM731 154h18v44h-18z"/>
+  </g>
+  <g stroke="#f67182" fill="#f67182" stroke-width="2">
+    <path d="M140 130v112m160 2v75m40-105v63m40-97v82m160-10v76m40-106v80m40-132v84m80-106v84m80-110v82"/>
+    <path d="M131 155h18v54h-18zM291 263h18v39h-18zM331 227h18v37h-18zM371 198h18v49h-18zM531 270h18v43h-18zM571 235h18v36h-18zM611 190h18v51h-18zM691 163h18v49h-18zM771 139h18v44h-18z"/>
+  </g>
+  <path d="M140 130 260 339 380 180 500 348 700 148" fill="none" stroke="#9fbbff" stroke-width="3"/>
+  <g fill="#9fbbff" stroke="#10242e" stroke-width="2"><circle cx="140" cy="130" r="6"/><circle cx="260" cy="339" r="6"/><circle cx="380" cy="180" r="6"/><circle cx="500" cy="348" r="6"/><circle cx="700" cy="148" r="6"/></g>
+</svg>

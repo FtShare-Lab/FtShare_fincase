@@ -203,6 +203,27 @@
       "cover": "./site/previews/basis-monitor.svg",
       "url": "https://etf.jtxaionline.com/basis/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem",
       "homepage": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
+    },
+    {
+      "id": "ftshare.kline-radar",
+      "kind": "web",
+      "category": "market",
+      "order": 90,
+      "title": {
+        "zh": "K 线形态雷达",
+        "en": "Candlestick pattern radar"
+      },
+      "summary": {
+        "zh": "在 15 分钟 K 线上查看 A 股形态标注。",
+        "en": "Inspect A-share chart patterns on 15-minute candles."
+      },
+      "details": {
+        "zh": "按方向、状态和置信度筛选形态，查看原图，按股票代码或简称跨交易日查找标注。",
+        "en": "Filter by direction, status and confidence, compare the original chart and search across trading days."
+      },
+      "cover": "./site/previews/kline-radar.svg",
+      "url": "https://etf.jtxaionline.com/cases/kline-radar/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem",
+      "homepage": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
     }
   ]
 }

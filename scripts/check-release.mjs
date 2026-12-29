@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import publicText from './lib/public-text.cjs';
 import {execFileSync} from 'node:child_process';
 import {readFile,lstat} from 'node:fs/promises';
 const files=[...new Set(execFileSync('git',['ls-files','--cached','--others','--exclude-standard','-z'],{encoding:'utf8'}).split('\0').filter(Boolean))];
@@ -43,6 +44,8 @@ for(const file of files){
  if(/(^|\/)(\.env(?:\..*)?|\.dev\.vars(?:\..*)?|[^/]+\.(key|pem|log))$/.test(file)&&!file.endsWith('.env.example')&&!file.endsWith('.dev.vars.example'))throw Error('Environment file selected: '+file);
  if(/\.(png|jpg|jpeg|webp)$/.test(file))continue;
  const text=await readFile(file,'utf8');
+ publicText.checkPublicText(text,file);
+ if(/\b[a-z0-9-]+\.workers\.dev\b|https?:\/\/[a-z0-9.-]+\.(?:internal|lan)\b|https?:\/\/(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/i.test(text))throw Error('Private endpoint selected: '+file);
  if(!file.endsWith('.min.js'))checkProvenance(text,file);
  if(file.startsWith(prefix) && /data:[^'"]*;base64,|<script[^>]*type=["']application\/json|sourceMappingURL|-----BEGIN|(?:localhost|127\.0\.0\.1):\d+/i.test(text))throw Error('Unexpected embedded data or local reference: '+file);
  if(file===prefix+'frontend/events.js'){

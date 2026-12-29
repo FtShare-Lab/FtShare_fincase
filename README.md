@@ -1,6 +1,6 @@
 # FtShare FinCases · 金融应用案例集
 
-用八个开源看板跟踪市场。盘中找成交异动和资金流向，盘后对照 ETF 净申赎与价格，跨季度追踪伯克希尔调仓。
+用九个开源看板跟踪市场。盘中找成交异动和资金流向，盘后对照 ETF 净申赎与价格，跨季度追踪伯克希尔调仓。
 
 [![main 自动检查](https://github.com/FTShare-Lab/FtShare_fincase/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/FTShare-Lab/FtShare_fincase/actions/workflows/ci.yml?query=branch%3Amain) [![最新发布版本](https://img.shields.io/github/v/release/FTShare-Lab/FtShare_fincase?label=Release)](https://github.com/FTShare-Lab/FtShare_fincase/releases/latest) [![MIT 许可证](https://img.shields.io/github/license/FTShare-Lab/FtShare_fincase)](LICENSE)
 
@@ -18,6 +18,7 @@
 | **宽基 ETF 份额背离信号** | 对照 62 只 ETF 的资金流与指数走势，回看背离信号后的表现 | [在线体验](https://etf.jtxaionline.com/cases/etf-divergence/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem) · [数据与计算说明](cases/etf-divergence/) |
 | **主播观点地图** | 看当天哪些话题最热，哪些话题多空分歧最大，并切换日期回看 | [在线体验](https://etf.jtxaionline.com/cases/kol-opinion-map/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem) · [案例说明与界面源码](cases/kol-opinion-map/) |
 | **筹码分布热图** | 回放 9 只标的的估算成交密集价位，对照内地标的的大小单净流入 | [在线体验](https://etf.jtxaionline.com/chips/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem) · [数据与计算说明](cases/chips/) |
+| **K 线形态雷达** | 在 15 分钟 K 线上核对形态和原图，按股票代码或简称查找近三个交易日的标注 | [在线体验](https://etf.jtxaionline.com/cases/kline-radar/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem) · [源码与运行说明](cases/kline-radar/) |
 
 ## 看板演示
 
@@ -48,6 +49,7 @@ DATA_MODE=demo npm run dev
 
 - **ETF 成交与申赎** · Cloudflare 盘中每分钟采集，日频每两小时检查。日线齐了先发，净申赎等份额和净值齐了再发。 [核对数据日期](https://etf.jtxaionline.com/api/health?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)
 - **主播观点地图** · 社区快照合入官方 `test` 或 `main` 后，由 GitHub Actions 校验发布。 [查看发布记录](https://etf.jtxaionline.com/api/community/kol-publication?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)
+- **K 线形态雷达** · 收盘后更新。页面读取已保存的形态、K 线和原图，搜索与跨日跳转不会触发采集。
 
 ## 测试与发布
 

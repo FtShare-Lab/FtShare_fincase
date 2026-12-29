@@ -10,7 +10,6 @@ import re
 import subprocess
 import sys
 import time
-from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 ORIGIN = 'https://etf.jtxaionline.com'
@@ -64,8 +63,7 @@ def validate(board):
             if field in ('a','f','face') and value:
                 require(re.fullmatch(r'data:image/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+',value),'Invalid avatar')
             if field in ('link','l') and value:
-                u=urlsplit(value)
-                require(u.scheme=='https' and u.hostname in ('www.douyin.com','douyin.com','v.douyin.com','live.douyin.com') and not u.username and '"' not in value,'Invalid profile link')
+                raise ValueError('Remove external profile links before publication')
     inspect(board)
     stamp = board['meta']['updated_at']
     require(re.fullmatch(r'\d\d-\d\d \d\d:\d\d',stamp),'Invalid update time')
