@@ -97,3 +97,52 @@ test('FtShare basis uses the latest quote per contract, selects by volume and ke
   assert.deepEqual(applyBasis(structuredClone(view),'IF',[legacy]),view);
   assert.equal(applyBasis(structuredClone(view),'IF',[{data:{...legacy.data,source}}]).date,'2026-11-04');
 });
+
+test('cloud basis retries delayed closes, publishes all four series once and advances the chart', async () => {
+  const { collectScheduled, nextBasisCheck } = await import('../../cases/basis/cloud-worker.mjs');
+  const { basis, basisSource } = await import('../lib/market-snapshot-schema.mjs');
+  const db = new DatabaseSync(':memory:');
+  db.exec(readFileSync(new URL('../market-snapshot-publication.sql',import.meta.url),'utf8'));
+  const binding = {
+    prepare(sql) {
+      const stmt = db.prepare(sql);
+      return {first: () => stmt.get(), bind: (...args) => ({
+        execute: () => ({meta:stmt.run(...args)}),
+        all: () => ({results:stmt.all(...args)})
+      })};
+    },
+    batch: rows => rows.map(row => row.execute())
+  };
+  const dates = ['2026-12-14','2026-12-15','2026-12-16','2026-12-17'];
+  const futures = [], index = [];
+  for (const [prefix,code] of Object.entries(basis)) {
+    for (const [i,date] of dates.entries()) {
+      const trade_date = date.replaceAll('-','');
+      index.push({trade_date,symbol_id:parseInt(code,10),price_full:100});
+      futures.push({trade_date,code_prefix:prefix,delivery_code:2612,volume:7,price:97,
+        index_price:100,basis:-3,basis_ann_pct:-4+i,timestamp:date+' 15:00:00.000'});
+    }
+  }
+  const last = futures.at(-1);
+  last.timestamp = dates.at(-1)+' 14:58:00.000';
+  const env = {MARKET_PUBLICATIONS:binding,FTSHARE_API_KEY:'fixture',BASIS_START_DATE:dates[2]};
+  const api = async url => {
+    const params = new URL(url).searchParams;
+    for(const [name,value] of Object.entries({utm_source:'ftshare_fincase',utm_medium:'referral',utm_campaign:'ftshare-ecosystem'}))
+      assert.equal(params.get(name),value);
+    return Response.json({code:200,data:{futures,index,count:futures.length}});
+  };
+  const now = Date.parse(dates[3]+'T16:10:00+08:00');
+  assert.deepEqual(await collectScheduled(now,env,api),{added:1,latest:dates[2]});
+  assert.equal(nextBasisCheck(now,dates[2]),now+30*60000);
+  last.timestamp = dates[3]+' 15:00:00.000';
+  assert.deepEqual(await collectScheduled(now,env,api),{added:1,latest:dates[3]});
+  assert.deepEqual(await collectScheduled(now,env,()=>assert.fail('duplicate request')),{added:0,latest:dates[3]});
+  const previous = {date:dates[1],source:basisSource,daily:[],monthly:[]};
+  const worker = marketSnapshotWorker({fetch:()=>Response.json(previous)});
+  const response = await worker.fetch(new Request(host+'/api/basis/charts?index='+basis.IF),env,{});
+  assert.deepEqual((await response.json()).daily,[[dates[2],100,-2,-3,2],[dates[3],100,-1,-3,2]]);
+  const friday = Date.parse('2026-12-18T16:10:00+08:00');
+  assert.equal(nextBasisCheck(friday,'2026-12-18'), Date.parse('2026-12-21T16:10:00+08:00'));
+  db.close();
+});
