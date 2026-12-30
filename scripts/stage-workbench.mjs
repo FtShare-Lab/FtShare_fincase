@@ -99,7 +99,7 @@ export async function stageWorkbench(directory, vix, cases, { divergence = null,
                 if (!basis) return new Response(null, { status: 404 });
                 const code = new URL(request.url).searchParams.get('index');
                 if (!Object.hasOwn(basis.series, code)) return new Response(null, { status: 400 });
-                return new Response(request.method === 'HEAD' ? null : JSON.stringify({ date: basis.date, ...basis.series[code] }), {
+                return new Response(request.method === 'HEAD' ? null : JSON.stringify({ source: basis.source, date: basis.date, ...basis.series[code] }), {
                   headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=120',
                     'x-robots-tag': 'noindex, nofollow', 'x-content-type-options': 'nosniff' }
                 });

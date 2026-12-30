@@ -155,7 +155,10 @@ test('the official Pages package keeps case pages, the library catalog and the w
   assert.equal(opinion.split('&lt;script&gt;window.BOARD=').length, 2);
   assert.match(opinion, /ftshare:theme-ready/);
   const berkshirePage = await read('cases/berkshire-13f/index.html');
-  assert.match(berkshirePage, /内网数据，FtShare 数据接口待上线/);
+  const congressDoc = berkshirePage.match(/href="([^"]+\/39c4d812[^"]*)">美国国会议员交易精选<\/a>/);
+  assert.ok(congressDoc);
+  checkReferral(congressDoc[1], 'berkshire');
+  assert.match(berkshirePage, /伯克希尔向美国证监会提交的 13F 季报/);
   assert.doesNotMatch(berkshirePage, /dashboard-data|type="application\/json"|data:image\/png;base64/);
   const basis = await read('basis/index.html');
   assert.match(basis, /暂无基差快照/);
@@ -168,22 +171,28 @@ test('the official Pages package keeps case pages, the library catalog and the w
       n === 25 && code === '000852.SH' ? null : -9.9, null]);
     series[code] = {coverage: code === '000852.SH' ? daily[1][0] : daily[0][0], daily, monthly: daily.slice(-1)};
   }
-  await writeFile(basisProjection, JSON.stringify({date: day, series}));
+  await writeFile(basisProjection, JSON.stringify({source:'ftshare-index-fut-depth', date: day, series}));
   const withBasis = await stageCaseLibraryPages(vixDirectory, {
     buildDirectory: fixture, communityDirectory, allowDemo: true, basisProjection
   });
   const basisFile = path => readFile(join(withBasis.directory, path), 'utf8');
   const basisPage = await basisFile('basis/index.html');
-  assert.match(basisPage, /内测数据 · FtShare 数据接口即将上线，敬请期待/);
+  assert.match(basisPage, /数据来自 FtShare/);
+  for (const html of [basis, basisPage]) {
+    assert.ok(html.includes('<code>index_fut_depth</code>'));
+    assert.ok(html.includes('<code>GET /api/v1/market/data/index-fut/depth</code>'));
+  }
+  assert.doesNotMatch(basisPage, /结算价|即将上线/);
   assert.doesNotMatch(basisPage, /合成样例|样例回测/);
   assert.match(await basisFile('library/previews/basis-monitor.svg'), /沪深 300 年化基差/);
   const basisEntry = JSON.parse(await basisFile('library/catalog.json')).cases.find(item => item.id === 'basis-monitor');
-  assert.equal(basisEntry?.data, '内测数据 · FtShare 数据接口即将上线，敬请期待');
+  assert.equal(basisEntry?.data, 'FtShare 股指期货基差');
   await assert.rejects(basisFile('basis/basis.jsonl'), { code: 'ENOENT' });
   await assert.rejects(basisFile('basis/charts.json'), { code: 'ENOENT' });
   const { default: basisWorker } = await import(pathToFileURL(join(withBasis.directory, '_worker.js')));
   const query = code => `https://etf.jtxaionline.com/api/basis/charts?index=${code}`;
   const ih = await (await basisWorker.fetch(new Request(query('000016.SH')))).json();
+  assert.equal(ih.source, 'ftshare-index-fut-depth');
   const im = await (await basisWorker.fetch(new Request(query('000852.SH')))).json();
   assert.deepEqual(ih.daily[0], ['2026-11-25', 4000.1, null, -9.9, null]);
   assert.deepEqual(im.daily[0], ['2026-11-25', 4000.1, null, null, null]);
@@ -200,6 +209,7 @@ test('the official Pages package keeps case pages, the library catalog and the w
   await assert.rejects(read('cases/etf-divergence/data.js'), { code: 'ENOENT' });
   await assert.rejects(read('cases/synthetic-csi300-vix-observation/index.html'), { code: 'ENOENT' });
   assert.match(await read('vix/index.html'), /\/api\/vix\/charts/);
+  assert.match(await read('vix/index.html'), /VIX 指数使用 FtShare 内测数据，敬请期待上线。/);
   await assert.rejects(read('vix/data/view.json'), { code: 'ENOENT' });
   await assert.rejects(read('vix/data/board.json'), { code: 'ENOENT' });
   assert.equal(await read('assets/attribution.js'), files['../assets/attribution.js']);
@@ -223,7 +233,7 @@ test('the official Pages package keeps case pages, the library catalog and the w
     await assert.rejects(read('cases/kline-radar/' + name), {code:'ENOENT'});
   }
   assert.match(await read('cases/kline-radar/app.mjs'), /\/api\/kline-radar\/snapshot/);
-  const caseRoutes = ['/etf/', '/cases/berkshire-13f/', '/cases/sector-flow/', '/cases/kol-opinion-map/', '/vix/', '/cases/kline-radar/', '/cases/etf-example/'];
+  const caseRoutes = ['/etf/', '/cases/kol-opinion-map/', '/cases/kline-radar/', '/cases/sector-flow/', '/vix/', '/cases/berkshire-13f/', '/cases/etf-example/'];
   const linkPaths = html => [...html.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
   function checkNavigation(html, active) {
     for (const href of linkPaths(html)) checkReferral(href, active);

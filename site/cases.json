@@ -12,16 +12,28 @@
     "tags": ["ETF", "资金"]
   },
   {
-    "id": "berkshire-13f",
-    "title": "巴菲特持仓跟踪",
-    "navTitle": "巴菲特 · 伯克希尔 13F",
-    "description": "回看伯克希尔的季度持仓与变动，比较申报股票组合与伯克希尔股票的收益。",
+    "id": "kol-opinion-map",
+    "title": "主播观点地图",
+    "navTitle": "主播观点地图",
+    "description": "看当天哪些话题被聊得最多，每个话题谁在看多谁在看空，以及分歧有多大。",
     "author": "FtShare",
-    "data": "内网数据 · FtShare 数据接口待上线",
+    "data": "公开财经直播的口播内容，经语音转写后汇总",
     "dataKind": "test",
-    "entry": "/cases/berkshire-13f/",
-    "source": "cases/berkshire-13f/",
-    "tags": ["13F", "季度持仓"]
+    "entry": "/cases/kol-opinion-map/",
+    "source": "cases/kol-opinion-map/",
+    "tags": ["KOL", "观点", "分歧"]
+  },
+  {
+    "id": "kline-radar",
+    "title": "K 线形态雷达",
+    "navTitle": "K 线形态雷达",
+    "description": "对照 15 分钟 K 线与原图，按股票代码或简称查找近三个交易日的形态标注。",
+    "author": "FtShare",
+    "data": "FtShare · A 股形态标注与 15 分钟行情",
+    "dataKind": "market",
+    "entry": "/cases/kline-radar/",
+    "source": "cases/kline-radar/",
+    "tags": ["A 股", "K 线形态"]
   },
   {
     "id": "sector-flow",
@@ -34,18 +46,6 @@
     "entry": "/cases/sector-flow/",
     "source": "cases/sector-flow/",
     "tags": ["板块", "资金流向"]
-  },
-  {
-    "id": "kol-opinion-map",
-    "title": "主播观点地图",
-    "navTitle": "主播观点地图",
-    "description": "看当天哪些话题被聊得最多，每个话题谁在看多谁在看空，以及分歧有多大。",
-    "author": "FtShare",
-    "data": "公开财经直播的口播内容，经语音转写后汇总",
-    "dataKind": "test",
-    "entry": "/cases/kol-opinion-map/",
-    "source": "cases/kol-opinion-map/",
-    "tags": ["KOL", "观点", "分歧"]
   },
   {
     "id": "etf-divergence",
@@ -65,8 +65,8 @@
     "navTitle": "股指期货基差",
     "description": "观察四组股指期货的年化基差、期现点差与现货指数走势。",
     "author": "FtShare",
-    "data": "内测数据 · FtShare 数据接口即将上线，敬请期待",
-    "dataKind": "test",
+    "data": "FtShare 股指期货基差",
+    "dataKind": "market",
     "entry": "/basis/",
     "source": "cases/basis/",
     "tags": ["股指期货", "基差"]
@@ -77,22 +77,22 @@
     "navTitle": "VIX 波动与资金",
     "description": "联看六组指数的波动与 ETF 净申赎。",
     "author": "FtShare",
-    "data": "VIX 为内测数据 · FtShare 数据接口即将上线，敬请期待",
+    "data": "VIX 指数使用 FtShare 内测数据，敬请期待上线。",
     "dataKind": "test",
     "entry": "/vix/",
     "source": "cases/vix/",
     "tags": ["VIX", "宽基指数"]
   },
   {
-    "id": "kline-radar",
-    "title": "K 线形态雷达",
-    "navTitle": "K 线形态雷达",
-    "description": "对照 15 分钟 K 线与原图，按股票代码或简称查找近三个交易日的形态标注。",
+    "id": "berkshire-13f",
+    "title": "巴菲特持仓跟踪",
+    "navTitle": "巴菲特 · 伯克希尔 13F",
+    "description": "回看伯克希尔的季度持仓与变动，比较申报股票组合与伯克希尔股票的收益。",
     "author": "FtShare",
-    "data": "FtShare · A 股形态标注与 15 分钟行情",
-    "dataKind": "market",
-    "entry": "/cases/kline-radar/",
-    "source": "cases/kline-radar/",
-    "tags": ["A 股", "K 线形态"]
+    "data": "13F 季度持仓快照 · FtShare 美股日行情可供查阅",
+    "dataKind": "test",
+    "entry": "/cases/berkshire-13f/",
+    "source": "cases/berkshire-13f/",
+    "tags": ["13F", "季度持仓"]
   }
 ]

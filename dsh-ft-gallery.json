@@ -52,54 +52,54 @@
       "homepage": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
     },
     {
-      "id": "ftshare.vix-flow",
-      "kind": "web",
-      "category": "market",
-      "order": 20,
-      "title": {
-        "zh": "波动与资金观察台",
-        "en": "Volatility and fund-flow observatory"
-      },
-      "summary": {
-        "zh": "六类指数的恐慌指数、ETF 价格与净申赎，一页对照波动与资金。",
-        "en": "VIX, ETF price and net flows for six index groups in one page."
-      },
-      "details": {
-        "zh": "按沪深300、中证1000、上证50、中证500、创业板与科创50分组，把恐慌指数（VIX）与对应 ETF 的价格、净申赎画在一起；支持日期回看，观察波动与资金是否同向。",
-        "en": "Groups CSI 300, CSI 1000, SSE 50, CSI 500, ChiNext and STAR 50, plotting each group's VIX against its ETF price and net flows; date replay shows whether volatility and flows move together."
-      },
-      "cover": "./site/previews/vix-watch.svg",
-      "url": "https://etf.jtxaionline.com/vix/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem",
-      "homepage": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
-    },
-    {
-      "id": "ftshare.berkshire-13f",
+      "id": "ftshare.kol-opinion-map",
       "kind": "web",
       "category": "research",
-      "order": 30,
+      "order": 20,
       "title": {
-        "zh": "巴菲特持仓跟踪",
-        "en": "Berkshire Hathaway holdings"
+        "zh": "主播观点地图",
+        "en": "Streamer opinion map"
       },
       "summary": {
-        "zh": "回看季度持仓与调仓，对比申报股票组合与伯克希尔股票的收益。",
-        "en": "Explore quarterly holdings and compare the disclosed portfolio with Berkshire Class B shares."
+        "zh": "看当天哪些话题被聊得最多，每个话题谁在看多谁在看空，以及分歧有多大。",
+        "en": "Which topics dominate today, who is bullish or bearish on each, and how wide the split is."
       },
       "details": {
-        "zh": "用 13F 季报观察重仓股和集中度的变化：前 15 大持仓的季度席位、事件时间轴、组合与伯克希尔股票的累计收益对照。持仓与行情均为内网数据，FtShare 数据接口待上线。",
-        "en": "Track changes in major holdings and concentration across 13F filings: quarterly seats of the top 15 positions, an event timeline, and cumulative returns against Berkshire shares. Holdings and quotes come from internal data; the public FtShare interface is pending."
+        "zh": "公开财经直播的口播经语音转写后按 180 秒窗口切分并打话题标签，当天 Top5 话题逐位主播判定看多、看空或未表态，给出多空人数、一致度、分歧度与热度时段分布；单日样本，不代表全平台。",
+        "en": "Transcribed public finance livestreams are split into 180-second windows and tagged by topic; for the day's top five topics each host is marked bullish, bearish or undecided, giving counts, agreement, divergence and heat by time band. A single-day sample, not a view of every stream."
       },
-      "cover": "./site/previews/berkshire-13f.jpg",
+      "cover": "./site/previews/kol-opinion-map.jpg",
       "screenshots": [
         {
-          "src": "./site/screenshots/berkshire-13f/quarter.jpg",
+          "src": "./site/screenshots/kol-opinion-map/topics.jpg",
           "alt": {
-            "zh": "季度仓位与组合收益",
-            "en": "Quarterly seats and portfolio returns"
+            "zh": "热门话题的多空分歧与代表原话",
+            "en": "Bull/bear split per topic with representative quotes"
           }
         }
       ],
-      "url": "https://etf.jtxaionline.com/cases/berkshire-13f/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem",
+      "url": "https://etf.jtxaionline.com/cases/kol-opinion-map/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem",
+      "homepage": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
+    },
+    {
+      "id": "ftshare.kline-radar",
+      "kind": "web",
+      "category": "market",
+      "order": 30,
+      "title": {
+        "zh": "K 线形态雷达",
+        "en": "Candlestick pattern radar"
+      },
+      "summary": {
+        "zh": "在 15 分钟 K 线上查看 A 股形态标注。",
+        "en": "Inspect A-share chart patterns on 15-minute candles."
+      },
+      "details": {
+        "zh": "按方向、状态和置信度筛选形态，查看原图，按股票代码或简称跨交易日查找标注。",
+        "en": "Filter by direction, status and confidence, compare the original chart and search across trading days."
+      },
+      "cover": "./site/previews/kline-radar.svg",
+      "url": "https://etf.jtxaionline.com/cases/kline-radar/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem",
       "homepage": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
     },
     {
@@ -133,40 +133,10 @@
       "homepage": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
     },
     {
-      "id": "ftshare.kol-opinion-map",
-      "kind": "web",
-      "category": "research",
-      "order": 50,
-      "title": {
-        "zh": "主播观点地图",
-        "en": "Streamer opinion map"
-      },
-      "summary": {
-        "zh": "看当天哪些话题被聊得最多，每个话题谁在看多谁在看空，以及分歧有多大。",
-        "en": "Which topics dominate today, who is bullish or bearish on each, and how wide the split is."
-      },
-      "details": {
-        "zh": "公开财经直播的口播经语音转写后按 180 秒窗口切分并打话题标签，当天 Top5 话题逐位主播判定看多、看空或未表态，给出多空人数、一致度、分歧度与热度时段分布；单日样本，不代表全平台。",
-        "en": "Transcribed public finance livestreams are split into 180-second windows and tagged by topic; for the day's top five topics each host is marked bullish, bearish or undecided, giving counts, agreement, divergence and heat by time band. A single-day sample, not a view of every stream."
-      },
-      "cover": "./site/previews/kol-opinion-map.jpg",
-      "screenshots": [
-        {
-          "src": "./site/screenshots/kol-opinion-map/topics.jpg",
-          "alt": {
-            "zh": "热门话题的多空分歧与代表原话",
-            "en": "Bull/bear split per topic with representative quotes"
-          }
-        }
-      ],
-      "url": "https://etf.jtxaionline.com/cases/kol-opinion-map/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem",
-      "homepage": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
-    },
-    {
       "id": "ftshare.etf-divergence",
       "kind": "web",
       "category": "research",
-      "order": 60,
+      "order": 50,
       "title": {
         "zh": "宽基 ETF 份额背离信号",
         "en": "Broad-ETF share divergence"
@@ -187,7 +157,7 @@
       "id": "ftshare.basis-monitor",
       "kind": "web",
       "category": "market",
-      "order": 70,
+      "order": 60,
       "title": {
         "zh": "股指期货基差监测",
         "en": "Index-futures basis monitor"
@@ -197,32 +167,62 @@
         "en": "Annualized basis, futures-cash spread and spot index moves for four index futures."
       },
       "details": {
-        "zh": "年化基差以百分比展示，期现点差为主力期货结算价减去指数收盘价，正值表示升水；近期按交易日查看，长期按月末交易日采样，标注实际覆盖日期，缺失值留空。使用内网已验收数据，FtShare 数据接口待上线。",
-        "en": "Annualized basis is a percentage and the futures-cash spread is the main contract settlement minus the index close, positive meaning premium; recent sessions are daily and the long view samples month-end, with the actual coverage date stated and gaps left blank. Built on accepted internal data; the FtShare interface is pending."
+        "zh": "数据来自 FtShare。按交易日或月末查看四大股指期货的年化基差和期现点差。",
+        "en": "View daily and month-end annualized basis and futures spreads for four index futures using FtShare data."
       },
       "cover": "./site/previews/basis-monitor.svg",
       "url": "https://etf.jtxaionline.com/basis/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem",
       "homepage": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
     },
     {
-      "id": "ftshare.kline-radar",
+      "id": "ftshare.vix-flow",
       "kind": "web",
       "category": "market",
-      "order": 90,
+      "order": 70,
       "title": {
-        "zh": "K 线形态雷达",
-        "en": "Candlestick pattern radar"
+        "zh": "波动与资金观察台",
+        "en": "Volatility and fund-flow observatory"
       },
       "summary": {
-        "zh": "在 15 分钟 K 线上查看 A 股形态标注。",
-        "en": "Inspect A-share chart patterns on 15-minute candles."
+        "zh": "六类指数的恐慌指数、ETF 价格与净申赎，一页对照波动与资金。",
+        "en": "VIX, ETF price and net flows for six index groups in one page."
       },
       "details": {
-        "zh": "按方向、状态和置信度筛选形态，查看原图，按股票代码或简称跨交易日查找标注。",
-        "en": "Filter by direction, status and confidence, compare the original chart and search across trading days."
+        "zh": "按沪深300、中证1000、上证50、中证500、创业板与科创50分组，把恐慌指数（VIX）与对应 ETF 的价格、净申赎画在一起；支持日期回看，观察波动与资金是否同向。",
+        "en": "Groups CSI 300, CSI 1000, SSE 50, CSI 500, ChiNext and STAR 50, plotting each group's VIX against its ETF price and net flows; date replay shows whether volatility and flows move together."
       },
-      "cover": "./site/previews/kline-radar.svg",
-      "url": "https://etf.jtxaionline.com/cases/kline-radar/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem",
+      "cover": "./site/previews/vix-watch.svg",
+      "url": "https://etf.jtxaionline.com/vix/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem",
+      "homepage": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
+    },
+    {
+      "id": "ftshare.berkshire-13f",
+      "kind": "web",
+      "category": "research",
+      "order": 80,
+      "title": {
+        "zh": "巴菲特持仓跟踪",
+        "en": "Berkshire Hathaway holdings"
+      },
+      "summary": {
+        "zh": "回看季度持仓与调仓，对比申报股票组合与伯克希尔股票的收益。",
+        "en": "Explore quarterly holdings and compare the disclosed portfolio with Berkshire Class B shares."
+      },
+      "details": {
+        "zh": "用 13F 季报观察重仓股和集中度的变化：前 15 大持仓的季度席位、事件时间轴、组合与伯克希尔股票的累计收益对照。季度持仓按伯克希尔 13F 披露口径展示，FtShare 美股日行情可供查阅。",
+        "en": "Track changes in major holdings and concentration across 13F filings: quarterly seats of the top 15 positions, an event timeline, and cumulative returns against Berkshire shares. Quarterly holdings follow Berkshire’s 13F disclosures. FtShare also provides daily US stock prices."
+      },
+      "cover": "./site/previews/berkshire-13f.jpg",
+      "screenshots": [
+        {
+          "src": "./site/screenshots/berkshire-13f/quarter.jpg",
+          "alt": {
+            "zh": "季度仓位与组合收益",
+            "en": "Quarterly seats and portfolio returns"
+          }
+        }
+      ],
+      "url": "https://etf.jtxaionline.com/cases/berkshire-13f/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem",
       "homepage": "https://etf.jtxaionline.com/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem"
     }
   ]

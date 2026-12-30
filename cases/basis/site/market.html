@@ -13,7 +13,7 @@
   <main class="basis basis-desk">
     <section id="monitor" aria-labelledby="basis-title">
       <header class="desk-heading">
-        <div><h1 id="basis-title">股指期货基差监测</h1><p class="basis-intro-line"><span class="basis-intro-full">逐日对比四大股指的期货结算价与现货收盘价，看哪些合约升水（高于现货）或贴水（低于现货）、相差多少点，以及近五个交易日价差在扩大还是收窄。</span><span class="basis-intro-short">对比四大股指期现价格，看升贴水点数及近五日变化。</span></p><p>内测数据 · FtShare 数据接口即将上线，敬请期待</p></div>
+        <div><h1 id="basis-title">股指期货基差监测</h1><p class="basis-intro-line"><span class="basis-intro-full">逐日对比四大股指的期货价格与指数点位，看哪些合约升水（高于现货）或贴水（低于现货）、相差多少点，以及近五个交易日价差在扩大还是收窄。</span><span class="basis-intro-short">对比四大股指期现价格，看升贴水点数及近五日变化。</span></p></div>
         <div class="desk-date"><span>数据截至</span><strong id="as-of" role="status">加载中</strong></div>
       </header>
       <div class="section-line"><h2>四大指数概览</h2><span>年化基差 · 近 20 日走势 · 点选切换主图</span></div>
@@ -31,20 +31,22 @@
         <dl class="quote-grid">
           <div><dt>年化基差</dt><dd id="annual">—</dd></div>
           <div><dt>期现点差 <span id="spread-state"></span></dt><dd id="spread">—</dd><dd class="previous" id="spread-previous"></dd></div>
-          <div><dt>现货收盘</dt><dd id="close">—</dd></div>
+          <div><dt>指数点位</dt><dd id="close">—</dd></div>
           <div><dt>两日基差变化</dt><dd id="change">—</dd></div>
         </dl>
         <div class="plot-frame">
-          <div id="basis-chart" role="img" aria-label="年化基差与现货收盘双轴走势图，附两日基差变化柱形。" aria-busy="true"></div>
+          <div id="basis-chart" role="img" aria-label="年化基差与指数点位双轴走势图，附两日基差变化柱形。" aria-busy="true"></div>
           <p id="chart-status" role="status">正在加载行情</p>
         </div>
         <footer class="plot-footer"><span id="coverage">—</span><span id="factor-coverage"></span></footer>
       </section>
       <section class="recent-sheet" aria-labelledby="recent-title">
         <header class="section-line"><h2 id="recent-title">近期交易记录</h2><span id="recent-name"></span></header>
-        <div class="table-scroll"><table><thead><tr><th scope="col">交易日</th><th scope="col">年化基差</th><th scope="col">期现点差</th><th scope="col">现货收盘</th><th scope="col">两日变化</th></tr></thead><tbody id="recent"></tbody></table></div>
+        <div class="table-scroll"><table><thead><tr><th scope="col">交易日</th><th scope="col">年化基差</th><th scope="col">期现点差</th><th scope="col">指数点位</th><th scope="col">两日变化</th></tr></thead><tbody id="recent"></tbody></table></div>
       </section>
-      <details class="desk-notes"><summary>指标口径与采样说明</summary><p>本页使用 FtShare 内测数据，股指期货基差数据接口即将上线。</p><p>年化基差采用已核验的内网指标值。期现点差为主力期货结算价减现货收盘价，正值为升水，负值为贴水。两日变化为年化基差相对两个交易日前的变化，以百分点计。</p><p>历史月度取每月最后一个交易日，当月取快照最新交易日。缺失值留空。</p></details>
+      <details open id="data-source" class="desk-notes"><summary>数据来源与指标口径</summary>
+        <p>数据来自 FtShare。<a href="https://ftai.chat/ftshare-gateway/doc/p/7am2phuz?utm_source=ftshare_fincase&amp;utm_medium=referral&amp;utm_campaign=ftshare-ecosystem">股指期货与指数深度行情</a>（<code>index_fut_depth</code>），覆盖 IF、IH、IC、IM。<br><code>GET /api/v1/market/data/index-fut/depth</code></p>
+        <p>当前合约按当日成交量选取。期现点差为期货价格减指数点位，正值为升水，负值为贴水。两日变化为年化基差相对两个交易日前的变化，以百分点计。</p><p>历史月度取每月最后一个交易日，当月取快照最新交易日。缺失值留空。</p></details>
     </section>
   </main>
 </body>
