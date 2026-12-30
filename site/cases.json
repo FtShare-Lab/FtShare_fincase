@@ -17,7 +17,7 @@
     "navTitle": "巴菲特 · 伯克希尔 13F",
     "description": "回看伯克希尔的季度持仓与变动，比较申报股票组合与伯克希尔股票的收益。",
     "author": "FtShare",
-    "data": "内网数据 · FtShare 数据接口待上线",
+    "data": "13F 季度持仓快照 · FtShare 美股日行情可供查阅",
     "dataKind": "test",
     "entry": "/cases/berkshire-13f/",
     "source": "cases/berkshire-13f/",

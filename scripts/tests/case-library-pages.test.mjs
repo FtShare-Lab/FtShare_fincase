@@ -155,7 +155,10 @@ test('the official Pages package keeps case pages, the library catalog and the w
   assert.equal(opinion.split('&lt;script&gt;window.BOARD=').length, 2);
   assert.match(opinion, /ftshare:theme-ready/);
   const berkshirePage = await read('cases/berkshire-13f/index.html');
-  assert.match(berkshirePage, /内网数据，FtShare 数据接口待上线/);
+  const congressDoc = berkshirePage.match(/href="([^"]+\/39c4d812[^"]*)">美国国会议员交易精选<\/a>/);
+  assert.ok(congressDoc);
+  checkReferral(congressDoc[1], 'berkshire');
+  assert.match(berkshirePage, /伯克希尔向美国证监会提交的 13F 季报/);
   assert.doesNotMatch(berkshirePage, /dashboard-data|type="application\/json"|data:image\/png;base64/);
   const basis = await read('basis/index.html');
   assert.match(basis, /暂无基差快照/);

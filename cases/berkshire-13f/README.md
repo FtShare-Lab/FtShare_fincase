@@ -4,7 +4,7 @@
 
 ## 数据口径
 
-持仓与行情均为内网数据，FtShare 数据接口待上线。组合收益按上季末的申报市值加权估算，缺少期初价格的持仓剔除后重新分配权重。两条收益曲线均不含分红。调仓金额按季末持股数的变化估算。
+本页使用已验收的持仓与行情快照。FtShare 已提供[美股日行情](https://ftai.chat/ftshare-gateway/doc/p/q4fuvuxi?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)，可查询个股日线价格。组合收益按上季末的申报市值加权估算，缺少期初价格的持仓剔除后重新分配权重。两条收益曲线均不含分红。调仓金额按季末持股数的变化估算。
 
 ## 界面源码
 

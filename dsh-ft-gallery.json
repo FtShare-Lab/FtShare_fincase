@@ -86,8 +86,8 @@
         "en": "Explore quarterly holdings and compare the disclosed portfolio with Berkshire Class B shares."
       },
       "details": {
-        "zh": "用 13F 季报观察重仓股和集中度的变化：前 15 大持仓的季度席位、事件时间轴、组合与伯克希尔股票的累计收益对照。持仓与行情均为内网数据，FtShare 数据接口待上线。",
-        "en": "Track changes in major holdings and concentration across 13F filings: quarterly seats of the top 15 positions, an event timeline, and cumulative returns against Berkshire shares. Holdings and quotes come from internal data; the public FtShare interface is pending."
+        "zh": "用 13F 季报观察重仓股和集中度的变化：前 15 大持仓的季度席位、事件时间轴、组合与伯克希尔股票的累计收益对照。季度持仓按伯克希尔 13F 披露口径展示，FtShare 美股日行情可供查阅。",
+        "en": "Track changes in major holdings and concentration across 13F filings: quarterly seats of the top 15 positions, an event timeline, and cumulative returns against Berkshire shares. Quarterly holdings follow Berkshire’s 13F disclosures. FtShare also provides daily US stock prices."
       },
       "cover": "./site/previews/berkshire-13f.jpg",
       "screenshots": [
