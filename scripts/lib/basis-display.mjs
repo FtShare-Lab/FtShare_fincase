@@ -1,3 +1,4 @@
+import { basisSource } from './market-snapshot-schema.mjs';
 import { instruments } from '../../cases/basis/site/instruments.mjs';
 
 const isoDate = value => {
@@ -9,7 +10,8 @@ const isoDate = value => {
   return date;
 };
 
-export function validateBasisDisplay({ date, series }) {
+export function validateBasisDisplay({ source, date, series }) {
+  if (source !== basisSource) throw new Error('请用 cases/basis/collect.mjs 从 FtShare 生成基差图表');
   if (isoDate(date) !== date || !series || Object.keys(series).length !== Object.keys(instruments).length) {
     throw new Error('基差图表数据缺少快照日期或指数');
   }
@@ -33,5 +35,5 @@ export function validateBasisDisplay({ date, series }) {
     }
     display[code] = { coverage, daily, monthly };
   }
-  return { date, series: display };
+  return { source, date, series: display };
 }

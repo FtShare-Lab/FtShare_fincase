@@ -2,6 +2,7 @@ const assert = (test, message = 'Invalid snapshot') => { if (!test) throw Error(
 assert.equal = (a,b,message) => assert(a===b,message);
 assert.deepEqual = (a,b,message) => assert(JSON.stringify(a)===JSON.stringify(b),message);
 const vix=['sse50','csi300','csi500','csi1000','chinext','star50'];
+export const basisSource = 'ftshare-index-fut-depth';
 const basis={IH:'000016.SH',IF:'000300.SH',IC:'000905.SH',IM:'000852.SH'};
 const exact=(obj,keys)=>{
   assert(obj&&typeof obj==='object'&&!Array.isArray(obj),'Expected an object');
@@ -16,7 +17,13 @@ export function validate(kind,text,now=new Date()){
   const data=JSON.parse(text);
   assert.equal(text.trimEnd(),JSON.stringify(data,null,2),'Use canonical two-space JSON without duplicate fields');
   const ids=kind==='vix'?vix:Object.keys(basis);
-  exact(data,kind==='vix'?['schema','date','asOf','series']:['schema','date','series']);
+  const fields = ['schema','date','series'];
+  if (kind === 'vix') fields.push('asOf');
+  if (kind === 'basis' && Object.hasOwn(data,'source')) {
+    assert.equal(data.source, basisSource, 'Unknown basis source');
+    fields.push('source');
+  }
+  exact(data,fields);
   const today=new Date(now.valueOf()+28800000).toISOString().slice(0,10);
   assert.equal(data.schema,1);
   assert(validDate(data.date)&&data.date<=today,'Invalid or future trading date');

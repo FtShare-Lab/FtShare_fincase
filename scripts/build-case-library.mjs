@@ -148,8 +148,7 @@ export async function buildCaseLibrary(output, {
   }));
   // The runtime serves approved chip projections separately. Never copy the preview data directory.
   if (includeChips) {
-    const radarIndex = cases.findIndex(item => item.id === 'kline-radar');
-    cases.splice(radarIndex < 0 ? cases.length : radarIndex, 0, {id:'chips', kind:'local', entry:'/chips/', url:'/chips/', title:'筹码分布热图',
+    cases.push({id:'chips', kind:'local', entry:'/chips/', url:'/chips/', title:'筹码分布热图',
       source:repository + '/tree/main/cases/chips'});
     const source = join(root,'cases/chips/frontend');
     const target = join(output,'chips');

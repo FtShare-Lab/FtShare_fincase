@@ -1,4 +1,4 @@
-import {basis, validate} from './market-snapshot-schema.mjs';
+import {basis, basisSource, validate} from './market-snapshot-schema.mjs';
 
 const path = '/api/community/market-snapshot';
 const vixPath = '/api/vix/charts';
@@ -15,7 +15,7 @@ const basisRow = (data, id) => {
 
 export function matchesSnapshot(kind, data, baseline) {
   if (kind === 'basis') return Object.keys(basis).every(id =>
-    baseline[id].date === data.date && JSON.stringify(baseline[id].daily.at(-1)) === JSON.stringify(basisRow(data,id)));
+    baseline[id].source === data.source && baseline[id].date === data.date && JSON.stringify(baseline[id].daily.at(-1)) === JSON.stringify(basisRow(data,id)));
   return baseline.asOf === data.date && Object.entries(data.series).every(([id, expected]) => {
     const row = baseline.series.find(s => s.id === id)?.records.find(r => r.date === data.date);
     return row?.vix === expected.value && row.status === expected.status && (row.warning || null) === expected.warning;
@@ -24,7 +24,7 @@ export function matchesSnapshot(kind, data, baseline) {
 
 export function applyBasis(view, id, snapshots) {
   for (const {data} of snapshots) {
-    if (data.date <= view.date) continue;
+    if (data.source !== view.source || data.date <= view.date) continue;
     const row = basisRow(data,id);
     view.daily = [...view.daily,row].slice(-252);
     const monthly = view.monthly.slice();
@@ -60,7 +60,12 @@ export function applyVix(view, snapshots) {
   return view;
 }
 
-async function rows(db, kind, after) {
+async function rows(db, kind, after, source) {
+  if (kind === 'basis' && source === basisSource) {
+    const {results} = await db.prepare('SELECT body FROM basis_cloud_daily WHERE date>? ORDER BY date')
+      .bind(after).all();
+    return results.map(row => ({data:JSON.parse(row.body)}));
+  }
   const {results} = await db.prepare(
     'SELECT sha, body, published FROM market_snapshot_publications WHERE kind=? AND date>? ORDER BY date'
   ).bind(kind,after).all();
@@ -111,12 +116,15 @@ async function publish(request, env, context, upstream) {
   const db=env.MARKET_PUBLICATIONS;
   if (!db) return reply(null,503);
   const current=await baseline(request,env,context,upstream,kind);
+  if (kind === 'basis' && Object.values(current).some(view => view.source !== data.source))
+    return reply({error:'Basis snapshot source differs from the chart'},409);
   const floor=kind==='vix'?current.asOf:current.IH.date;
   if (kind==='basis' && !Object.keys(basis).every(id=>current[id].date===floor)) return reply(null,503);
   if (data.date<=floor) {
     if (data.date===floor && matchesSnapshot(kind,data,current)) return reply({status:'already-live',kind,date:data.date});
     return reply({error:'Snapshot date precedes or conflicts with the embedded chart'},409);
   }
+  if (kind === 'basis' && current.IH.source === basisSource) return reply({error:'Basis updates are collected by the scheduled Worker'},409);
   const canonical=JSON.stringify(data);
   const published=new Date().toISOString();
   const stored=await db.prepare(
@@ -146,7 +154,7 @@ export function marketSnapshotWorker(upstream) {
       : original.clone();
     const view=await source.json();
     const kind=url.pathname===basisPath?'basis':'vix';
-    const snapshots=await rows(env.MARKET_PUBLICATIONS,kind,kind==='basis'?view.date:view.asOf);
+    const snapshots=await rows(env.MARKET_PUBLICATIONS,kind,kind==='basis'?view.date:view.asOf,view.source);
     if (!snapshots.length) return original;
     let result;
     if (kind==='basis') {
