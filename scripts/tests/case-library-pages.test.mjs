@@ -186,7 +186,7 @@ test('the official Pages package keeps case pages, the library catalog and the w
   assert.doesNotMatch(basisPage, /合成样例|样例回测/);
   assert.match(await basisFile('library/previews/basis-monitor.svg'), /沪深 300 年化基差/);
   const basisEntry = JSON.parse(await basisFile('library/catalog.json')).cases.find(item => item.id === 'basis-monitor');
-  assert.equal(basisEntry?.data, 'FtShare 股指期货与指数深度行情');
+  assert.equal(basisEntry?.data, 'FtShare 股指期货基差');
   await assert.rejects(basisFile('basis/basis.jsonl'), { code: 'ENOENT' });
   await assert.rejects(basisFile('basis/charts.json'), { code: 'ENOENT' });
   const { default: basisWorker } = await import(pathToFileURL(join(withBasis.directory, '_worker.js')));
@@ -233,7 +233,7 @@ test('the official Pages package keeps case pages, the library catalog and the w
     await assert.rejects(read('cases/kline-radar/' + name), {code:'ENOENT'});
   }
   assert.match(await read('cases/kline-radar/app.mjs'), /\/api\/kline-radar\/snapshot/);
-  const caseRoutes = ['/etf/', '/cases/berkshire-13f/', '/cases/sector-flow/', '/cases/kol-opinion-map/', '/vix/', '/cases/kline-radar/', '/cases/etf-example/'];
+  const caseRoutes = ['/etf/', '/cases/kol-opinion-map/', '/cases/kline-radar/', '/cases/sector-flow/', '/vix/', '/cases/berkshire-13f/', '/cases/etf-example/'];
   const linkPaths = html => [...html.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
   function checkNavigation(html, active) {
     for (const href of linkPaths(html)) checkReferral(href, active);

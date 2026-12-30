@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadAPIKey } from '../etf/scripts/lib/key.mjs';
@@ -73,6 +73,27 @@ export function project(futures, indexRows) {
   return validateBasisDisplay({source:basisSource, date:dates.at(-1), series});
 }
 
+// Both inputs contain only the chart projection. Keep the historical values as published.
+export function withHistory(current, archive) {
+  const series = {};
+  assert(validDate(archive.date) && archive.date >= start, 'Historical projection must cover the cutover');
+  for (const code of Object.values(basis)) {
+    const old = archive.series[code];
+    const next = current.series[code];
+    assert(old && validDate(old.coverage) && old.coverage < start, 'Missing historical coverage for ' + code);
+    const priorDays = old.daily.filter(row => row[0] < start);
+    const priorMonths = old.monthly.filter(row => row[0].slice(0,7) < start.slice(0,7));
+    assert(priorMonths.length && next.monthly[0][0].slice(0,7) === start.slice(0,7),
+      'Missing monthly history or first month of FtShare depth data');
+    series[code] = {
+      coverage: old.coverage,
+      daily: [...priorDays, ...next.daily].slice(-252),
+      monthly: [...priorMonths, ...next.monthly]
+    };
+  }
+  return validateBasisDisplay({...current, series});
+}
+
 async function collect(mode, output, through) {
   assert(['daily','projection'].includes(mode) && output && validDate(through) && through >= start,
     'Usage: node cases/basis/collect.mjs projection|daily OUTPUT [YYYY-MM-DD]');
@@ -99,7 +120,11 @@ async function collect(mode, output, through) {
     indices.push(...result.data.index);
   }
   const view = project(futures, indices);
-  let data = view;
+  let data;
+  if (mode === 'projection') {
+    assert(process.env.FTSHARE_BASIS_HISTORY, 'Set FTSHARE_BASIS_HISTORY to the accepted historical chart projection');
+    data = withHistory(view, JSON.parse(await readFile(process.env.FTSHARE_BASIS_HISTORY, 'utf8')));
+  }
   if (mode === 'daily') {
     assert.equal(view.date, through, 'No snapshot for the requested trading day');
     const series = {};

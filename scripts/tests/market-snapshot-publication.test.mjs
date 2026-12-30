@@ -65,7 +65,7 @@ test('VIX extension preserves recorded fund data and leaves unsupplied fields em
 });
 
 test('FtShare basis uses the latest quote per contract, selects by volume and keeps source series separate', async () => {
-  const { project } = await import('../../cases/basis/collect.mjs');
+  const { project, withHistory } = await import('../../cases/basis/collect.mjs');
   const futures = [], indices = [];
   const mapping = {IF:300, IH:16, IC:905, IM:852};
   for (const [prefix, symbol] of Object.entries(mapping)) {
@@ -83,6 +83,16 @@ test('FtShare basis uses the latest quote per contract, selects by volume and ke
   const view = {date,source,...series['000300.SH']};
   assert.deepEqual(view.daily.at(-1),['2026-11-03',100,-3,-5,2]);
   assert.deepEqual(view.monthly,[view.daily[0],view.daily[2]]);
+  const oldRow = ['2021-01-29', 2800, null, -2, null];
+  const lastOld = ['2026-10-29', 3000, -7, -4, 1];
+  const replaced = ['2026-10-30', 3100, -6, -3, 2];
+  const archive = {date:'2026-10-30', series:Object.fromEntries(Object.keys(series).map(code =>
+    [code,{coverage:'2021-02-01',daily:[lastOld,replaced],monthly:[oldRow,replaced]}]))};
+  const merged = withHistory({date,source,series},archive).series['000300.SH'];
+  assert.deepEqual(merged.daily,[lastOld,...view.daily]);
+  assert.deepEqual(merged.monthly,[oldRow,...view.monthly]);
+  assert.equal(merged.coverage,'2021-02-01');
+  assert.deepEqual(merged.daily.slice(1,3).map(row=>row[4]),[null,null]);
   const legacy = {data:{...basisData,date:'2026-11-04'}};
   assert.deepEqual(applyBasis(structuredClone(view),'IF',[legacy]),view);
   assert.equal(applyBasis(structuredClone(view),'IF',[{data:{...legacy.data,source}}]).date,'2026-11-04');
