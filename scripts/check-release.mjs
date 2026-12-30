@@ -19,7 +19,7 @@ const opinionMapFiles = new Set([
   'cases/kol-opinion-map/frontend/board-data.js'
 ]);
 const vixSource = new Set(['README.md', 'frontend/index.html', 'frontend/style.css', 'frontend/app.js', 'frontend/math.js', 'frontend/data-status.js']);
-const basisSource = new Set(['README.md', 'sample.test.mjs', ...['app.js', 'basis.css', 'index.html', 'instruments.mjs', 'market.html', 'market.mjs', 'sample.mjs', 'unavailable.html'].map(name => 'site/' + name)]);
+const basisSource = new Set(['README.md', 'collect.mjs', 'sample.test.mjs', ...['app.js', 'basis.css', 'index.html', 'instruments.mjs', 'market.html', 'market.mjs', 'sample.mjs', 'unavailable.html'].map(name => 'site/' + name)]);
 const reviewedTokens = new Set();
 function checkProvenance(text, file) {
   for (const [word] of text.normalize('NFKC').matchAll(/[a-zA-Z][a-zA-Z0-9_]{2,64}|[\u3400-\u9fff]{2}/gu)) {

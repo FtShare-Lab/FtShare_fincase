@@ -168,22 +168,24 @@ test('the official Pages package keeps case pages, the library catalog and the w
       n === 25 && code === '000852.SH' ? null : -9.9, null]);
     series[code] = {coverage: code === '000852.SH' ? daily[1][0] : daily[0][0], daily, monthly: daily.slice(-1)};
   }
-  await writeFile(basisProjection, JSON.stringify({date: day, series}));
+  await writeFile(basisProjection, JSON.stringify({source:'ftshare-index-fut-depth', date: day, series}));
   const withBasis = await stageCaseLibraryPages(vixDirectory, {
     buildDirectory: fixture, communityDirectory, allowDemo: true, basisProjection
   });
   const basisFile = path => readFile(join(withBasis.directory, path), 'utf8');
   const basisPage = await basisFile('basis/index.html');
-  assert.match(basisPage, /内测数据 · FtShare 数据接口即将上线，敬请期待/);
+  assert.match(basisPage, /数据来自 FtShare/);
+  assert.doesNotMatch(basisPage, /结算价|即将上线/);
   assert.doesNotMatch(basisPage, /合成样例|样例回测/);
   assert.match(await basisFile('library/previews/basis-monitor.svg'), /沪深 300 年化基差/);
   const basisEntry = JSON.parse(await basisFile('library/catalog.json')).cases.find(item => item.id === 'basis-monitor');
-  assert.equal(basisEntry?.data, '内测数据 · FtShare 数据接口即将上线，敬请期待');
+  assert.equal(basisEntry?.data, 'FtShare 股指期货与指数深度行情');
   await assert.rejects(basisFile('basis/basis.jsonl'), { code: 'ENOENT' });
   await assert.rejects(basisFile('basis/charts.json'), { code: 'ENOENT' });
   const { default: basisWorker } = await import(pathToFileURL(join(withBasis.directory, '_worker.js')));
   const query = code => `https://etf.jtxaionline.com/api/basis/charts?index=${code}`;
   const ih = await (await basisWorker.fetch(new Request(query('000016.SH')))).json();
+  assert.equal(ih.source, 'ftshare-index-fut-depth');
   const im = await (await basisWorker.fetch(new Request(query('000852.SH')))).json();
   assert.deepEqual(ih.daily[0], ['2026-11-25', 4000.1, null, -9.9, null]);
   assert.deepEqual(im.daily[0], ['2026-11-25', 4000.1, null, null, null]);
@@ -200,6 +202,7 @@ test('the official Pages package keeps case pages, the library catalog and the w
   await assert.rejects(read('cases/etf-divergence/data.js'), { code: 'ENOENT' });
   await assert.rejects(read('cases/synthetic-csi300-vix-observation/index.html'), { code: 'ENOENT' });
   assert.match(await read('vix/index.html'), /\/api\/vix\/charts/);
+  assert.match(await read('vix/index.html'), /VIX 指数使用 FtShare 内测数据，敬请期待上线。/);
   await assert.rejects(read('vix/data/view.json'), { code: 'ENOENT' });
   await assert.rejects(read('vix/data/board.json'), { code: 'ENOENT' });
   assert.equal(await read('assets/attribution.js'), files['../assets/attribution.js']);

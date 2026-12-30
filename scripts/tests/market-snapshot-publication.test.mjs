@@ -63,3 +63,27 @@ test('VIX extension preserves recorded fund data and leaves unsupplied fields em
   assert.deepEqual(next.series[0].records[1],{date:today,close:null,vix:17,status:'ok',warning:null});
   assert.deepEqual(next.quality.funds[0].latest,{price:yesterday,flow:yesterday,vix:today});
 });
+
+test('FtShare basis uses the latest quote per contract, selects by volume and keeps source series separate', async () => {
+  const { project } = await import('../../cases/basis/collect.mjs');
+  const futures = [], indices = [];
+  const mapping = {IF:300, IH:16, IC:905, IM:852};
+  for (const [prefix, symbol] of Object.entries(mapping)) {
+    for (const [i,day] of ['20261030','20261102','20261103'].entries()) {
+      indices.push({trade_date:day, symbol_id:symbol, price_full:100});
+      const date = day.replace(/^(....)(..)(..)$/, '$1-$2-$3');
+      const row = {trade_date:day, code_prefix:prefix, delivery_code:2611, volume:20,
+        price:95, index_price:100, basis:-5, basis_ann_pct:i-5};
+      futures.push({...row,timestamp:date+' 15:00:00.000'},
+        {...row,delivery_code:2612,volume:30,timestamp:date+' 15:00:00.000',basis_ann_pct:-12},
+        {...row,volume:35,timestamp:date+' 15:30:00.000'});
+    }
+  }
+  const {date,source,series} = project(futures.reverse(),indices);
+  const view = {date,source,...series['000300.SH']};
+  assert.deepEqual(view.daily.at(-1),['2026-11-03',100,-3,-5,2]);
+  assert.deepEqual(view.monthly,[view.daily[0],view.daily[2]]);
+  const legacy = {data:{...basisData,date:'2026-11-04'}};
+  assert.deepEqual(applyBasis(structuredClone(view),'IF',[legacy]),view);
+  assert.equal(applyBasis(structuredClone(view),'IF',[{data:{...legacy.data,source}}]).date,'2026-11-04');
+});

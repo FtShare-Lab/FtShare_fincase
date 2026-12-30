@@ -197,8 +197,8 @@
         "en": "Annualized basis, futures-cash spread and spot index moves for four index futures."
       },
       "details": {
-        "zh": "年化基差以百分比展示，期现点差为主力期货结算价减去指数收盘价，正值表示升水；近期按交易日查看，长期按月末交易日采样，标注实际覆盖日期，缺失值留空。使用内网已验收数据，FtShare 数据接口待上线。",
-        "en": "Annualized basis is a percentage and the futures-cash spread is the main contract settlement minus the index close, positive meaning premium; recent sessions are daily and the long view samples month-end, with the actual coverage date stated and gaps left blank. Built on accepted internal data; the FtShare interface is pending."
+        "zh": "数据来自 FtShare 股指期货与指数深度行情。每日取成交量最大的合约，展示含分红调整的年化基差与期现点差。",
+        "en": "Uses FtShare index futures depth data. Each day shows the most traded contract, its dividend-adjusted annualized basis and its spread against the underlying index."
       },
       "cover": "./site/previews/basis-monitor.svg",
       "url": "https://etf.jtxaionline.com/basis/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem",

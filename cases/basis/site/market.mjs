@@ -126,7 +126,7 @@ function drawChart(rows) {
     series: [
       { name: '年化基差', type: 'line', showSymbol: false, connectNulls: false, lineStyle: { width: 2.4 },
         areaStyle: { opacity: 0.065 }, data: rows.map(row => row[2]), tooltip: { valueFormatter: v => withUnit(v, '%', 2) } },
-      { name: '现货收盘', type: 'line', yAxisIndex: 1, showSymbol: false, connectNulls: false, lineStyle: { type: 'dashed', width: 1.8 },
+      { name: '指数点位', type: 'line', yAxisIndex: 1, showSymbol: false, connectNulls: false, lineStyle: { type: 'dashed', width: 1.8 },
         data: rows.map(row => row[1]), tooltip: { valueFormatter: v => withUnit(v, ' 点', 1) } },
       { name: '两日变化', type: 'bar', barMaxWidth: 8, itemStyle: { opacity: 0.55 },
         data: rows.map(row => row[4]), tooltip: { valueFormatter: v => withUnit(v, ' 个百分点', 2, true) } }

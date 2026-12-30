@@ -15,7 +15,7 @@ const basisRow = (data, id) => {
 
 export function matchesSnapshot(kind, data, baseline) {
   if (kind === 'basis') return Object.keys(basis).every(id =>
-    baseline[id].date === data.date && JSON.stringify(baseline[id].daily.at(-1)) === JSON.stringify(basisRow(data,id)));
+    baseline[id].source === data.source && baseline[id].date === data.date && JSON.stringify(baseline[id].daily.at(-1)) === JSON.stringify(basisRow(data,id)));
   return baseline.asOf === data.date && Object.entries(data.series).every(([id, expected]) => {
     const row = baseline.series.find(s => s.id === id)?.records.find(r => r.date === data.date);
     return row?.vix === expected.value && row.status === expected.status && (row.warning || null) === expected.warning;
@@ -24,7 +24,7 @@ export function matchesSnapshot(kind, data, baseline) {
 
 export function applyBasis(view, id, snapshots) {
   for (const {data} of snapshots) {
-    if (data.date <= view.date) continue;
+    if (data.source !== view.source || data.date <= view.date) continue;
     const row = basisRow(data,id);
     view.daily = [...view.daily,row].slice(-252);
     const monthly = view.monthly.slice();
@@ -111,6 +111,8 @@ async function publish(request, env, context, upstream) {
   const db=env.MARKET_PUBLICATIONS;
   if (!db) return reply(null,503);
   const current=await baseline(request,env,context,upstream,kind);
+  if (kind === 'basis' && Object.values(current).some(view => view.source !== data.source))
+    return reply({error:'Basis snapshot source differs from the chart'},409);
   const floor=kind==='vix'?current.asOf:current.IH.date;
   if (kind==='basis' && !Object.keys(basis).every(id=>current[id].date===floor)) return reply(null,503);
   if (data.date<=floor) {

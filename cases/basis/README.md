@@ -1,7 +1,14 @@
 # FtShare 股指期货基差监测
 
-比较四个股指的年化基差、期现点差与指数走势。现货收盘价、主力期货结算价和年化基差使用已验收的内网数据，FtShare 数据接口待上线。看板标注实际覆盖日期，缺失值保留为空。
+数据来自 FtShare 的[股指期货与指数深度行情](https://ftai.chat/ftshare-gateway/doc/p/7am2phuz?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)，覆盖 IF、IH、IC、IM，自 2026-10-30 起。
 
-年化基差以百分比展示。期现点差为主力期货结算价减去指数收盘价，正值表示升水，负值表示贴水。近期可按交易日查看，长期视图按月末交易日采样。
+每个交易日取各合约当天最后一份快照，再选成交量最大的合约，同量取近月。指数点位取正式点位，期现点差取合约基差，年化基差取含分红调整的百分比。两日变化比较两个交易日前的年化基差，单位为百分点。缺值留空。历史月度保留每月最后一个交易日。
 
-公开代码提供图表和交互。构建时可通过 `FTSHARE_BASIS_PROJECTION` 提供经过验收、可用于展示的图表结果。
+在有 FtShare 访问权限的环境设置 `FTSHARE_API_KEY` 或 `FTSHARE_API_KEY_FILE`。以下命令分别生成构建用图表投影和指定交易日的数据 PR 文件。输出目录须已存在。
+
+```sh
+node cases/basis/collect.mjs projection /path/to/basis-projection.json
+node cases/basis/collect.mjs daily /path/to/basis.json YYYY-MM-DD
+```
+
+将 `FTSHARE_BASIS_PROJECTION` 指向图表投影，然后按案例库构建流程预览。日更复用现有的数据 PR 流程。日文件带来源标识，目标交易日尚无数据时采集退出并保留原文件。

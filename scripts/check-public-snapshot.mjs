@@ -36,6 +36,7 @@ export async function compareLive(kind,data,fetcher=fetch){
   }else{
     await Promise.all(Object.entries(basis).map(async([id,code])=>{
       const current=await body('/api/basis/charts?index='+code,fetcher);
+      assert.equal(data.source, current.source, 'Basis snapshot source differs from the formal site');
       assert(validDate(current.date)&&data.date>=current.date,'Basis date regression against formal site');
       if(data.date===current.date){
         const row=current.daily.at(-1),r=data.series[id];
