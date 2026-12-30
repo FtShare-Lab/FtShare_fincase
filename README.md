@@ -43,7 +43,7 @@ npm ci
 DATA_MODE=demo npm run dev
 ```
 
-打开 [http://127.0.0.1:8080](http://127.0.0.1:8080)。[获取 FtShare API Key](https://ftai.chat/api-keys?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)，按[自托管指南](cases/etf/docs/deployment.md)接入行情。
+打开 [http://127.0.0.1:8080](http://127.0.0.1:8080)。[获取 FtShare 访问凭据](https://ftai.chat/api-keys?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)，按[自托管指南](cases/etf/docs/deployment.md)接入行情。
 
 ## 正式站数据更新
 

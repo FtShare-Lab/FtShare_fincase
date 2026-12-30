@@ -19,7 +19,7 @@
 1. 在Cloudflare账号创建专用KV。
 2. 复制`config/intraday-worker.example.jsonc`为忽略的本地配置，填写自己的采集Worker名称和KV编号；配置路径变化时同步调整`main`相对路径。
 3. 将同一个KV以`FTSHARE_CACHE`绑定到采集Worker，以及网页Pages的production／preview或网页Worker。
-4. **只在采集Worker配置`FTSHARE_API_KEY` Secret**。网页Pages／Worker不需要该Key。
+4. **只在采集Worker配置`FTSHARE_API_KEY` Secret**。网页Pages／Worker不需要该访问凭据。
 5. 发布采集Worker，确认定时任务、行情日期与缓存覆盖数正确。
 
 示例命令中的配置路径应替换为自己的文件；Secret由交互输入，不写入命令参数：
@@ -47,7 +47,7 @@ npx wrangler deploy --config config/intraday-worker.local.jsonc
 
 ## 日度归档与恢复
 
-日频任务在本机读取 FtShare Key，校验日期、覆盖范围和分类合计，再保存压缩快照和 SHA-256 清单。恢复时先核对清单和数据结构，再构建本机预览。采集失败时保留最近一次通过校验的归档。收到内网导出后，记录接口或数据来源与交易日，原文件留在本机。
+日频任务在本机读取 FtShare 访问凭据，校验日期、覆盖范围和分类合计，再保存压缩快照和 SHA-256 清单。恢复时先核对清单和数据结构，再构建本机预览。采集失败时保留最近一次通过校验的归档。收到内网导出后，记录接口或数据来源与交易日，原文件留在本机。
 
 部署独立 ETF 看板时，可按 [Mac 配置](macmini.md) 导入获授权的快照并配置后台采集。官方案例的本机验收、公开源码合并和正式站发布分别进行。日频采集成功不会自动发布新页面。
 

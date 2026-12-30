@@ -16,7 +16,7 @@ npm run mac:check
 
 `mac:check`是只读检查，不修改DNS、防火墙、系统代理和共享设置。使用普通登录用户运行项目，不需要`sudo npm`。
 
-## 准备真实快照和Key
+## 准备真实快照和访问凭据
 
 优先从自己有权使用的数据源采集，或导入兼容快照：
 
@@ -24,7 +24,7 @@ npm run mac:check
 npm run data:import -- /path/to/authorized-seed.json
 ```
 
-按`.env`内的`FTSHARE_API_KEY_FILE`准备受限Key文件，例如：
+按`.env`内的`FTSHARE_API_KEY_FILE`准备受限访问凭据文件，例如：
 
 ```sh
 mkdir -p data/private
@@ -32,7 +32,7 @@ touch data/private/api-key.txt
 chmod 600 .env data/private/api-key.txt
 ```
 
-本机填写自己的Key；仅后台采集使用，不写入前端和启动配置。真实模式选择`DATA_MODE=live`，需要雷达时加`ENABLE_RADAR=1`。
+本机填写自己的访问凭据；仅后台采集使用，不写入前端和启动配置。真实模式选择`DATA_MODE=live`，需要雷达时加`ENABLE_RADAR=1`。
 
 ## 常驻网页与日度更新
 
@@ -41,7 +41,7 @@ npm run mac:install
 npm run mac:status
 ```
 
-安装器构建独立运行版本、生成当前登录用户的LaunchAgents，默认监听`127.0.0.1:8080`，探测健康状态。真实模式安装器要求本机具备采集配置；演示模式不要求Key。
+安装器构建独立运行版本、生成当前登录用户的LaunchAgents，默认监听`127.0.0.1:8080`，探测健康状态。真实模式安装器要求本机具备采集配置；演示模式不要求访问凭据。
 
 现有安装器包含网页服务与每六小时执行的日度刷新任务。官方案例库的本机日频任务按08:00／12:30／18:00运行；Mac盘中分钟采集按下一节单独配置。登录后才运行，机器应保持供电、联网和唤醒。
 
@@ -84,4 +84,4 @@ npm run mac:install
 npm run mac:uninstall
 ```
 
-卸载保留本机Key、历史数据、备份与日志；单独配置的分钟采集进程也需由其进程管理器停止。
+卸载保留本机访问凭据、历史数据、备份与日志；单独配置的分钟采集进程也需由其进程管理器停止。

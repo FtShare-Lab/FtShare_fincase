@@ -2,7 +2,7 @@
 
 项目目录为 `cases/etf`，下方命令在该目录执行。托管平台的项目根目录同样设为 `cases/etf`。
 
-网页服务读取发布快照和共享行情缓存，FtShare Key配置在独立后台采集器。依次准备历史数据、采集与缓存，再启动网页。
+网页服务读取发布快照和共享行情缓存，FtShare 访问凭据配置在独立后台采集器。依次准备历史数据、采集与缓存，再启动网页。
 
 ## 配置
 
@@ -14,8 +14,8 @@
 | `ENABLE_RADAR` | 构建 | 默认关闭，设`1`启用ETF异动雷达 |
 | `FTSHARE_SEED_FILE` | 构建／日度采集 | 授权快照，默认`data/private/seed.json` |
 | `FTSHARE_LIVE_CACHE_FILE` | Node网页／盘中采集 | 两个进程共享的行情缓存文件 |
-| `FTSHARE_API_KEY` | 仅采集器 | 采集端的数据账号Key |
-| `FTSHARE_API_KEY_FILE` | 仅Node采集器 | 可选的受限Key文件路径，环境变量Key优先 |
+| `FTSHARE_API_KEY` | 仅采集器 | 采集端的数据账号访问凭据 |
+| `FTSHARE_API_KEY_FILE` | 仅Node采集器 | 可选的受限访问凭据文件路径，环境变量访问凭据优先 |
 | `FTSHARE_REQUEST_INTERVAL_MS` | 日度采集 | 工具调用间隔，默认1000ms |
 | `HOST` / `PORT` | Node网页 | 默认`127.0.0.1:8080` |
 
@@ -23,7 +23,7 @@
 
 ## Node.js
 
-演示无需Key：
+演示无需访问凭据：
 
 ```sh
 npm run dev
@@ -43,7 +43,7 @@ npm start
 node --env-file-if-exists=.env scripts/collect-live.mjs --watch
 ```
 
-这个命令只负责交易时段分钟行情，不负责日度历史归档。部署验收时管理员可使用`--now`取一次当前缓存；网页没有对应更新入口。Key只需传给采集进程，正式网页进程可使用不含Key的独立环境配置。
+这个命令只负责交易时段分钟行情，不负责日度历史归档。部署验收时管理员可使用`--now`取一次当前缓存；网页没有对应更新入口。访问凭据只需传给采集进程，正式网页进程可使用不含访问凭据的独立环境配置。
 
 日度更新需另行调度`npm run collect`、重新构建并重启网页服务，或使用本机归档流程。`npm run data:refresh`使用受管理的版本目录，配合Mac安装器运行，不会直接替换普通`npm start`使用的`dist`。Node进程通过进程管理器长期运行；HTTPS可由同机Caddy或Nginx提供：
 
@@ -63,7 +63,7 @@ npm run validate
 docker compose up -d --build
 ```
 
-镜像使用预先构建的`dist`。演示镜像无需Key；真实构建内含用于展示的快照，按该数据的授权范围分发。
+镜像使用预先构建的`dist`。演示镜像无需访问凭据；真实构建内含用于展示的快照，按该数据的授权范围分发。
 
 Docker镜像运行网页服务，实时行情由外部采集器提供，并用本地Compose覆盖文件挂载**包含行情缓存的目录**：
 
@@ -76,7 +76,7 @@ services:
       - ./.local/live-cache:/runtime:ro
 ```
 
-先创建`.local/live-cache/`，在`.env`中把`FTSHARE_LIVE_CACHE_FILE`设为`.local/live-cache/live-cache.json`供宿主机采集器使用；容器环境以上述绝对路径覆盖。挂载目录可看到采集器原子替换后的新文件。容器通过只读挂载读取行情，FtShare Key配置在外部采集器。
+先创建`.local/live-cache/`，在`.env`中把`FTSHARE_LIVE_CACHE_FILE`设为`.local/live-cache/live-cache.json`供宿主机采集器使用；容器环境以上述绝对路径覆盖。挂载目录可看到采集器原子替换后的新文件。容器通过只读挂载读取行情，FtShare 访问凭据配置在外部采集器。
 
 ```sh
 docker compose -f compose.yaml -f compose.local.yaml up -d --build
@@ -99,7 +99,7 @@ npx wrangler login
 npm run deploy
 ```
 
-真实模式按 [采集与归档指南](cloud-scheduled-update.md) 配置独立采集Worker和KV。把同一个KV以`FTSHARE_CACHE`绑定到**网页Worker**，网页只读缓存，不设置FtShare Key。采集Worker使用单独配置和Secret，不能把它与网页入口混为同一程序。
+真实模式按 [采集与归档指南](cloud-scheduled-update.md) 配置独立采集Worker和KV。把同一个KV以`FTSHARE_CACHE`绑定到**网页Worker**，网页只读缓存，不设置FtShare 访问凭据。采集Worker使用单独配置和Secret，不能把它与网页入口混为同一程序。
 
 Pages部署另见 [Pages指南](cloudflare-pages.md)。自定义域名在自己的托管项目与DNS服务中配置。
 
@@ -120,9 +120,9 @@ Pages部署另见 [Pages指南](cloudflare-pages.md)。自定义域名在自己�
 
 | 现象 | 处理 |
 |---|---|
-| 无Key也有图 | 默认模拟演示；真实站也可只读运营者后台缓存 |
+| 无访问凭据也有图 | 默认模拟演示；真实站也可只读运营者后台缓存 |
 | live构建缺少数据 | 先采集／导入兼容快照，配置构建路径 |
-| 历史有图，实时等待 | 检查后台采集器、文件缓存路径或KV绑定；给网页填Key不能代替缓存 |
+| 历史有图，实时等待 | 检查后台采集器、文件缓存路径或KV绑定；给网页填访问凭据不能代替缓存 |
 | 没有异动雷达 | 构建时设置`ENABLE_RADAR=1`并重新发布 |
 | 60日样本待齐 | 初次采集将`minute_days`设为至少60，或导入已有完整分钟历史；缺失样本不补零 |
 | 日度净申赎仍是前一天 | 按归属日期观察份额／净值可用性，检查下一轮后台采集 |
