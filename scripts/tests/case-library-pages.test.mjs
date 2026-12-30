@@ -175,6 +175,10 @@ test('the official Pages package keeps case pages, the library catalog and the w
   const basisFile = path => readFile(join(withBasis.directory, path), 'utf8');
   const basisPage = await basisFile('basis/index.html');
   assert.match(basisPage, /数据来自 FtShare/);
+  for (const html of [basis, basisPage]) {
+    assert.ok(html.includes('<code>index_fut_depth</code>'));
+    assert.ok(html.includes('<code>GET /api/v1/market/data/index-fut/depth</code>'));
+  }
   assert.doesNotMatch(basisPage, /结算价|即将上线/);
   assert.doesNotMatch(basisPage, /合成样例|样例回测/);
   assert.match(await basisFile('library/previews/basis-monitor.svg'), /沪深 300 年化基差/);

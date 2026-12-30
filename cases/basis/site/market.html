@@ -45,7 +45,7 @@
         <div class="table-scroll"><table><thead><tr><th scope="col">交易日</th><th scope="col">年化基差</th><th scope="col">期现点差</th><th scope="col">指数点位</th><th scope="col">两日变化</th></tr></thead><tbody id="recent"></tbody></table></div>
       </section>
       <details open id="data-source" class="desk-notes"><summary>数据来源与指标口径</summary>
-        <p>数据来自 FtShare「<a href="https://ftai.chat/ftshare-gateway/doc/p/7am2phuz?utm_source=ftshare_fincase&amp;utm_medium=referral&amp;utm_campaign=ftshare-ecosystem">股指期货与指数深度行情</a>」，覆盖 IF、IH、IC、IM。</p>
+        <p>数据来自 FtShare「<a href="https://ftai.chat/ftshare-gateway/doc/p/7am2phuz?utm_source=ftshare_fincase&amp;utm_medium=referral&amp;utm_campaign=ftshare-ecosystem">股指期货与指数深度行情</a>」接口（<code>index_fut_depth</code>），覆盖 IF、IH、IC、IM。<br><code>GET /api/v1/market/data/index-fut/depth</code></p>
         <p>每日取成交量最大的合约。期现点差为期货价格减指数点位，正值为升水，负值为贴水。年化基差含分红调整，两日变化以百分点计。</p><p>历史月度取每月最后一个交易日，当月取快照最新交易日。缺失值留空。</p></details>
     </section>
   </main>
