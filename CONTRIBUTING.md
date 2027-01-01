@@ -82,7 +82,7 @@ cd ../..
 
 ETF 涉及部署配置时，再在 `cases/etf/` 执行 `npm run deploy:check`，只做 dry-run，不发布。CI 会执行完整检查；纯文档改动也会进入 CI。
 
-默认演示、测试和公开 CI 不需要真实 FtShare Key 或云平台凭据。只有自愿接入真实数据时才配置自己的授权账号，要求见 [ETF 部署文档](cases/etf/docs/deployment.md)。不要为通过 PR 检查提交真实 Key。
+默认演示、测试和公开 CI 不需要真实 FtShare 访问凭据 或云平台凭据。只有自愿接入真实数据时才配置自己的授权账号，要求见 [ETF 部署文档](cases/etf/docs/deployment.md)。不要为通过 PR 检查提交真实 访问凭据。
 
 ### 3 提交并推送到自己的 Fork
 
@@ -130,7 +130,7 @@ git push -u origin docs/improve-readme
 
 ## 截图或数据示例
 界面改动提供前后截图；计算改动提供可复现的合成样例与预期结果。
-不含 Key、账号信息或私有真实数据。
+不含 访问凭据、账号信息或私有真实数据。
 ```
 
 图表改动检查深浅主题、窄屏、单位、坐标轴和缺失状态。计算改动补充能区分正确与错误口径的测试，具体要求见 [ETF 案例贡献指南](cases/etf/CONTRIBUTING.md)。品牌文案统一使用 **FtShare**，实际仓库名和接口标识保留原写法。
@@ -146,7 +146,7 @@ git push -u origin docs/improve-readme
 
 正式金融案例使用可追溯、已核验的 FtShare 或内网实际数据及派生结果。验收记录包含来源、数据日期、覆盖范围和计算口径。内网案例页面和案例卡标注「内测数据 · FtShare 数据接口即将上线，敬请期待」。缺失值留空，模拟数据仅用于本地开发和测试。
 
-提交 PR 时填写 GitHub 的模板，附上本地验证结果。请勿附带原始行情、数据表、私有快照、运行归档、API Key 或账号信息。案例的代码许可不自动包含行情数据的再分发授权。
+提交 PR 时填写 GitHub 的模板，附上本地验证结果。请勿附带原始行情、数据表、私有快照、运行归档、访问凭据 或账号信息。案例的代码许可不自动包含行情数据的再分发授权。
 
 普通问题可通过 [Issues](https://github.com/FTShare-Lab/FtShare_fincase/issues) 反馈；涉及凭据或安全问题，按 [安全说明](SECURITY.md) 处理，不在公开 Issue 或 PR 中粘贴敏感内容。
 

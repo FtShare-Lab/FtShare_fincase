@@ -49,10 +49,10 @@
 
 ## 部署自己的看板
 
-1. [获取 FtShare API Key](https://ftai.chat/api-keys?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)。
+1. [获取 FtShare 访问凭据](https://ftai.chat/api-keys?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)。
 2. 按 [部署指南](docs/deployment.md) 配置数据、后台采集与网页服务。
 
-推荐云端方案：**Cloudflare Pages + 采集Worker + 共享缓存**。Key配置在采集端，网页与雷达读取共享数据；盘中每分钟采集，日度任务按北京时间08:00、12:30、18:00运行。[云端配置](docs/cloud-scheduled-update.md)
+推荐云端方案：**Cloudflare Pages + 采集Worker + 共享缓存**。访问凭据配置在采集端，网页与雷达读取共享数据；盘中每分钟采集，日度任务按北京时间08:00、12:30、18:00运行。[云端配置](docs/cloud-scheduled-update.md)
 
 ## 本地体验
 

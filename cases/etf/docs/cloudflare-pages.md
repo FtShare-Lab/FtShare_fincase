@@ -6,7 +6,7 @@
 
 ## 准备和发布
 
-先按数据文档导入授权快照，在本地 `.env` 设置 `DATA_MODE=live`、`FTSHARE_SEED_FILE`。运行Key配置在独立采集端。
+先按数据文档导入授权快照，在本地 `.env` 设置 `DATA_MODE=live`、`FTSHARE_SEED_FILE`。运行访问凭据配置在独立采集端。
 
 ```sh
 npm ci
@@ -26,7 +26,7 @@ npx wrangler pages project create YOUR_PROJECT --production-branch main --compat
 
 Wrangler 4.160.0 可能默认把创建命令转交新版 Workers；若工具明确报告此次转交失败且没有创建项目，可按其兼容提示对**首次创建**添加 `--force`，直接创建经典 Pages 项目。该参数用于绕过产品转交，不用于覆盖项目；项目已经存在后不再加此参数。也可直接在 Cloudflare 控制台创建 Pages Direct Upload 项目。
 
-当前Pages只读数据，不设置FtShare Key。先按 [云端更新与缓存](cloud-scheduled-update.md) 配置独立采集Worker、共享KV，并把KV作为 `FTSHARE_CACHE` 绑定到Pages的production与preview，再发布：
+当前Pages只读数据，不设置FtShare 访问凭据。先按 [云端更新与缓存](cloud-scheduled-update.md) 配置独立采集Worker、共享KV，并把KV作为 `FTSHARE_CACHE` 绑定到Pages的production与preview，再发布：
 
 ```sh
 npx wrangler pages deploy dist/pages --project-name YOUR_PROJECT --branch main

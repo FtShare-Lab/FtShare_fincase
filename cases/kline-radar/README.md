@@ -4,7 +4,7 @@
 
 按股票代码或简称查找 A 股形态标注。默认展示最近三个有数据的交易日。当前日期搜不到时，页面会列出有匹配标注的其他日期。点击日期保留搜索词并清除筛选条件。若当日有标注但被筛选排除，页面会提示哪些条件正在生效。未能读取的日期会单独提示。
 
-[在线体验](https://etf.jtxaionline.com/cases/kline-radar/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem) · [获取 FtShare API Key](https://ftai.chat/api-keys?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)
+[在线体验](https://etf.jtxaionline.com/cases/kline-radar/?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem) · [获取 FtShare 访问凭据](https://ftai.chat/api-keys?utm_source=ftshare_fincase&utm_medium=referral&utm_campaign=ftshare-ecosystem)
 
 ## 本地运行
 

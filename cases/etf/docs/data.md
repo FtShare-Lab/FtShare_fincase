@@ -6,9 +6,9 @@
 
 ## 模式
 
-`demo` 使用 `data/demo-seed.json`。文件由 `npm run demo:generate` 确定性生成，所有金额、价格、涨跌幅和示例日历均为模拟；ETF 代码与名称只用于演示界面。演示接口不读取 Key，也不调用网络。
+`demo` 使用 `data/demo-seed.json`。文件由 `npm run demo:generate` 确定性生成，所有金额、价格、涨跌幅和示例日历均为模拟；ETF 代码与名称只用于演示界面。演示接口不读取 访问凭据，也不调用网络。
 
-`live` 的网页读取自己的授权快照和共享缓存；FtShare Key只供后台采集器使用。源码提供成员配置、计算模型、接口适配与导入工具；历史数据及原始响应由部署者管理。
+`live` 的网页读取自己的授权快照和共享缓存；FtShare 访问凭据只供后台采集器使用。源码提供成员配置、计算模型、接口适配与导入工具；历史数据及原始响应由部署者管理。
 
 ## 导入兼容快照
 
@@ -26,11 +26,11 @@ FTSHARE_SEED_FILE=data/private/seed.json
 FTSHARE_API_KEY=
 ```
 
-仅采集器需要填写Key。`npm run build && npm start`启动只读网页；分钟行情还需配置下文的文件缓存或共享KV。
+仅采集器需要填写访问凭据。`npm run build && npm start`启动只读网页；分钟行情还需配置下文的文件缓存或共享KV。
 
 ## 从自己的 FtShare 账号采集
 
-先配置 Key，再编辑 `config/collection.json`：
+先配置 访问凭据，再编辑 `config/collection.json`：
 
 ```json
 {
@@ -99,7 +99,7 @@ npm run collect -- --end 2026-11-09
 
 网页只读取已发布的历史及共享行情缓存，刷新网页不请求FtShare；接口对照见 [chart-interfaces.md](chart-interfaces.md)。[采集与归档指南](cloud-scheduled-update.md)包含日度定时采集、本机历史归档和盘中每分钟采集。
 
-Node独立部署可在另一个后台进程运行 `node --env-file-if-exists=.env scripts/collect-live.mjs --watch`；Web进程通过 `FTSHARE_LIVE_CACHE_FILE` 只读同一文件。后台进程需自己的Key，Web进程不读取Key。管理员可用 `--now` 在部署验收时取一次当前行情；网页没有对应更新接口。缓存缺失时显示等待，历史图表继续可用。
+Node独立部署可在另一个后台进程运行 `node --env-file-if-exists=.env scripts/collect-live.mjs --watch`；Web进程通过 `FTSHARE_LIVE_CACHE_FILE` 只读同一文件。后台进程需自己的访问凭据，Web进程不读取访问凭据。管理员可用 `--now` 在部署验收时取一次当前行情；网页没有对应更新接口。缓存缺失时显示等待，历史图表继续可用。
 
 ## 雷达数据要求
 
