@@ -98,7 +98,7 @@ function renderOverview(){
  const date=b.dates[idx],year=date.slice(0,4),ids=b.dates.map((d,i)=>i).filter(i=>b.dates[i].startsWith(year)&&b.dates[i]<=date),annual=cumulativeWindow(ids.map(i=>b.dates[i]),ids.map(i=>b.total[i])).values.at(-1);
  const put=(id,value,signed=false)=>{const e=$(id);if(!e)return;e.innerHTML=(finite(value)?(signed?sign(value,1):fmt(value,1)):'—')+'<small>亿元</small>';e.className=finite(value)&&signed?(value>0?'positive':value<0?'negative':''):'';};
  put('overviewAmount',live?.amount);put('overviewFlow',b.total[idx],true);put('overviewYear',annual,true);
- $('overviewAmountDate').textContent=live?live.date+' · 20只核心 ETF':'等待当日行情';$('overviewFlowDate').textContent=date+' · 宽基 ETF';$('overviewYearLabel').textContent=year+'年宽基累计';$('overviewYearDate').textContent='年初至 '+date;
+ $('overviewAmountDate').textContent=live?live.date+' · 20只核心 ETF':'等待当日行情';$('overviewFlowDate').textContent=date+' · 最近完整日';$('overviewYearLabel').textContent=year+'年宽基累计';$('overviewYearDate').textContent='年初至 '+date;
  const expected=b.cats.reduce((n,c)=>n+b.coverage[c].expected[idx],0);$('overviewCoverage').textContent=expected;$('overviewCoverageNote').textContent=b.cats.length+'类宽基指数 · 已上市成员';
 }
 function base(title,dates,yName='亿元'){
@@ -180,7 +180,8 @@ function renderCases(){
  $('caseRange').textContent='历史样本'+(first?' '+first+' 至 '+last:'待补齐')+'：放量日 '+(cases?.eventCount??sup.length)+' 日（净申购估算>100亿）；常态日 '+(cases?.normalCount??normal.length)+' 日（≤100亿）。样本仅含完整分钟与资金数据，今日不纳入历史均值。紫线为今日分钟成交额，使用左轴；尚未发生或数据不完整的分钟留空。';
 }
 function renderBroad(){
- const b=seed.broad,available=b.dates.map((d,i)=>i).filter(i=>b.dates[i]<=seed.latest_flow_date);
+ const b=seed.broad,through=seed.flow_checked_through ?? seed.latest_flow_date;
+ const available=b.dates.map((d,i)=>i).filter(i=>b.dates[i]<=through);
  if(!available.length)return;
  const first=b.dates[available[0]],lastDate=b.dates[available.at(-1)];
  if(!broadRangeInitialized){broadRangeInitialized=true;broadSelection=null;}
@@ -223,7 +224,8 @@ function renderBroad(){
  tag('tagBroad',b.dates[latest]+' ｜ 已上市成员有效数据 '+valid+'/'+expected+'只',valid===expected?'ok':'warn');
  const rows=ids.slice(-22).reverse(),cols=['合计',...b.cats],val=(i,c)=>c==='合计'?b.total[i]:b.series[c][i],max=Object.fromEntries(cols.map(c=>[c,Math.max(1,...rows.map(i=>Math.abs(val(i,c)||0)))]));
  $('broadTableTitle').textContent='分类净流入 · 最近'+rows.length+'个交易日（亿元）';
- $('broadTable').innerHTML='<thead><tr><th>日期</th>'+cols.map(c=>'<th class="num">'+escape(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(i=>'<tr><td>'+b.dates[i]+'</td>'+cols.map(c=>{const v=val(i,c),a=finite(v)?(.06+.5*Math.min(1,Math.abs(v)/max[c])):0,style=finite(v)&&v!==0?'background:rgba('+(v>0?'217,54,48,':'10,160,110,')+a+');':'';return '<td class="num" style="'+style+'">'+sign(v,c==='合计'?1:2)+'</td>';}).join('')+'</tr>').join('')+'</tbody>';
+ const dayCoverage=(i,field)=>b.cats.reduce((sum,c)=>sum+b.coverage[c][field][i],0);
+ $('broadTable').innerHTML='<thead><tr><th>日期</th><th>有效/应有</th>'+cols.map(c=>'<th class="num">'+escape(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(i=>'<tr><td>'+b.dates[i]+'</td><td>'+dayCoverage(i,'valid')+'/'+dayCoverage(i,'expected')+'</td>'+cols.map(c=>{const v=val(i,c),a=finite(v)?(.06+.5*Math.min(1,Math.abs(v)/max[c])):0,style=finite(v)&&v!==0?'background:rgba('+(v>0?'217,54,48,':'10,160,110,')+a+');':'';return '<td class="num" style="'+style+'">'+sign(v,c==='合计'?1:2)+'</td>';}).join('')+'</tr>').join('')+'</tbody>';
  $('broadGapReport').hidden=coverage.missingDays===0;
  $('broadGapSummary').textContent='查看'+coverage.missingDays+'个不完整交易日与原因';
  const gapRows=coverage.missingDates.flatMap(d=>{const issues=b.issues?.[d];return issues?.length?issues.map(v=>({date:d,...v})):[{date:d,symbol:'--',name:'--',bucket:'--',reasons:['source_missing']}];});
@@ -413,7 +415,7 @@ function initializeBoard(next){
  $('universeText').textContent='宽基分类：'+(seed.fund_count??seed.universe.length)+'只ETF，按当前跟踪指数分组回溯（含增强ETF），从上市日起纳入。累计遇缺失日停止，日期与原因可展开查看。';
  $('broadStart').addEventListener('change',setBroadRange);$('broadEnd').addEventListener('change',setBroadRange);
  $('broadAll').addEventListener('click',()=>{broadResetZoom=true;broadSelection=null;renderBroad();});
- $('broadRecent').addEventListener('click',()=>{const b=seed.broad,ids=b.dates.map((d,i)=>i).filter(i=>b.dates[i]<=seed.latest_flow_date&&b.dates[i]>=$('broadStart').value&&b.dates[i]<=$('broadEnd').value);const range=cumulativeWindow(ids.map(i=>b.dates[i]),ids.map(i=>b.total[i])).lastCompleteRange;if(range){broadResetZoom=true;broadSelection=range;renderBroad();}});
+ $('broadRecent').addEventListener('click',()=>{const b=seed.broad,ids=b.dates.map((d,i)=>i).filter(i=>b.dates[i]<=(seed.flow_checked_through ?? seed.latest_flow_date)&&b.dates[i]>=$('broadStart').value&&b.dates[i]<=$('broadEnd').value);const range=cumulativeWindow(ids.map(i=>b.dates[i]),ids.map(i=>b.total[i])).lastCompleteRange;if(range){broadResetZoom=true;broadSelection=range;renderBroad();}});
  if(live){mergeLiveHistory();renderRadar();}
  safely('历史图表',renderDaily);
  setArchiveDates();
